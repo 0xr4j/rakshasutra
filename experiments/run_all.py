@@ -10,8 +10,8 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "src"))
-from rakshasutra import (audit, bloom, capacity, kinematics, linkbudget, lora, power, resolver,  # noqa: E402
-                         sensitivity, simulate)
+from rakshasutra import (audit, bloom, capacity, capture, kinematics, linkbudget, locate, lora,  # noqa: E402
+                         power, protocol, resolver, sensitivity, simulate)
 from rakshasutra.params import P  # noqa: E402
 from rakshasutra.trek import Trek  # noqa: E402
 
@@ -183,6 +183,50 @@ def main():
               for t in sens["tornado"]])
     save_csv("interference.csv", ["cells_sharing_channels", "load", "loss"],
              [[x["cells"], r(x["load"]), r(x["loss"])] for x in sens["interference"]])
+
+    # 8d. capture: the stronger of two colliding frames survives (second review)
+    cap_rows = capture.planned_table()
+    S["capture"] = dict(rows=[{k: r(v) for k, v in row.items()} for row in cap_rows],
+                        surge_nodep=r(capture.loss_with_capture(S["capacity"]["rakshasutra-nodep"][3]["loss"])),
+                        check=[dict(load_own=g, load_far=gf,
+                                    mc_independent=r(capture.monte_carlo(g, gf, summed=False,
+                                                                        seconds=4000 if QUICK else 20000)),
+                                    mc_summed=r(capture.monte_carlo(g, gf, summed=True,
+                                                                    seconds=4000 if QUICK else 20000)))
+                               for g, gf in ((0.038, 0.0), (0.038, 0.19), (0.12, 0.0))])
+    for c in S["capture"]["check"]:
+        import math as _m
+        q_o, q_f = capture.beat_probability(0.0), capture.beat_probability(P["far_cell_offset_db"])
+        c["closed"] = r(1 - _m.exp(-2 * c["load_own"] * (1 - q_o) - 2 * c["load_far"] * (1 - q_f)))
+    S["capture"]["max_abs_error"] = r(max(abs(c["closed"] - c["mc_summed"]) for c in S["capture"]["check"]))
+    save_csv("capture.csv", ["cells", "no_capture", "capture_4db", "capture_8db", "capture_12db"],
+             [[row["cells"], r(row["no_capture"]), r(row["capture_4db"]), r(row["capture_8db"]), r(row["capture_12db"])]
+              for row in cap_rows])
+
+    # 8e. what the control room knows about a walking person (second review: an operational metric)
+    loc = {}
+    for name, sc, cap in (("planned", "planned", False), ("planned_capture", "planned", True),
+                          ("surge", "surge", False), ("six_cells", "six-cells", False),
+                          ("six_cells_capture", "six-cells", True), ("perfect_radio", None, False)):
+        loss = 0.0 if sc is None else locate.chunk_loss(sc, capture=cap)
+        w = locate.walks(loss, n_walks=1000 if QUICK else 4000, seed=21)
+        loc[name] = {k: (r(v) if isinstance(v, float) else ({str(a): r(b) for a, b in v.items()}
+                                                             if isinstance(v, dict) else v)) for k, v in w.items()}
+    S["locate"] = loc
+    save_csv("locate.csv", ["scenario", "chunk_loss", "err_median_m", "err_p95_m", "age_median_s", "age_p95_s",
+                            "unseen_1", "unseen_2", "unseen_3"],
+             [[k, v["loss"], v["err_median_m"], v["err_p95_m"], v["age_median_s"], v["age_p95_s"],
+               v["unseen_streak"]["1"], v["unseen_streak"]["2"], v["unseen_streak"]["3"]] for k, v in loc.items()])
+    S["separation"] = [{k: (r(v) if isinstance(v, float) else v)
+                        for k, v in locate.separation_delays(n=20 if QUICK else 100, confirm_s=c).items()}
+                       for c in (0.0, 30.0, 60.0)]
+    save_csv("separation.csv", ["confirm_s", "walks", "flagged", "median_s", "p95_s", "false_alarms",
+                                "false_alarms_per_family_hour"],
+             [[x["confirm_s"], x["walks"], x["flagged"], x["median_s"], x["p95_s"], x["false_alarms"],
+               x["false_alarms_per_family_hour"]] for x in S["separation"]])
+
+    # 8f. the sealing: chance two different status contents in one slot share a nonce
+    S["sealing"] = dict(collision_q10=protocol.nonce_collision_bound(10), collision_q3=protocol.nonce_collision_bound(3))
 
     # 9. Bloom heartbeat and pseudonyms
     save_csv("bloom.csv", ["tags", "false_positive_rate"], [[n, r(bloom.false_positive_rate(n), 5)] for n in range(0, 401, 5)])

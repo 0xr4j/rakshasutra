@@ -237,6 +237,13 @@ def verify_wake_token(tag_key: bytes, counter: int, token: bytes) -> bool:
     return len(token) == WAKE_TOKEN_LEN and token == wake_token(tag_key, counter, token[4])
 
 
+def nonce_collision_bound(distinct_contents: int) -> float:
+    """Chance that two different sealed contents in one slot get the same 16-bit synthetic nonce, and so the same
+    keystream (birthday bound). Only then does a listener learn anything about the status: the XOR of the two."""
+    q = distinct_contents
+    return q * (q - 1) / 2 / 2 ** 16
+
+
 def tether_table(tag_key: bytes, start_counter: int, slots: int = 96) -> list[bytes]:
     """The child band's next pseudonyms, written into the parent tag at pairing (96 slots = 24 h)."""
     return [rolling_id(tag_key, (start_counter + k) & 0xFFFF) for k in range(slots)]

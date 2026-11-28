@@ -115,6 +115,9 @@ Parameter & Value & Status & Source or note\\\midrule\endhead
 \texttt{lora\_freq\_mhz} & \raggedright 866.0 MHz & standard & centre of IN865, LoRa Alliance RP002-1.0.4 \\
 \texttt{lora\_body\_internal\_db} & \raggedright 3.0 dB & paper & WP-01 Table III, internal antenna under the roof \\
 \texttt{ridge\_loss\_db} & \raggedright 20.0 dB & assumed & one knife-edge ridge between pole and gateway \\
+\texttt{capture\_threshold\_db} & \raggedright 6.0 dB & assumed & a LoRa frame survives a same-SF collision if it is this much stronger than the interference; the value used by Bor et al. (2016) \\
+\texttt{rx\_spread\_db} & \raggedright 8.0 dB & assumed & standard deviation of received power across the poles of one cell (distance and terrain); swept 4-12 dB \\
+\texttt{far\_cell\_offset\_db} & \raggedright 10.0 dB & assumed & how much weaker, on average, a neighbouring cell's poles arrive at a gateway \\
 \texttt{lora\_channels} & \raggedright 8 channels & paper & WP-01 Sec. V-A \\
 \texttt{lora\_mac\_overhead} & \raggedright 13 bytes & standard & LoRaWAN MHDR, FHDR, FPort and MIC \\
 \texttt{lora\_max\_app\_bytes} & \raggedright 222 bytes & standard & IN865 DR5, repeater-compatible; RP002-1.0.4 \\

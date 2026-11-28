@@ -45,6 +45,9 @@ TABLE = [
     ("lora_freq_mhz", 866.0, "MHz", "STANDARD", "centre of IN865, LoRa Alliance RP002-1.0.4"),
     ("lora_body_internal_db", 3.0, "dB", "PAPER", "WP-01 Table III, internal antenna under the roof"),
     ("ridge_loss_db", 20.0, "dB", "ASSUMED", "one knife-edge ridge between pole and gateway"),
+    ("capture_threshold_db", 6.0, "dB", "ASSUMED", "a LoRa frame survives a same-SF collision if it is this much stronger than the interference; the value used by Bor et al. (2016)"),
+    ("rx_spread_db", 8.0, "dB", "ASSUMED", "standard deviation of received power across the poles of one cell (distance and terrain); swept 4-12 dB"),
+    ("far_cell_offset_db", 10.0, "dB", "ASSUMED", "how much weaker, on average, a neighbouring cell's poles arrive at a gateway"),
     # --- LoRaWAN capacity
     ("lora_channels", 8, "channels", "PAPER", "WP-01 Sec. V-A"),
     ("lora_mac_overhead", 13, "bytes", "STANDARD", "LoRaWAN MHDR, FHDR, FPort and MIC"),

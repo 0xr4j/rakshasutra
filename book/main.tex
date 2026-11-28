@@ -64,7 +64,8 @@
 licence.\par\medskip
 \noindent This book describes a design. No hardware has been built and nothing has been measured on any route. It is
 not a product specification and not safety advice, and it has not been peer reviewed. Place names follow the Shri Mata
-Vaishno Devi route, which serves as the model; the work was not commissioned or endorsed by the Shrine Board.\par}
+Vaishno Devi route, which serves as the model; the work was not commissioned or endorsed by the Shrine Board.\par\medskip
+\noindent The author received no funding for this work and declares no competing interests.\par}
 \clearpage
 
 \chapter*{Preface}
@@ -356,6 +357,16 @@ walked towards the strongest signal. The status, role and battery are now sealed
 a pole holds no key and must forward an alarm at once; a listener learns that some band nearby is calling for help,
 which the person pressing it intends.\end{finding}
 
+\begin{finding}\textbf{Why the sealing is safe.} The status field is sealed the way the synthetic-IV schemes of
+the cryptographic literature seal data\rcite{siv}\rcite{rfc5297}: the nonce is a keyed pseudorandom function of the
+slot and of the content, and the keystream a keyed function of the slot and the nonce. Two frames with the same
+content in one slot are identical, which tells a listener only what one slot already tells them. Two frames with
+different content share a keystream only if their 16-bit nonces collide; with $q$ distinct contents in a slot the
+chance is at most $q(q-1)/2^{17}$, which is $\SealThree$ for three and $\SealTen$ for ten. Even then a listener learns
+the XOR of two status bytes, not whose they are. Integrity rests on the 32-bit MIC, bound to the slot. This is an
+argument, not a proof; AES-CCM, which Bluetooth hardware already implements, is the proven alternative, but it needs a
+fresh nonce in every frame and the frame has no room to carry one. \lbl{calculated}\end{finding}
+
 \section{What a forger can and cannot do}
 The MIC covers every byte that matters, so $\mathcal A_2$ and $\mathcal A_3$ cannot alter a frame: a test flips each of
 the 104 bits of bytes 2 to 14 in turn and checks that verification fails every time. Guessing a 32-bit MIC succeeds
@@ -578,6 +589,15 @@ lists rises from \InterfOne\% to \InterfTwo\%; if it hears all six, to \InterfSi
 These figures leave out capture, by which the stronger of two colliding frames usually survives, so they are an upper
 bound; the isolated-cell figures above are therefore not guaranteed to be pessimistic. Which gateway hears which pole
 is a matter for a terrain survey. \lbl{calculated}
+
+\textbf{Capture pulls the other way.} A LoRa receiver usually decodes a frame that arrives about 6~dB stronger than
+what overlaps it\rcite{bor}. Suppose the received powers of a cell's poles spread by 8~dB and a neighbouring cell's
+poles arrive 10~dB weaker on average; both are assumptions, kept in \code{data/params.csv}. Then the planned layout
+loses \CapOne\% rather than \DepLossNd\%; \CapTwo\% if its gateway hears two cells, and \CapSix\% if it hears all six.
+Over spreads of 4 to 12~dB the six-cell figure stays between \CapSixLow\% and \CapSixHigh\%. A brute-force simulation
+that requires a frame to beat the summed power of everything overlapping it agrees with the formula to within
+\CapMcErr{} points (\code{results/capture.csv}). With capture and neighbours together, the planned layout's loss lies
+between about \CapOne\% and \CapSix\%, a much narrower band than \DepLossNd\% to \InterfSix\%. \lbl{calculated}
 
 \textbf{What a lost frame costs.} Reports are unconfirmed. A lost chunk hides up to 25 arrivals at one pole; the
 wristbands are seen again at the next pole about 55~s later. The chance of missing someone at $k$ poles in a row falls
@@ -809,6 +829,27 @@ alert can fire. This is what Layer~1 is for: a working tether would notice soone
 not work (Section~\ref{sec:tether}), and the fix has not yet been specified or simulated, so no time is claimed for
 it here.
 
+\section{What the control room knows}
+Frame loss is a proxy. A guard needs the answer to ``where is this child now?''. Two studies in the repository
+measure it (\code{src/rakshasutra/locate.py}, \code{results/locate.csv}, \code{results/separation.csv}).
+
+\textbf{How far off, and how old.} \LocWalks{} simulated walkers at 0.8 to 1.5~m/s pass poles 108~m apart. Each pole
+reports a walker when it enters its core zone, in the next 15~s flush, and the report is lost with the chunk loss of
+the planned layout. At a random moment the control room names the pole of the last report that got through. That pole
+is a median \LocErrMed~m from the walker (95th percentile \LocErrPnf~m), and the report is a median \LocAgeMed~s old
+(95th percentile \LocAgePnf~s). Even with no radio loss the median would be \LocErrPerfect~m: most of the error is the
+pole spacing. A walker goes unseen at two poles in a row \LocUnseenTwo\% of the time in the planned layout and
+\LocUnseenTwoSurge\% in the surge. \lbl{simulated}
+
+\textbf{How soon a separation is noticed, and how often wrongly.} The walk of the previous section was repeated
+\SepWalks{} times with different random draws. Every separation was flagged, a median \SepMedian~s after the parent and
+child parted (95th percentile \SepPnf~s). But the server also raised \SepFalse{} false alarms while they were still
+together, about \SepFalseRate{} per family per hour. The cause is simple: one member's report gets through at a new
+pole while the other's is lost, and for a few seconds they appear two poles apart. Across thousands of families that
+would bury the control room in alarms. Waiting until a separation has lasted 30~s before flagging it cuts the false
+alarms to \SepFalseThirty{} and moves the median delay to \SepMedianThirty~s; waiting 60~s gives \SepFalseSixty{} and
+\SepMedianSixty~s. A 30~s confirmation is the recommended setting. \lbl{simulated}
+
 \section{The backend}
 The white paper specifies an MQTT broker to absorb bursts, in-memory resolution, and batched writes to a time-series
 database. None of that is built. The reference server is a few hundred lines of Python with a dictionary where the
@@ -886,9 +927,11 @@ a saved result no longer matches the code.
 design values. Every range and every lifetime depends on them.
 \item \textbf{The route is schematic.} Zone lengths are the white paper's. Pole positions, altitudes within a zone and
 the split of zone~4 are assumed. It is not a survey.
-\item \textbf{The capacity model is simple.} Poisson movement, pure ALOHA, no capture, one spreading factor, one
-isolated cell. Leaving out capture makes it pessimistic; leaving out neighbouring cells makes it optimistic
-(Chapter~\ref{ch:edge}). It is silent about gateway limits and downlink traffic.
+\item \textbf{The capacity model is simple.} Poisson movement, pure ALOHA with a simple capture rule, one spreading
+factor. The capture parameters and which gateway hears which pole are assumptions (Chapter~\ref{ch:edge}). It is
+silent about gateway limits and downlink traffic.
+\item \textbf{Separation alarms are noisy.} Without a confirmation delay the server raises about \SepFalseRate{}
+false alarms per family per hour; a 30~s delay removes most of them (Chapter~\ref{ch:server}).
 \item \textbf{The design values are unmeasured, and the conclusions depend on them.} With an exponent of 2.6 under the
 roof, Coded PHY no longer reaches the next pole.
 \item \textbf{A genuine SOS can be replayed} within its slot window. The server raises it and flags it when it implies
@@ -1021,5 +1064,9 @@ Bloom. \emph{Proc.\ ACM CoNEXT}, 2014.
 \item\label{r:ndma} National Disaster Management Authority, Government of India. \emph{Managing Crowds at Events and
 Venues of Mass Gathering}, 2014.
 \item\label{r:lorawan} LoRa Alliance. \emph{TS001-1.0.4 LoRaWAN L2 1.0.4 Specification} (device classes A, B and C).
+\item\label{r:siv} P.~Rogaway, T.~Shrimpton. A provable-security treatment of the key-wrap problem.
+\emph{Proc.\ EUROCRYPT}, 2006.
+\item\label{r:rfc5297} D.~Harkins. Synthetic Initialization Vector (SIV) authenticated encryption using AES.
+RFC~5297, IETF, 2008.
 \end{enumerate}
 \end{document}

@@ -21,7 +21,7 @@
 \begin{document}
 {%
 \noindent{\sffamily\footnotesize\bfseries\color{rsred}WHITE PAPER WP-01 \quad\color{rsmuted}REVISION 3 \quad NOVEMBER 2026}\par\vspace{7pt}
-\noindent{\sffamily\bfseries\fontsize{21}{25}\selectfont\color{rsink}Rakshasutra: a privacy-preserving, edge-filtered BLE and LoRaWAN architecture for finding separated pilgrims on mountain routes without cellular coverage\par}\vspace{9pt}
+\noindent{\sffamily\bfseries\fontsize{21}{25}\selectfont\color{rsink}Rakshasutra: finding separated pilgrims under steel shelters with pseudonymous Bluetooth wristbands and LoRaWAN relays\par}\vspace{9pt}
 \noindent{\sffamily\large Raj Jha}\quad{\sffamily\color{rsmuted}Independent researcher}\par\vspace{8pt}
 \thread\vspace{5pt}
 \noindent\begin{minipage}{\textwidth}\small\setlength{\parindent}{0pt}
@@ -38,8 +38,10 @@ fixed 64-byte Bloom filter, so no frame exceeds the 222-byte limit however dense
 has been built or measured.} Every result is calculated from the stated model or simulated, by open code that reproduces
 each number. For a stress case of 3,000 wearables in one 60-pole gateway cell the model gives \LossRak\% uplink frame loss for
 the design as specified and \LossRakNd\% once departure lists are dropped, against \LossSingle\% for one uplink per
-arrival; in the planned layout of 32-pole cells with 5,000 wearables on the route it gives \DepLossNd\%, rising to at
-most \InterfSix\% if a gateway also hears its neighbours' poles; a simulated SOS reaches the control room in a median of \SosMedian~s, and within 4~s in \SosFour\% of cases when one
+arrival; in the planned layout of 32-pole cells with 5,000 wearables on the route it gives \DepLossNd\%, and
+between \CapOne\% and \CapSix\% once capture and neighbouring cells are counted. The control room's last report
+places a walking person a median \LocErrMed~m from where they are, and a separation is flagged a median
+\SepMedian~s after it happens; a simulated SOS reaches the control room in a median of \SosMedian~s, and within 4~s in \SosFour\% of cases when one
 pole forwards it and \SosFourThree\% when three do. A sensitivity analysis shows that the Bluetooth range, and with it
 the pole spacing, depends most on the unmeasured path-loss exponent under the roof.
 The audit behind revision 2 found six mechanisms of the first draft that do not work as specified and states the fix
@@ -79,13 +81,18 @@ standing along the shelters, 25 to about 110 m apart, hear it and report to an o
 the server resolves the frame with one hash lookup in its own window of expected slots. Poles hold no keys.
 \item \textbf{An edge filter with bounded airtime.} A pole reports each wearable once on arrival, in chunks of at most
 200 bytes, and replaces the list of those present with a 64-byte Bloom filter \cite{bloom,kirsch}.
-\item \textbf{Alerts that keep up with people.} A direct tether between a child's band and a parent's tag, and a
-Class~C multicast of a wake token to the poles around a wearable, in place of slow Class~A downlinks.
-\item \textbf{Capture of passengers in electric vehicles}, by a fixed 800~ms advertising interval and a single-frame
-arrival rule on transit tracks, and a split-antenna pole that keeps both radios clear of the roof.
+\item \textbf{A split-antenna pole} that listens for Bluetooth below the steel roof and transmits LoRa above it, with a
+link budget and a sensitivity analysis of the unmeasured propagation values.
+\item \textbf{An operational evaluation}: how stale and how far off the control room's picture of a walking person
+is, how often a person goes unseen for several poles, and how long the server takes to notice a separation, by Monte
+Carlo over many walks; and the capture of passengers in electric vehicles, by a fixed 800~ms advertising interval and
+a single-frame arrival rule on transit tracks.
 \item \textbf{An executable audit.} Code that recomputes every number here, and a list of what the first draft got wrong
 (Section~\ref{sec:audit}).
 \end{itemize}
+The paper also describes two alert layers, a direct tether between a child's band and a parent's tag and a Class~C
+wake token sent through the poles. Neither is claimed as a contribution: the tether does not work as first specified,
+and the timing of both depends on synchronised scanning that is not yet specified or simulated (Section~6).
 
 \begin{finding}
 \textbf{Status of the evidence.} This is a design. The propagation figures (roof loss, path-loss exponent, body loss) are
@@ -267,6 +274,20 @@ $\operatorname{Trunc}_{32}\cmac{K_u}{\texttt{0x05}\,\|\,c}$, so a token broadcas
 band being searched for. Only the SOS bit is visible, because a pole must act on it without a key: a listener can tell
 that some band nearby is calling for help, which the person pressing the button intends.
 
+\textbf{Why the sealing is safe.} The status field is sealed with a deterministic authenticated-encryption scheme
+of the synthetic-IV kind \cite{siv,rfc5297}: the nonce is a pseudorandom function of the slot and of the content
+sealed, and the keystream a pseudorandom function of the slot and the nonce, both under $K_u$ with distinct domain
+bytes. Two frames with the same content in the same slot are identical, which reveals only what a listener already
+sees within a slot. Two frames with different content get the same keystream only if their 16-bit nonces collide.
+With $q$ distinct contents in one slot that happens with probability at most $q(q-1)/2^{17}$: $\SealThree$ for three
+and $\SealTen$ for ten, and even then a listener learns the XOR of two status bytes, not which band they belong to.
+Integrity rests on the 32-bit MIC over the header, pseudonym, nonce and sealed bytes, bound to the slot, so a forgery
+succeeds with probability $2^{-32}$ per try; the receiver also recomputes the nonce from the opened content, which a
+forger would have to match as well. This is an argument, not a proof: the composition of a 16-bit SIV with a separate
+MIC has not been analysed formally. A standard mode such as AES-CCM, which Bluetooth controllers implement in
+hardware, is the alternative if a reviewer prefers a proven construction; it would need a per-frame nonce, which the
+frame has no room to carry, so the synthetic nonce was kept.
+
 \textbf{Unforgeable alarms against $\mathcal A_3$.} A forged SOS or a forged wake token passes with probability
 $2^{-32}$ or $2^{-24}$ per attempt, and a wearable accepts at most one command in 30~s. A pole cannot check a MIC, so a
 flood of frames with the SOS bit set could use up its budget for alarms. The budget is therefore split: ten a minute
@@ -357,6 +378,15 @@ six to \InterfSix\% (\code{results/interference.csv}). Capture, which lets the s
 survive, is left out of these figures, so they are an upper bound, and the single-cell figures are not guaranteed to be
 pessimistic. Which gateways hear which poles needs a terrain survey.
 
+Capture works the other way. A LoRa receiver usually decodes a frame that arrives about 6~dB stronger than whatever
+overlaps it \cite{bor}. With received powers spread by 8~dB across a cell's poles and a neighbouring cell's poles
+arriving 10~dB weaker on average (both assumptions; \code{capture.py}), the planned layout loses \CapOne\% instead of
+\DepLossNd\%, \CapTwo\% if the gateway hears two cells and \CapSix\% if it hears all six; over spreads of 4 to 12~dB
+the six-cell figure stays between \CapSixLow\% and \CapSixHigh\%. A brute-force simulation in which a frame must beat
+the summed power of everything overlapping it agrees with this closed form to within \CapMcErr{} points. The loss of
+the planned layout is therefore bracketed between about \CapOne\% and \CapSix\%, rather than the \DepLossNd\% to
+\InterfSix\% that pure ALOHA gives.
+
 A filter of 512 bits with three probes gives \BloomFifty\% false positives with 50 wearables at a pole,
 \BloomHundred\% with 100 and \BloomThree\% with 300; it holds about \BloomCapFive{} at a 5\% error rate. The server
 therefore uses a heartbeat only to confirm wearables it already places at that pole. The densest poles are on fibre and
@@ -415,6 +445,28 @@ the alarm. Coded PHY carries far, and in the simulated walk seven poles heard on
 channel at its own moment. If the copies collide independently, three forwarding poles bring the first-attempt loss to
 \SosFirstLossThree\% and the share within 4~s to \SosFourThree\%. On fibre poles, where the densest crowds are, 95\%
 arrive within \SosFiberP~s.
+
+\subsection{What the control room knows}
+Frame loss is a proxy. What a guard needs is the answer to ``where is this child now?''. Two studies measure it.
+
+\textbf{Location error.} \LocWalks{} simulated walkers at 0.8 to 1.5~m/s pass poles 108~m apart; each pole reports a
+walker when it enters the core zone, in the next 15~s flush, and the report is lost with the chunk loss of the
+planned layout (\code{locate.py}). At a random moment the control room names the pole of the last report that got
+through. That pole is a median \LocErrMed~m from where the walker really is (95th percentile \LocErrPnf~m), and the
+report is a median \LocAgeMed~s old (95th percentile \LocAgePnf~s). With no radio loss at all the median would still
+be \LocErrPerfect~m: most of the error comes from the pole spacing, not the radio. A walker goes unseen at two poles in
+a row \LocUnseenTwo\% of the time in the planned layout and \LocUnseenTwoSurge\% in the 3,000-wearable surge. If a
+gateway hears all six cells without capture, the 95th-percentile error grows to \LocErrSixPnf~m, and with capture to
+\LocErrSixCapPnf~m (simulated).
+
+\textbf{Separation.} In \SepWalks{} full-stack walks (real frames, edge filters and server) of a parent and a child who
+take different branches at the Adhkuwari junction, the server flagged every separation, a median \SepMedian~s after the
+two parted (95th percentile \SepPnf~s). It also raised \SepFalse{} false separation alarms while the two were still
+walking together, about \SepFalseRate{} per family per hour: when one member's report gets through at a new pole and
+the other's is lost, the server briefly places them two poles apart. Across thousands of families that would swamp the
+control room. Waiting until a separation has lasted 30~s before flagging it cut the false alarms to \SepFalseThirty{}
+and moved the median delay to \SepMedianThirty~s; waiting 60~s gave \SepFalseSixty{} and \SepMedianSixty~s. A 30~s
+confirmation is therefore recommended (\code{ControlRoom.separation\_confirm\_s}) (simulated).
 
 \subsection{Backend}
 Gateways and fibre poles publish to an MQTT broker; identity resolution and the graph distance run in memory; a worker
@@ -478,8 +530,10 @@ uses.
 \begin{itemize}
 \item \textbf{Nothing is measured.} Roof loss, path-loss exponent, body loss, shadowing and currents are design values;
 the sensitivity analysis of Section~3.2 shows how much the range depends on them.
-\item \textbf{The capacity model} is pure ALOHA in one isolated cell, without capture or downlink traffic. Leaving out
-capture makes it pessimistic; leaving out neighbouring cells makes it optimistic.
+\item \textbf{The capacity model} is pure ALOHA with a simple capture rule, without downlink traffic, gateway
+demodulator limits or a terrain model of which gateway hears which pole; the capture parameters are assumptions.
+\item \textbf{Separation alarms} are falsely raised about \SepFalseRate{} times per family per hour without a
+confirmation delay; a 30~s delay removes most of them at the cost of slower detection.
 \item \textbf{Bluetooth scanning in a dense crowd} is barely modelled: one collision formula on one primary channel.
 \item \textbf{The tether and the wake token} need synchronised scanning, which is not yet specified or simulated.
 \item \textbf{A genuine SOS can be replayed} within its slot window; the server raises it and flags an impossible jump.
@@ -524,6 +578,11 @@ lists, the buzzer's power supply and the choice of radio chip. The next step is 
 a real shelter, then a pilot on one zone. Later work may extend the approach to tunnel construction sites and to
 temporary gatherings such as the Kumbh Mela.
 
+\subsection*{Funding, competing interests and availability}
+The author received no funding for this work and declares no competing interests. Code, parameters, results and the
+sources of this paper are at \url{https://github.com/0xr4j/rakshasutra} under the MIT licence (code) and CC~BY~4.0
+(text and figures).
+
 \begin{thebibliography}{99}\footnotesize
 \bibitem{rp002} LoRa Alliance, \emph{RP002-1.0.4 LoRaWAN Regional Parameters}, 2022.
 \bibitem{semtech} Semtech, \emph{LoRa Modem Designer's Guide}, AN1200.13.
@@ -565,5 +624,9 @@ Bloom,'' \emph{Proc.\ ACM CoNEXT}, 2014.
 of Mass Gathering}, 2014.
 \bibitem{lorawan} LoRa Alliance, \emph{TS001-1.0.4 LoRaWAN L2 1.0.4 Specification}.
 \bibitem{esp32s3} Espressif Systems, \emph{ESP32-S3 Series Datasheet}.
+\bibitem{siv} P.~Rogaway, T.~Shrimpton, ``A provable-security treatment of the key-wrap problem,'' \emph{Proc.\
+EUROCRYPT}, 2006.
+\bibitem{rfc5297} D.~Harkins, ``Synthetic Initialization Vector (SIV) authenticated encryption using AES,''
+RFC~5297, IETF, 2008.
 \end{thebibliography}
 \end{document}

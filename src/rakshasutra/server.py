@@ -29,6 +29,10 @@ class ControlRoom:
     separated: set = field(default_factory=set)      # families currently flagged
     wakes: list = field(default_factory=list)        # (time, uid, poles, token)
     last_sos: dict = field(default_factory=dict)     # uid -> [time, poles that heard it, event, track point added]
+    # A separation is flagged only once it has lasted this long. 0 is the paper's design; a short wait removes most
+    # false alarms caused by one family member's report being lost while the other's arrives (locate.py).
+    separation_confirm_s: float = 0.0
+    pending: dict = field(default_factory=dict)      # family -> time the separation was first seen
 
     def _log(self, *a, **k) -> Event:
         e = Event(*a, **k)
@@ -132,6 +136,10 @@ class ControlRoom:
             if d is None:
                 continue
             if d >= P["separation_alert_m"] and family not in self.separated:
+                first = self.pending.setdefault(family, time)
+                if time - first < self.separation_confirm_s:
+                    continue
+                self.pending.pop(family, None)
                 self.separated.add(family)
                 for t in self.registry.tags.values():
                     if t.family == family:
@@ -140,6 +148,8 @@ class ControlRoom:
                         token = wake_token(t.key, self.registry.expected_counter(t.uid, time), CMD_SEPARATION)
                         self.wakes.append((time, t.uid, poles, token))
                 self._log(time, "SEPARATION", family, None, f"{d:.0f} m apart along the track; wake tokens multicast")
-            elif d < P["separation_alert_m"] / 2 and family in self.separated:
+            elif d < P["separation_alert_m"]:
+                self.pending.pop(family, None)
+            if d < P["separation_alert_m"] / 2 and family in self.separated:
                 self.separated.discard(family)
                 self._log(time, "REUNITED", family, None, f"{d:.0f} m apart")

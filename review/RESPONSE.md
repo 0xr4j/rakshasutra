@@ -77,6 +77,25 @@ The PDFs in `docs/` were rebuilt with Tectonic 0.17 after these changes (white p
 | I5, I6 | Table row naming; figure title says "Eq. 2" in the book | **Open**: needs figure regeneration with the project fonts |
 | — | Overlapping labels in the airtime figure | **Open** |
 
+## Second review
+
+The second review ([second-review-WP01-rev3.md](second-review-WP01-rev3.md)) read revision 3 as a referee at a top
+journal would. The author chose to act on items 3 to 6 of its plan. Numbers below come from `experiments/run_all.py`
+and are the same macros the papers use.
+
+| ID | Weakness | Status | What changed |
+|---|---|---|---|
+| W1 | No empirical evidence | **Open** | Needs a bench measurement under one shed. Nothing in this round replaces it. |
+| W2 | Two of five contributions not shown to work | **Fixed** | The "alerts" contribution is removed. The tether and wake token are described as designed but not claimed. Contributions are now: the protocol, the split-antenna pole, the capacity and coverage model, and the operational evaluation. |
+| W3 | Home-made sealing, no security argument | **Addressed** | "Why the sealing is safe" (WP §4, book Ch. 4) maps the frame onto SIV-style deterministic authenticated encryption (Rogaway and Shrimpton 2006; RFC 5297): the nonce is a PRF of the content, so equal contents give equal ciphertexts and nothing else leaks. The 16-bit nonce collision bound is q(q−1)/2^17: 4.6×10⁻⁵ for 3 distinct contents per slot, 6.9×10⁻⁴ for 10. `protocol.nonce_collision_bound()` computes it and is tested. AES-CCM would need a counter on air or a 7 to 13 byte nonce, which the 15-byte frame cannot carry. There is still no formal proof. |
+| W4 | Unlinkability asserted, not measured | **Open** | A linking attack using rotation timing and RSSI is not yet simulated. |
+| W5 | Capacity spans a factor of five | **Fixed** | `capture.py` models LoRa capture with the 6 dB rule and log-normal received-power spread. In closed form, loss is 1 − exp(−E(1−q_own) − E_far(1−q_far)), and a Monte Carlo agrees to within 0.7 points. Planned loss with capture: 5.2% (1 cell), 7.8% (2 cells), 17.4% (6 cells, 14.5–18.4% over 4–12 dB spread). Results are in `results/capture.csv`. Not ns-3; multi-gateway reception is still not modelled. |
+| W6 | No operational metric | **Fixed** | `locate.py`, with results in `results/locate.csv` and `results/separation.csv`. In the planned layout over 4,000 walks, the location error is median 46 m and p95 127 m (42 m with no radio loss). The picture's age is median 59 s and p95 134 s. Two unseen chunks in a row happen at 0.49% of poles. Separation over 100 full family walks: flagged on 100% of them, median 113 s, p95 150 s. The study also found false separation alarms (0.7 per family-hour without confirmation), so the control room now takes an optional confirmation delay. At 30 s it gives 4 false alarms and a median of 150 s; at 60 s, 4 and 212 s. |
+| W7 | Weak baselines | **Open** | |
+| W8 | Scale not derived from footfall | **Open** | |
+| W9 | Prior-publication risk from the CC-BY book | **Disclose** | The author should say in the cover letter that the book shares figures with the paper. |
+| W10 | Presentation | **Fixed** | The title is cut from 25 words to 14. A funding, competing-interests and availability statement is added: no funding, no competing interests, MIT for code and CC BY for text. A separate evaluation section is still not split out. |
+
 ## Build notes
 
 - **PDFs.** Both were compiled with Tectonic 0.17 (a self-contained XeTeX engine) rather than the `latexmk` setup in

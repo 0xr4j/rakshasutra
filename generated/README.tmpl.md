@@ -349,6 +349,8 @@ Revision 2 of the white paper and the first edition of the book went through an 
 - [review/RESPONSE.md](review/RESPONSE.md): what was fixed, what was only addressed, what is open, and where the review was wrong
 - [CHANGELOG.md](CHANGELOG.md): protocol version 5 and white paper revision 3
 
+A second review of revision 3, written as a top-journal referee would, followed: [review/second-review-WP01-rev3.md](review/second-review-WP01-rev3.md). In response, the contributions were trimmed, the title shortened, a funding and interests statement added, the sealing argued against SIV with a nonce-collision bound, LoRa capture modelled, and operational metrics added: location error, staleness, and how fast and how often wrongly a separation is flagged. Measurements (W1) are still the open item that decides the venue.
+
 ## Next
 
 <p align="center"><img src="docs/img/roadmap.svg" alt="Roadmap: reference model done in November 2026; protocol revision next; then bench radio, a prototype, a pilot and peer review." width="100%"></p>

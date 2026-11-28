@@ -1,5 +1,34 @@
 # Changelog
 
+## 2026.11-r3.1: second review, items 3 to 6
+
+Changes made in response to a second pre-submission review of revision 3
+([review](review/second-review-WP01-rev3.md), [response](review/RESPONSE.md#second-review)). The protocol is
+unchanged (still version 5).
+
+### Papers
+- Title shortened to 14 words. Contributions trimmed to what the paper shows works. The tether and wake token are
+  described but no longer claimed.
+- Funding, competing-interests and availability statement: no funding, no competing interests.
+- "Why the sealing is safe": the sealed status is an SIV-style deterministic authenticated encryption (Rogaway and
+  Shrimpton 2006; RFC 5297), with a 16-bit nonce-collision bound of q(q−1)/2^17. Argued, not proven.
+- New section "What the control room knows": location error, staleness, unseen streaks, time to notice a separation,
+  and false separation alarms.
+- Capacity results now include LoRa capture. Limitations are updated.
+
+### Studies
+- `capture.py`: LoRa capture with a 6 dB threshold and log-normal power spread, in closed form and checked by Monte
+  Carlo. Six-cell planned loss falls from 36.7% to 17.4%. Output: `results/capture.csv`.
+- `locate.py`: location error and age over 4,000 walks in six radio scenarios (`results/locate.csv`). Separation
+  delay and false alarms over 100 full-stack family walks at confirmation delays of 0, 30 and 60 s
+  (`results/separation.csv`).
+- `protocol.nonce_collision_bound()`.
+- Three new ASSUMED parameters: capture threshold, receive spread and far-cell offset.
+
+### Server
+- `ControlRoom.separation_confirm_s`: flag a separation only after it has lasted this long. Without it there are
+  0.7 false alarms per family-hour; at 30 s (recommended) there are 4 in 100 walks against 14.
+
 ## 2026.11-r3: protocol version 5, white paper revision 3
 
 Changes made in response to a pre-submission review of WP-01 revision 2 ([review](review/external-review-WP01-rev2.md),

@@ -212,7 +212,7 @@ def demo_registry(t_pair: float = 0.0) -> tuple[Registry, dict]:
     return reg, keys
 
 
-def family_walk(seed: int = 7, uplink_loss: float = 0.12, crowd: int = 30) -> dict:
+def family_walk(seed: int = 7, uplink_loss: float = 0.12, crowd: int = 30, confirm_s: float = 0.0) -> dict:
     """A parent and child reach the Adhkuwari junction together and leave by different branches.
 
     Both walk at 1.25 m/s. After the hub the parent continues on the Himkoti track and the
@@ -225,7 +225,7 @@ def family_walk(seed: int = 7, uplink_loss: float = 0.12, crowd: int = 30) -> di
     rng = np.random.default_rng(seed)
     trek = Trek()
     registry, keys = demo_registry()
-    room = ControlRoom(registry, trek)
+    room = ControlRoom(registry, trek, separation_confirm_s=confirm_s)
     filters = {p.pid: PoleEdgeFilter(p.hits_required, p.rssi_gate_dbm) for p in trek.poles}
     v = P["walk_mps"]
     start = trek.last["old-track"] - 3
