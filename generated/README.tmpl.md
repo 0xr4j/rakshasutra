@@ -32,7 +32,7 @@
 
 ## Contents
 
-[Why we started](#why-we-started) · [Quickstart](#quickstart) · [How it works](#how-it-works) · [Where the numbers come from](#where-the-numbers-come-from) · [How we modelled it](#how-we-modelled-it) · [How we tested it](#how-we-tested-it) · [Results](#results) · [The audit](#the-audit) · [The mathematics](#the-mathematics) · [Firmware](#firmware) · [Python API](#python-api) · [Repository map](#repository-map) · [Reproduce everything](#reproduce-everything) · [Limits](#limits) · [Next](#next) · [Contributing and security](#contributing-and-security) · [Cite](#cite)
+[Why we started](#why-we-started) · [Quickstart](#quickstart) · [How it works](#how-it-works) · [Where the numbers come from](#where-the-numbers-come-from) · [How we modelled it](#how-we-modelled-it) · [How we tested it](#how-we-tested-it) · [Results](#results) · [The audit](#the-audit) · [The mathematics](#the-mathematics) · [Firmware](#firmware) · [Python API](#python-api) · [Repository map](#repository-map) · [Reproduce everything](#reproduce-everything) · [Limits](#limits) · [Review and changes](#review-and-changes) · [Next](#next) · [Contributing and security](#contributing-and-security) · [Cite](#cite)
 
 ## Why we started
 
@@ -333,11 +333,21 @@ Every number in the book, the white paper, this README and the website is writte
 - **The route is schematic**, not a survey, and the work is not commissioned or endorsed by the Shrine Board.
 - **Ordinary sightings are not authenticated.** Arrival reports carry no MIC, so a frame replayed at another pole inside its 45-minute slot window is believed. Only SOS frames are fully verified. The server flags impossible speeds.
 - **A wristband can be followed within one 15-minute slot**, and whoever holds the server's master key can follow all of them.
-- **The capacity model is simple and pessimistic:** Poisson movement, pure ALOHA, no capture effect, one spreading factor.
+- **The capacity model is simple:** Poisson movement, pure ALOHA, no capture effect, one spreading factor, one isolated cell. Leaving out capture makes it pessimistic; leaving out neighbouring cells makes it optimistic. If a gateway hears all six cells' poles, loss in the planned layout rises from {{InterfOne}}% to at most {{InterfSix}}%.
+- **The range depends on unmeasured values.** With a path-loss exponent of 2.6 under the roof, Coded PHY reaches {{RangeHighN}} m, less than the {{DepSpacing}} m pole spacing; with every value at its bad end at once, {{RangeWorst}} m (`results/sensitivity_range.csv`).
+- **A genuine SOS can be replayed** within its slot window. The server raises it and flags an impossible jump.
 - **Bluetooth scanning in a dense crowd is barely modelled.** A real scanner following extended advertisements will do worse.
 - **The latency of the Class C wake token is not modelled.**
 - **The pole sketch has never run on hardware** and there is no wristband firmware.
 - This is research software and a design study. It is not a safety system and must not be relied on as one.
+
+## Review and changes
+
+Revision 2 of the white paper and the first edition of the book went through an AI-assisted pre-submission review in November 2026 (not a journal peer review). The review, a point-by-point response with the commit behind each fix, and the list of what is still open:
+
+- [review/external-review-WP01-rev2.md](review/external-review-WP01-rev2.md): the review
+- [review/RESPONSE.md](review/RESPONSE.md): what was fixed, what was only addressed, what is open, and where the review was wrong
+- [CHANGELOG.md](CHANGELOG.md): protocol version 5 and white paper revision 3
 
 ## Next
 
