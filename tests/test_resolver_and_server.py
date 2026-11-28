@@ -1,8 +1,8 @@
 """Server-side identity resolution (Algorithm 1) and the control room."""
 from rakshasutra import simulate
 from rakshasutra.edge import FPORT_ARRIVALS, FPORT_SOS
-from rakshasutra.protocol import F_SOS, build_frame, rolling_id
-from rakshasutra.resolver import DROP_FORGED_SOS, DROP_FRAME, OK, Registry, collision_probability
+from rakshasutra.protocol import F_SOS, F_TETHER_LOST, HEADER_SOS, build_frame, parse_frame, rolling_id
+from rakshasutra.resolver import DROP_AMBIGUOUS, DROP_FORGED_SOS, DROP_FRAME, OK, Registry, collision_probability
 from rakshasutra.server import ControlRoom
 
 KEY = bytes(range(16))
@@ -27,7 +27,7 @@ def test_resolves_current_and_adjacent_slots_only():
     r = registry()
     t = 5 * 900 + 10                                           # slot 105
     for c, status in ((104, OK), (105, OK), (106, OK), (103, DROP_FRAME), (107, DROP_FRAME)):
-        assert r.resolve(7, rolling_id(KEY, c), c, -60, 0, t).status == status, c
+        assert r.resolve(7, rolling_id(KEY, c), -60, t).status == status, c
     assert r.table_size() == 3
     assert r.stale_or_unknown[7] == 2
 
@@ -50,7 +50,7 @@ def test_forged_sos_is_dropped_and_counted():
     good = build_frame(KEY, 100, flags=F_SOS)
     assert r.resolve_frame(3, good, -60, 5).sos
     forged = bytearray(build_frame(KEY, 100))
-    forged[9] |= F_SOS                                         # flip the SOS bit without the key
+    forged[2] |= HEADER_SOS                                    # set the SOS bit without the key
     res = r.resolve_frame(3, bytes(forged), -60, 5)
     assert res.status == DROP_FORGED_SOS and r.forged_sos[3] == 1
 
@@ -58,35 +58,51 @@ def test_forged_sos_is_dropped_and_counted():
 def test_location_arbitration_prefers_the_strongest_pole():
     r = registry()
     rid = rolling_id(KEY, 100)
-    assert r.resolve(10, rid, 100, -70, 0, 1.0).location == 10
-    assert r.resolve(11, rid, 100, -55, 0, 2.0).location == 11
-    assert r.resolve(12, rid, 100, -80, 0, 3.0).location == 11  # weaker report inside the 15 s window
-    assert r.resolve(12, rid, 100, -80, 0, 30.0).location == 12  # the strong one has expired
+    assert r.resolve(10, rid, -70, 1.0).location == 10
+    assert r.resolve(11, rid, -55, 2.0).location == 11
+    assert r.resolve(12, rid, -80, 3.0).location == 11          # weaker report inside the 15 s window
+    assert r.resolve(12, rid, -80, 30.0).location == 12         # the strong one has expired
 
 
-def test_pseudonym_clash_between_two_tags_is_separated_by_counter():
+def test_pseudonym_clash_frames_are_separated_by_mic_and_tuples_dropped():
     r = Registry()
     r.register("a", KEY, 100, 0.0)
     r.register("b", bytes(16), 200, 0.0)
     r.refresh(0.0)
     rid = rolling_id(KEY, 100)
     r._table[rid].append(("b", 200))                           # force a clash
-    assert r.resolve(1, rid, 100, -60, 0, 0.0).uid == "a"
-    assert r.resolve(1, rid, 200, -60, 0, 0.0).uid == "b"
+    assert r.resolve_frame(1, build_frame(KEY, 100, flags=F_SOS), -60, 0.0).uid == "a"
+    assert r.resolve(1, rid, -60, 0.0).status == DROP_AMBIGUOUS
+    assert r.ambiguous[1] == 1
     assert 0.05 < collision_probability(10000) < 0.2
+
+
+def test_pairing_from_one_frame_finds_the_counter():
+    r = Registry()
+    tag = r.pair("band-9", KEY, build_frame(KEY, 4117), t_pair=0.0)
+    assert tag.c_init == 4117
+    assert r.pair("band-x", bytes(16), build_frame(KEY, 4117), t_pair=0.0) is None
+
+
+def test_tuple_status_is_opened_at_the_server():
+    r = registry()
+    f = parse_frame(build_frame(KEY, 100, flags=F_TETHER_LOST))
+    res = r.resolve(4, f.rolling_id, -60, 1.0, nonce=f.nonce, sealed=f.sealed[0])
+    assert res.status == OK and res.flags == F_TETHER_LOST
 
 
 def test_unregister_forgets_everything():
     r = registry()
-    r.resolve(1, rolling_id(KEY, 100), 100, -60, 0, 0.0)
+    r.resolve(1, rolling_id(KEY, 100), -60, 0.0)
     r.unregister("band-1")
     assert r.table_size() == 0 and not r.location and not r.sightings
-    assert r.resolve(1, rolling_id(KEY, 100), 100, -60, 0, 0.0).status == DROP_FRAME
+    assert r.resolve(1, rolling_id(KEY, 100), -60, 0.0).status == DROP_FRAME
 
 
 def test_sos_bit_in_an_unsigned_arrival_tuple_raises_no_alarm():
     room = ControlRoom(registry())
-    tup = rolling_id(KEY, 100) + (100).to_bytes(2, "little") + bytes([60, F_SOS])
+    f = parse_frame(build_frame(KEY, 100, flags=F_SOS))
+    tup = f.rolling_id + f.nonce + bytes([f.sealed[0], 60])     # an SOS frame's tuple, unsigned
     events = room.on_uplink(1.0, 20, FPORT_ARRIVALS, tup)
     assert [e.kind for e in events] == ["ARRIVED"]
 

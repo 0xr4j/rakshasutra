@@ -25,7 +25,11 @@ These are stated in the README, the book and the audit, and do not need a privat
 welcome as ordinary issues.
 
 - Arrival reports are not authenticated, so a sighting can be replayed inside its three-slot window.
-- A wristband can be followed within one 15-minute slot; the counter and battery byte are sent in clear.
+- A wristband can be followed within one 15-minute slot. Since protocol version 5 no counter, status or battery is
+  sent in clear, but a listener at a quiet pole may still pair an identifier that vanishes with one that appears at
+  the same moment.
+- A genuine SOS can be replayed inside its slot window, and a flood of frames with the SOS bit set can use up a pole's
+  budget of ten SOS a minute, because a pole cannot check a MIC.
 - Whoever holds the master key and the pairing table can follow every wristband.
 - The AES in this repository is a reference for checking bytes. It is not constant-time.
 

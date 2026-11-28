@@ -367,7 +367,7 @@
   "model": "10% chance of a clash",
   "unit": "",
   "verdict": "design fix",
-  "note": "With 10,000 tags and a three-slot window, two entries share a 32-bit pseudonym about one time in ten. The table therefore maps a pseudonym to a list and separates clashes by the slot counter."
+  "note": "With 10,000 tags and a three-slot window, two entries share a 32-bit pseudonym about one time in ten. The table therefore maps a pseudonym to a list. Since protocol version 5 the counter is not on air: a whole frame is separated by its MIC, and an unsigned arrival tuple that matches two bands is dropped as ambiguous."
  },
  {
   "id": "A38",

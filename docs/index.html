@@ -152,9 +152,9 @@ pre .c{color:#8D92AC}
 <section class="alt threaded" id="how"><div class="thread"></div><div class="wrap">
   <span class="eyebrow rv">How it works</span>
   <h2 class="rv">A band that speaks, poles that listen, a server that knows the map.</h2>
-  <p class="lead rv">The wristband does not know where it is. Every 800 ms it broadcasts fifteen bytes: who I am for this quarter of an hour, my battery, whether my button is pressed, and a signature.</p>
+  <p class="lead rv">The wristband does not know where it is. Every 800 ms it broadcasts fifteen bytes: who I am for this quarter of an hour, whether my button is pressed, my status and battery sealed so that only the control room can read them, and a signature.</p>
   <div class="frame rv" id="frame" aria-label="The fifteen bytes of a signed advertisement"></div>
-  <div class="legend rv" aria-hidden="true"><span style="grid-column:span 2">company</span><span>ver</span><span style="grid-column:span 2">slot</span><span style="grid-column:span 4">rolling ID</span><span>flags</span><span>batt</span><span style="grid-column:span 4">MIC · AES-CMAC</span></div>
+  <div class="legend rv" aria-hidden="true"><span style="grid-column:span 2">company</span><span>ver</span><span style="grid-column:span 4">rolling ID</span><span style="grid-column:span 2">nonce</span><span style="grid-column:span 2">sealed</span><span style="grid-column:span 4">MIC · AES-CMAC</span></div>
   <p class="slot rv" id="slot">slot 17 · the identifier and the radio address change every 15 minutes</p>
   <div class="cols">
     <div class="rv"><span class="num">Wristband</span><h3>Anonymous to a stranger</h3><p>The identifier and radio address are AES-CMAC outputs that rotate each slot. Without the key, one slot cannot be linked to the next.</p></div>
@@ -213,7 +213,7 @@ rakshasutra trace examples/adhkuwari_separation.csv --registry examples/registry
     <a class="card rv" href="A-Thread-Through-the-Crowd-Rakshasutra.pdf"><h3>A Thread Through the Crowd</h3><p>The book: the design, every derivation worked through, and the audit. 43 pages.</p><span class="go">PDF →</span></a>
     <a class="card rv" href="Rakshasutra-White-Paper-WP01.pdf"><h3>White Paper WP-01</h3><p>The architecture in 11 pages, revision 2, with the model's numbers.</p><span class="go">PDF →</span></a>
     <a class="card rv" href="audit.html"><h3>The audit</h3><p>42 claims of the first draft, the recomputed value and the verdict for each.</p><span class="go">Read →</span></a>
-    <a class="card rv" href="https://github.com/0xr4j/rakshasutra"><h3>The code</h3><p>Python package and command line, C firmware core, 104 tests, every result and the script that wrote it.</p><span class="go">GitHub →</span></a>
+    <a class="card rv" href="https://github.com/0xr4j/rakshasutra"><h3>The code</h3><p>Python package and command line, C firmware core, 112 tests, every result and the script that wrote it.</p><span class="go">GitHub →</span></a>
   </div>
 </div></section>
 
@@ -292,13 +292,17 @@ rakshasutra trace examples/adhkuwari_separation.csv --registry examples/registry
   const hex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
   const unhex = (s) => Uint8Array.from((s.match(/../g) || []).map((x) => parseInt(x, 16)));
 
-  function rollingId(key, c) { return aesCmac(key, [1, c & 0xff, (c >> 8) & 0xff]).slice(0, 4); }
-  function macAddress(key, c) { const m = aesCmac(key, [2, c & 0xff, (c >> 8) & 0xff]).slice(0, 6); m[0] |= 0xc0; return m; }
+  // Protocol version 5: no counter on air; status and battery sealed; only the SOS bit in clear.
+  const dc = (key, d, c, extra) => aesCmac(key, [d, c & 0xff, (c >> 8) & 0xff, ...(extra || [])]);
+  function rollingId(key, c) { return dc(key, 1, c).slice(0, 4); }
+  function macAddress(key, c) { const m = dc(key, 2, c).slice(0, 6); m[0] &= 0x3f; return m; }   // non-resolvable private
   function buildFrame(key, c, flags, batteryCode, role) {
-    const f = new Uint8Array(15);
-    f[0] = 0x5a; f[1] = 0xff; f[2] = 4 | ((role & 1) << 4); f[3] = c & 0xff; f[4] = (c >> 8) & 0xff;
-    f.set(rollingId(key, c), 5); f[9] = flags & 0xff; f[10] = batteryCode & 0xff;
-    f.set(aesCmac(key, f.slice(2, 11)).slice(0, 4), 11);
+    const f = new Uint8Array(15), st = (flags & 0x0f) | ((role & 1) ? 0x10 : 0), bc = batteryCode & 0xff;
+    f[0] = 0x5a; f[1] = 0xff; f[2] = 5 | ((flags & 1) ? 0x10 : 0);
+    f.set(rollingId(key, c), 3);
+    const nonce = dc(key, 7, c, [st, bc]).slice(0, 2), ks = dc(key, 6, c, Array.from(nonce)).slice(0, 2);
+    f.set(nonce, 7); f[9] = st ^ ks[0]; f[10] = bc ^ ks[1];
+    f.set(dc(key, 4, c, Array.from(f.slice(2, 11))).slice(0, 4), 11);
     return f;
   }
 
@@ -396,7 +400,7 @@ rakshasutra trace examples/adhkuwari_separation.csv --registry examples/registry
   var key=RS.unhex('000102030405060708090a0b0c0d0e0f'),slot=17,el=document.getElementById('frame'),cap=document.getElementById('slot'),prev=null;
   function draw(){var f=RS.buildFrame(key,slot,0,150,0);el.innerHTML='';
     f.forEach(function(b,i){var c=document.createElement('b');c.textContent=b.toString(16).padStart(2,'0');
-      if(i>=5&&i<=8)c.className='id';if(i>=11)c.className='mic';if(prev&&prev[i]!==b){c.classList.add('flip');setTimeout(function(){c.classList.remove('flip')},700)}el.appendChild(c)});
+      if(i>=3&&i<=6)c.className='id';if(i>=11)c.className='mic';if(prev&&prev[i]!==b){c.classList.add('flip');setTimeout(function(){c.classList.remove('flip')},700)}el.appendChild(c)});
     prev=f;cap.textContent='slot '+slot+' · radio address '+Array.from(RS.macAddress(key,slot),function(x){return x.toString(16).padStart(2,'0')}).join(':')+' · both change every 15 minutes';}
   draw();if(!still)setInterval(function(){slot=(slot+1)&0xffff;draw()},3200);
   // reveal on scroll

@@ -56,13 +56,17 @@
   const hex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
   const unhex = (s) => Uint8Array.from((s.match(/../g) || []).map((x) => parseInt(x, 16)));
 
-  function rollingId(key, c) { return aesCmac(key, [1, c & 0xff, (c >> 8) & 0xff]).slice(0, 4); }
-  function macAddress(key, c) { const m = aesCmac(key, [2, c & 0xff, (c >> 8) & 0xff]).slice(0, 6); m[0] |= 0xc0; return m; }
+  // Protocol version 5: no counter on air; status and battery sealed; only the SOS bit in clear.
+  const dc = (key, d, c, extra) => aesCmac(key, [d, c & 0xff, (c >> 8) & 0xff, ...(extra || [])]);
+  function rollingId(key, c) { return dc(key, 1, c).slice(0, 4); }
+  function macAddress(key, c) { const m = dc(key, 2, c).slice(0, 6); m[0] &= 0x3f; return m; }   // non-resolvable private
   function buildFrame(key, c, flags, batteryCode, role) {
-    const f = new Uint8Array(15);
-    f[0] = 0x5a; f[1] = 0xff; f[2] = 4 | ((role & 1) << 4); f[3] = c & 0xff; f[4] = (c >> 8) & 0xff;
-    f.set(rollingId(key, c), 5); f[9] = flags & 0xff; f[10] = batteryCode & 0xff;
-    f.set(aesCmac(key, f.slice(2, 11)).slice(0, 4), 11);
+    const f = new Uint8Array(15), st = (flags & 0x0f) | ((role & 1) ? 0x10 : 0), bc = batteryCode & 0xff;
+    f[0] = 0x5a; f[1] = 0xff; f[2] = 5 | ((flags & 1) ? 0x10 : 0);
+    f.set(rollingId(key, c), 3);
+    const nonce = dc(key, 7, c, [st, bc]).slice(0, 2), ks = dc(key, 6, c, Array.from(nonce)).slice(0, 2);
+    f.set(nonce, 7); f[9] = st ^ ks[0]; f[10] = bc ^ ks[1];
+    f.set(dc(key, 4, c, Array.from(f.slice(2, 11))).slice(0, 4), 11);
     return f;
   }
 

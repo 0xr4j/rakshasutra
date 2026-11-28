@@ -114,8 +114,8 @@ TABLE = [
     ("arbitration_s", 15.0, "s", "PAPER", "WP-01 Algorithm 1, line 12"),
     ("crystal_ppm", 20.0, "ppm", "PAPER", "WP-01 Sec. IV-D"),
     ("truncation", "leading bytes", "", "DEFINED", "Trunc keeps the first bytes of the CMAC, as in RFC 4493"),
-    ("counter_encoding", "little-endian", "", "DEFINED", "the counter enters every CMAC input as it appears on air"),
-    ("wake_token_layout", "id4|cmd1|tag3", "", "DEFINED", "the paper fixes 8 bytes and 24 bits of tag only"),
+    ("counter_encoding", "little-endian", "", "DEFINED", "the counter enters every CMAC input as two little-endian bytes; since protocol 5 it is not sent on air"),
+    ("wake_token_layout", "tid4|cmd1|tag3", "", "DEFINED", "the paper fixes 8 bytes and 24 bits of tag only; tid is a token pseudonym unrelated to the Rolling_ID"),
     ("sos_uplink_layout", "frame15|rssi1", "", "DEFINED", "one RSSI byte is appended so the server can pick the nearest pole"),
     ("bloom_hashes", "CRC-16/CCITT-FALSE, FNV-1a 32", "", "DEFINED", "the paper names CRC16 and FNV1a without variants"),
 ]

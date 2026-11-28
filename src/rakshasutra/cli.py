@@ -8,7 +8,7 @@ import sys
 
 from . import __version__, audit, bloom, capacity, kinematics, linkbudget, lora, power
 from .params import P
-from .protocol import F_SOS, build_frame, mac_address, parse_frame, verify_frame
+from .protocol import F_SOS, build_frame, find_counter, mac_address, open_frame, parse_frame, verify_frame
 from .resolver import Registry
 from .server import ControlRoom
 
@@ -28,26 +28,28 @@ def _key(text: str) -> bytes:
 def cmd_frame(a) -> int:
     key = _key(a.key)
     raw = build_frame(key, a.counter, flags=F_SOS if a.sos else 0, battery_volts=a.battery)
-    f = parse_frame(raw)
+    f, o = parse_frame(raw), open_frame(key, raw, a.counter)
     if a.json:
-        print(json.dumps(dict(frame=raw.hex(), counter=f.counter, rolling_id=f.rolling_id.hex(), mic=f.mic.hex(),
-                              mac=mac_address(key, a.counter).hex(":"), sos=f.sos)))
+        print(json.dumps(dict(frame=raw.hex(), counter=a.counter, rolling_id=f.rolling_id.hex(), nonce=f.nonce.hex(),
+                              mic=f.mic.hex(), mac=mac_address(key, a.counter).hex(":"), sos=f.sos)))
         return 0
-    print(f"Frame ({len(raw)} bytes)   {raw.hex(' ')}")
+    print(f"Frame ({len(raw)} bytes)   {raw.hex(' ')}      slot {a.counter} (not sent)")
     print(f"  Company_ID     {raw[0:2].hex(' ')}          0xFF5A, low byte first")
-    print(f"  V_type         {raw[2]:02x}             version {f.version}, {'parent tag' if f.role else 'band'}")
-    print(f"  Slot_Counter   {raw[3:5].hex(' ')}          slot {f.counter} ({f.counter * 15} min after power-on)")
+    print(f"  Header         {raw[2]:02x}             version {f.version}, {'SOS pressed' if f.sos else 'no SOS'}")
     print(f"  Rolling_ID     {f.rolling_id.hex(' ')}    changes every 15 minutes")
-    print(f"  F_stat         {f.flags:02x}             {'SOS pressed' if f.sos else 'no flags'}")
-    print(f"  B_mv           {f.battery_code:02x}             {f.battery_volts:.2f} V")
-    print(f"  MIC            {f.mic.hex(' ')}    AES-CMAC over bytes 2 to 10")
+    print(f"  Nonce          {f.nonce.hex(' ')}          changes whenever the sealed bytes change")
+    print(f"  Sealed         {f.sealed.hex(' ')}          opened with the key: flags {o.flags:02x}, "
+          f"{'parent tag' if o.role else 'band'}, {o.battery_volts:.2f} V")
+    print(f"  MIC            {f.mic.hex(' ')}    AES-CMAC over the slot and bytes 2 to 10")
     print(f"  Radio address  {mac_address(key, a.counter).hex(':')}")
     return 0
 
 
 def cmd_verify(a) -> int:
-    ok = verify_frame(_key(a.key), bytes.fromhex(a.frame))
-    print("VALID: pseudonym and MIC match this key" if ok else "REJECTED: not signed by this key")
+    key, raw = _key(a.key), bytes.fromhex(a.frame)
+    counter = a.counter if a.counter is not None else find_counter(key, raw)
+    ok = counter is not None and verify_frame(key, raw, counter)
+    print(f"VALID: pseudonym and MIC match this key in slot {counter}" if ok else "REJECTED: not signed by this key")
     return 0 if ok else 1
 
 
@@ -176,6 +178,7 @@ def main(argv=None) -> int:
     s = sub.add_parser("verify", help="check a frame against a tag key")
     s.add_argument("frame", help="15 bytes in hex")
     s.add_argument("--key", required=True)
+    s.add_argument("--counter", type=int, default=None, help="slot to check; if omitted, every slot is tried")
     s.set_defaults(fn=cmd_verify)
     s = sub.add_parser("airtime", help="LoRaWAN time on air")
     s.add_argument("--bytes", type=int, nargs="+", default=[15, 64, 200])

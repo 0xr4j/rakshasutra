@@ -77,7 +77,7 @@ numbers. This file is written by `generated/make_numbers.py` from `results/audit
 - **A31** As above.
 - **A32** 1.25 ms fits a 1M PHY event. On Coded PHY S=8 the same 15 bytes take 5.95 ms, which gives 12.8 months at 25 C and 9.0 months at -5 C.
 - **A34** 100 uF behind 42 ohm has a time constant of 4.2 ms, far shorter than the 100 ms pulse, so it does not hold the supply up. Either the capacitor must be at least 895 uF or the pulse current at most 29.8 mA.
-- **A37** With 10,000 tags and a three-slot window, two entries share a 32-bit pseudonym about one time in ten. The table therefore maps a pseudonym to a list and separates clashes by the slot counter.
+- **A37** With 10,000 tags and a three-slot window, two entries share a 32-bit pseudonym about one time in ten. The table therefore maps a pseudonym to a list. Since protocol version 5 the counter is not on air: a whole frame is separated by its MIC, and an unsigned arrival tuple that matches two bands is dropped as ambiguous.
 - **A38** Arrival tuples carry no MIC and poles hold no keys, so a frame replayed at another pole within its own slot window (up to 45 minutes) is accepted as a sighting. Only SOS frames are fully verified.
 - **A39** 64 bytes hold about 78 wearables at a 5% error rate. Dense hub poles are on fibre and can send a larger filter.
 - **A40** 195 poles over 21.0 km of track is one pole per 108 m. Still inside the Coded PHY range of Eq. 2.

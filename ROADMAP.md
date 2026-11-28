@@ -7,7 +7,8 @@ Each stop ends in something finished and public. A peer-reviewed paper comes las
 | When | Stop | Output | Status |
 |---|---|---|---|
 | November 2026 | Reference model | Python package and command line, C firmware core, Monte Carlo simulations, browser explorer, the book, White Paper WP-01 revision 2, and the audit of the first draft | Done |
-| Next | Protocol revision | A synchronised tether, signed sightings, no departure lists, a channel reserved for SOS, a masked counter | Not started |
+| November 2026 | Protocol version 5 | No slot counter on air; status, role and battery sealed; wake tokens on their own pseudonym; a non-resolvable private address; WP-01 revision 3 text (PDF to be rebuilt) | Done |
+| Next | Protocol revision | A synchronised tether, signed sightings, no departure lists, a channel reserved for SOS, a fresh value in each SOS frame | Not started |
 | Planned | Bench radio | Roof loss and range under a galvanised iron shed; scanner capacity with many beacons; currents of the chosen chip; a coin cell in the cold | Planned |
 | Planned | Prototype | Ten bands, three poles, one gateway; the pole sketch brought up on hardware; wristband firmware | Planned |
 | After that | Pilot | One zone of a real route, with the authority's permission and a legal review under the DPDP Act | Planned |

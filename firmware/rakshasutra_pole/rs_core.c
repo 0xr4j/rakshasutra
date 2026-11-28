@@ -89,51 +89,84 @@ void rs_cmac(const uint8_t key[16], const uint8_t *msg, size_t len, uint8_t tag[
 }
 
 /* ------------------------------------------------------------------ the signed advertisement */
+/* AES-CMAC(key, d || counter_le || extra) */
+static void cmac_dc(const uint8_t key[16], uint8_t d, uint16_t counter, const uint8_t *extra, size_t n,
+                    uint8_t tag[16]) {
+    uint8_t m[3 + 16];
+    m[0] = d;
+    m[1] = (uint8_t)(counter & 0xff);
+    m[2] = (uint8_t)(counter >> 8);
+    if (n) memcpy(m + 3, extra, n);
+    rs_cmac(key, m, 3 + n, tag);
+}
+
 void rs_rolling_id(const uint8_t key[16], uint16_t counter, uint8_t id[4]) {
-    uint8_t m[3] = {0x01, (uint8_t)(counter & 0xff), (uint8_t)(counter >> 8)}, tag[16];
-    rs_cmac(key, m, 3, tag);
+    uint8_t tag[16];
+    cmac_dc(key, 0x01, counter, NULL, 0, tag);
     memcpy(id, tag, 4);
 }
 
 void rs_mac_address(const uint8_t key[16], uint16_t counter, uint8_t mac[6]) {
-    uint8_t m[3] = {0x02, (uint8_t)(counter & 0xff), (uint8_t)(counter >> 8)}, tag[16];
-    rs_cmac(key, m, 3, tag);
+    uint8_t tag[16];
+    cmac_dc(key, 0x02, counter, NULL, 0, tag);
     memcpy(mac, tag, 6);
-    mac[0] |= 0xC0;                                   /* static random address: two top bits set */
+    mac[0] &= 0x3F;                                   /* non-resolvable private address: two top bits 00 */
+}
+
+void rs_token_id(const uint8_t key[16], uint16_t counter, uint8_t id[4]) {
+    uint8_t tag[16];
+    cmac_dc(key, 0x05, counter, NULL, 0, tag);
+    memcpy(id, tag, 4);
+}
+
+static void seal(const uint8_t key[16], uint16_t counter, const uint8_t nonce[2], uint8_t ks[2]) {
+    uint8_t tag[16];
+    cmac_dc(key, 0x06, counter, nonce, 2, tag);
+    ks[0] = tag[0];
+    ks[1] = tag[1];
 }
 
 void rs_build_frame(const uint8_t key[16], uint16_t counter, uint8_t flags, uint8_t battery_code,
                     uint8_t role, uint8_t frame[RS_FRAME_LEN]) {
-    uint8_t tag[16];
+    uint8_t tag[16], plain[2], ks[2];
+    plain[0] = (uint8_t)((flags & 0x0fu) | ((role & 1u) ? RS_F_ROLE_PARENT : 0u));
+    plain[1] = battery_code;
     frame[0] = (uint8_t)(RS_COMPANY_ID & 0xff);
     frame[1] = (uint8_t)(RS_COMPANY_ID >> 8);
-    frame[2] = (uint8_t)(RS_VERSION | ((role & 1u) << 4));
-    frame[3] = (uint8_t)(counter & 0xff);
-    frame[4] = (uint8_t)(counter >> 8);
-    rs_rolling_id(key, counter, frame + 5);
-    frame[9] = flags;
-    frame[10] = battery_code;
-    rs_cmac(key, frame + 2, 9, tag);
+    frame[2] = (uint8_t)(RS_VERSION | ((flags & RS_F_SOS) ? RS_HEADER_SOS : 0u));
+    rs_rolling_id(key, counter, frame + 3);
+    cmac_dc(key, 0x07, counter, plain, 2, tag);       /* synthetic nonce: fresh whenever the sealed bytes change */
+    frame[7] = tag[0];
+    frame[8] = tag[1];
+    seal(key, counter, frame + 7, ks);
+    frame[9] = (uint8_t)(plain[0] ^ ks[0]);
+    frame[10] = (uint8_t)(plain[1] ^ ks[1]);
+    cmac_dc(key, 0x04, counter, frame + 2, 9, tag);
     memcpy(frame + 11, tag, 4);
 }
 
-int rs_verify_frame(const uint8_t key[16], const uint8_t frame[RS_FRAME_LEN]) {
-    uint8_t id[4], tag[16], diff = 0;
-    uint16_t counter = (uint16_t)(frame[3] | (frame[4] << 8));
+int rs_verify_frame(const uint8_t key[16], uint16_t counter, const uint8_t frame[RS_FRAME_LEN]) {
+    uint8_t id[4], tag[16], ks[2], plain[2], diff = 0;
     int i;
     if (frame[0] != (RS_COMPANY_ID & 0xff) || frame[1] != (RS_COMPANY_ID >> 8)) return 0;
     if ((frame[2] & 0x0f) != RS_VERSION) return 0;
     rs_rolling_id(key, counter, id);
-    rs_cmac(key, frame + 2, 9, tag);
-    for (i = 0; i < 4; i++) diff |= (uint8_t)((id[i] ^ frame[5 + i]) | (tag[i] ^ frame[11 + i]));
+    cmac_dc(key, 0x04, counter, frame + 2, 9, tag);
+    for (i = 0; i < 4; i++) diff |= (uint8_t)((id[i] ^ frame[3 + i]) | (tag[i] ^ frame[11 + i]));
+    seal(key, counter, frame + 7, ks);
+    plain[0] = (uint8_t)(frame[9] ^ ks[0]);
+    plain[1] = (uint8_t)(frame[10] ^ ks[1]);
+    cmac_dc(key, 0x07, counter, plain, 2, tag);
+    diff |= (uint8_t)((tag[0] ^ frame[7]) | (tag[1] ^ frame[8]));
+    if (((plain[0] & RS_F_SOS) != 0) != ((frame[2] & RS_HEADER_SOS) != 0)) diff |= 1;
     return diff == 0;
 }
 
 void rs_wake_token(const uint8_t key[16], uint16_t counter, uint8_t command, uint8_t token[8]) {
-    uint8_t m[4] = {0x03, (uint8_t)(counter & 0xff), (uint8_t)(counter >> 8), command}, tag[16];
-    rs_rolling_id(key, counter, token);
+    uint8_t tag[16];
+    rs_token_id(key, counter, token);                 /* not the advertised Rolling_ID */
     token[4] = command;
-    rs_cmac(key, m, 4, tag);
+    cmac_dc(key, 0x03, counter, &command, 1, tag);
     memcpy(token + 5, tag, 3);
 }
 
@@ -219,16 +252,13 @@ static int sos_allowed(rs_pole *p, const uint8_t id[4], double now) {
 int rs_pole_on_adv(rs_pole *p, const uint8_t *payload, size_t len, double rssi_dbm, double now,
                    rs_send_fn send, void *ctx) {
     const uint8_t *id;
-    uint16_t counter;
-    uint8_t flags;
     int i, sent = 0, free_slot = -1;
     rs_entry *e = NULL;
-    if (len != RS_FRAME_LEN || payload[0] != (RS_COMPANY_ID & 0xff) || payload[1] != (RS_COMPANY_ID >> 8))
+    if (len != RS_FRAME_LEN || payload[0] != (RS_COMPANY_ID & 0xff) || payload[1] != (RS_COMPANY_ID >> 8) ||
+        (payload[2] & 0x0f) != RS_VERSION)
         return 0;
-    id = payload + 5;
-    counter = (uint16_t)(payload[3] | (payload[4] << 8));
-    flags = payload[9];
-    if ((flags & RS_F_SOS) && sos_allowed(p, id, now)) {
+    id = payload + 3;                                  /* the pole holds no key: it forwards the sealed bytes as heard */
+    if ((payload[2] & RS_HEADER_SOS) && sos_allowed(p, id, now)) {
         uint8_t up[RS_FRAME_LEN + 1];
         memcpy(up, payload, RS_FRAME_LEN);
         up[RS_FRAME_LEN] = encode_rssi(rssi_dbm);
@@ -255,15 +285,16 @@ int rs_pole_on_adv(rs_pole *p, const uint8_t *payload, size_t len, double rssi_d
     }
     if (e->hits < 0xFFFF) e->hits++;
     e->last_seen = now;
-    e->counter = counter;
-    e->flags = flags;
+    e->nonce[0] = payload[7];
+    e->nonce[1] = payload[8];
+    e->sealed = payload[9];
     if (!e->reported && e->hits >= p->hits_required && p->n_arrivals < RS_TABLE_SIZE) {
-        uint8_t *a = p->arrivals[p->n_arrivals++];
+        uint8_t *a = p->arrivals[p->n_arrivals++];       /* pseudonym 4 | nonce 2 | sealed status 1 | RSSI 1 */
         memcpy(a, id, 4);
-        a[4] = (uint8_t)(counter & 0xff);
-        a[5] = (uint8_t)(counter >> 8);
-        a[6] = encode_rssi(e->rssi);
-        a[7] = flags;
+        a[4] = e->nonce[0];
+        a[5] = e->nonce[1];
+        a[6] = e->sealed;
+        a[7] = encode_rssi(e->rssi);
         e->reported = 1;
     }
     return sent;

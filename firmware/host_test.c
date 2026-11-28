@@ -2,7 +2,7 @@
  * runs the same commands through the Python reference and compares the output.
  *
  *   F <key hex> <counter> <flags> <battery code> <role>   -> frame, radio address, wake token
- *   V <key hex> <frame hex>                               -> 1 or 0
+ *   V <key hex> <counter> <frame hex>                     -> 1 or 0
  *   M <key hex> <message hex or ->                        -> AES-CMAC
  *   T <app bytes> <sf>                                    -> time on air, ms
  *   I <hits required> <rssi gate>                         -> start a pole
@@ -48,9 +48,9 @@ int main(void) {
             rs_mac_address(key, (uint16_t)i1, mac);
             rs_wake_token(key, (uint16_t)i1, 1, token);
             hex(frame, RS_FRAME_LEN); printf(" "); hex(mac, 6); printf(" "); hex(token, 8); printf("\n");
-        } else if (sscanf(line, "V %511s %511s", a, b) == 2) {
+        } else if (sscanf(line, "V %511s %d %511s", a, &i1, b) == 3) {
             unhex(a, key, 16);
-            printf("%d\n", unhex(b, buf, sizeof buf) == RS_FRAME_LEN ? rs_verify_frame(key, buf) : 0);
+            printf("%d\n", unhex(b, buf, sizeof buf) == RS_FRAME_LEN ? rs_verify_frame(key, (uint16_t)i1, buf) : 0);
         } else if (sscanf(line, "M %511s %511s", a, b) == 2) {
             size_t n;
             unhex(a, key, 16);

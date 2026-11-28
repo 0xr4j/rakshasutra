@@ -10,7 +10,7 @@
 \titlespacing*{\section}{0pt}{2.2ex plus .5ex}{0.9ex}
 \titlespacing*{\subsection}{0pt}{1.6ex plus .4ex}{0.6ex}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\sffamily\footnotesize\color{rsmuted}Rakshasutra White Paper WP-01, revision 2}
+\fancyhead[L]{\sffamily\footnotesize\color{rsmuted}Rakshasutra White Paper WP-01, revision 3}
 \fancyhead[R]{\sffamily\footnotesize\color{rsmuted}Design and calculation; not peer reviewed}
 \fancyfoot[C]{\sffamily\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0pt}
@@ -20,7 +20,7 @@
 \renewcommand{\floatpagefraction}{0.8}\renewcommand{\dblfloatpagefraction}{0.8}\setcounter{topnumber}{3}\setcounter{dbltopnumber}{3}
 \begin{document}
 {%
-\noindent{\sffamily\footnotesize\bfseries\color{rsred}WHITE PAPER WP-01 \quad\color{rsmuted}REVISION 2 \quad NOVEMBER 2026}\par\vspace{7pt}
+\noindent{\sffamily\footnotesize\bfseries\color{rsred}WHITE PAPER WP-01 \quad\color{rsmuted}REVISION 3 \quad NOVEMBER 2026}\par\vspace{7pt}
 \noindent{\sffamily\bfseries\fontsize{21}{25}\selectfont\color{rsink}Rakshasutra: a privacy-preserving, edge-filtered BLE and LoRaWAN architecture for finding separated pilgrims on mountain routes without cellular coverage\par}\vspace{9pt}
 \noindent{\sffamily\large Raj Jha}\quad{\sffamily\color{rsmuted}Independent researcher}\par\vspace{8pt}
 \thread\vspace{5pt}
@@ -32,15 +32,17 @@ trackers need other people's phones and a data connection. This paper describes 
 a low-cost Bluetooth Low Energy wristband that broadcasts a signed, rotating pseudonym, and pole-mounted ESP32-S3 and
 SX1262 relays that filter what they hear and forward it over LoRaWAN in the Indian 865--867 MHz band, across a
 22.5 km route modelled on the Shri Mata Vaishno Devi trek with 255 poles. The wristband sends a 15-byte advertisement
-whose 32-bit identifier and radio address change every 15 minutes and whose 32-bit AES-CMAC lets the server reject forged
-alarms. Each pole reports an arrival once, in chunks of at most 25 wearables, and summarises who is still present as a
+whose 32-bit identifier and radio address change every 15 minutes, which carries no slot counter and keeps its status
+and battery sealed from anyone without the key, and whose 32-bit AES-CMAC lets the server reject forged alarms. Each pole reports an arrival once, in chunks of at most 25 wearables, and summarises who is still present as a
 fixed 64-byte Bloom filter, so no frame exceeds the 222-byte limit however dense the crowd. \textbf{Nothing in this paper
 has been built or measured.} Every result is calculated from the stated model or simulated, by open code that reproduces
 each number. For a surge of 3,000 wearables in one gateway cell the model gives \LossRak\% uplink frame loss for the
 design as specified and \LossRakNd\% once departure lists are dropped, against \LossSingle\% for one uplink per
 arrival; a simulated SOS reaches the control room in a median of \SosMedian~s, and within 4~s in \SosFour\% of cases.
-The audit behind this revision also found three mechanisms of the first draft that do not work as specified, and
-states the fix for each.\par\vspace{3pt}
+The audit behind revision 2 found six mechanisms of the first draft that do not work as specified and states the fix
+for each. Revision 3 closes two privacy faults that an outside review found in revision 2: a slot counter sent in
+clear, which linked a band's pseudonyms across slots, and a ``tether lost'' flag sent in clear, which told any listener
+that a child had just been separated.\par\vspace{3pt}
 \textbf{Keywords:} AES-CMAC, BLE Coded PHY, Bloom filter, crowd localisation, edge filtering, LoRaWAN IN865, privacy,
 pseudonymous authentication.
 \end{minipage}\vspace{6pt}\thread\vspace{10pt}}
@@ -69,9 +71,9 @@ standing along the shelters, 25 to about 110 m apart, hear it and report to an o
 
 \subsection*{Contributions}
 \begin{itemize}
-\item \textbf{A signed, pseudonymous advertisement.} A 15-byte frame carrying a 16-bit slot counter, a 32-bit identifier
-that rotates every 15 minutes, and a 32-bit truncated AES-CMAC \cite{rfc4493}. The server resolves it with one hash
-lookup; poles hold no keys.
+\item \textbf{A signed, pseudonymous advertisement.} A 15-byte frame carrying a 32-bit identifier that rotates every
+15 minutes, a sealed status and battery field, and a 32-bit truncated AES-CMAC \cite{rfc4493}. No slot counter is sent;
+the server resolves the frame with one hash lookup in its own window of expected slots. Poles hold no keys.
 \item \textbf{An edge filter with bounded airtime.} A pole reports each wearable once on arrival, in chunks of at most
 200 bytes, and replaces the list of those present with a 64-byte Bloom filter \cite{bloom,kirsch}.
 \item \textbf{Alerts that keep up with people.} A direct tether between a child's band and a parent's tag, and a
@@ -86,7 +88,8 @@ arrival rule on transit tracks, and a split-antenna pole that keeps both radios 
 \textbf{Status of the evidence.} This is a design. The propagation figures (roof loss, path-loss exponent, body loss) are
 design values that have not been measured on the trek; currents are from the first draft's power table. Results are
 labelled \emph{calculated} when they follow from a formula and \emph{simulated} when they come from a Monte Carlo run.
-Code, parameters and results: \url{https://github.com/0xr4j/rakshasutra}.
+Code, parameters and results: \url{https://github.com/0xr4j/rakshasutra}. Place names follow the Shri Mata Vaishno Devi
+route, which serves only as a model; this work was not commissioned or endorsed by the Shrine Board.
 \end{finding}
 
 \section{Related work}
@@ -170,54 +173,83 @@ and its debug port is locked. Poles never hold $\Kmaster$ or any $K_u$. They aut
 their own LoRaWAN keys, protected by secure boot and flash encryption, and a tamper switch clears their memory.
 
 \subsection{The 15-byte advertisement}
-A wearable keeps a 16-bit counter $c$ driven by its 32.768~kHz crystal and increases it every 900~s. In each slot it
-derives a fresh identifier and a fresh radio address:
+A wearable keeps a 16-bit counter $c$ driven by its 32.768~kHz crystal and increases it every 900~s. The counter is
+never sent; it enters every derivation as two little-endian bytes. In each slot the wearable derives a fresh identifier
+and a fresh radio address:
 \begin{align}\mathrm{ID}_{u,c}&=\operatorname{Trunc}_{32}\cmac{K_u}{\texttt{0x01}\,\|\,c},\\
-M_{u,c}&=\operatorname{Trunc}_{46}\cmac{K_u}{\texttt{0x02}\,\|\,c}\ \text{with both top bits set.}\end{align}
-It broadcasts the payload of Table~\ref{tab:frame} every 800~ms, and every 200~ms while SOS is pressed. Because the
-counter is sent, nothing needs to be written to the wearable at registration. Three encodings left open in the first
-draft are fixed by the reference code: truncation keeps the leading bytes of the CMAC, the counter enters each CMAC as
-the same little-endian bytes it has on air, and the company identifier is sent low byte first.
+M_{u,c}&=\operatorname{Trunc}_{46}\cmac{K_u}{\texttt{0x02}\,\|\,c}\ \text{with both top bits clear,}\end{align}
+the second being a Bluetooth non-resolvable private address, the address type meant to change while a device runs.
+The status byte $s$ (SOS, tether lost, buzzer on, low battery, role) and the battery code $b$ are sealed:
+\begin{align}N&=\operatorname{Trunc}_{16}\cmac{K_u}{\texttt{0x07}\,\|\,c\,\|\,s\,\|\,b},\\
+(s',b')&=(s,b)\oplus\operatorname{Trunc}_{16}\cmac{K_u}{\texttt{0x06}\,\|\,c\,\|\,N},\end{align}
+and the MIC is $\operatorname{Trunc}_{32}\cmac{K_u}{\texttt{0x04}\,\|\,c\,\|\,\text{bytes }2\ldots10}$. The nonce $N$
+is synthetic: frames with the same content are identical, as they already were within a slot, and any change of status
+or battery draws a fresh keystream, so a listener cannot see which flag changed. Only the SOS bit is also sent in clear,
+in the header, because a pole holds no key and must forward an SOS at once. The wearable broadcasts the payload of
+Table~\ref{tab:frame} every 800~ms, and every 200~ms while SOS is pressed. Two encodings left open in the first draft
+are fixed by the reference code: truncation keeps the leading bytes of the CMAC, and the company identifier is sent low
+byte first.
 
 \begin{table}[htb]\centering\footnotesize
-\caption{The signed advertisement payload.}\label{tab:frame}
+\caption{The signed advertisement payload, protocol version 5.}\label{tab:frame}
 \begin{tabular}{@{}llp{0.62\linewidth}@{}}\toprule Bytes & Field & Content\\\midrule
 0--1 & Company\_ID & \code{0xFF5A}, a laboratory value\\
-2 & V\_type & bits 0--3 version (4); bit 4 role: band or parent tag\\
-3--4 & Slot\_Counter & $c$, little-endian\\
-5--8 & Rolling\_ID & $\mathrm{ID}_{u,c}$\\
-9 & F\_stat & bit 0 SOS; 1 tether lost; 2 buzzer on; 3 low battery\\
-10 & B\_mv & supply voltage in 20~mV steps\\
-11--14 & MIC & $\operatorname{Trunc}_{32}\cmac{K_u}{\text{bytes }2\ldots10}$\\\bottomrule\end{tabular}\end{table}
+2 & Header & bits 0--3 version (5); bit 4 SOS pressed\\
+3--6 & Rolling\_ID & $\mathrm{ID}_{u,c}$\\
+7--8 & Nonce & $N$\\
+9--10 & Sealed & $s'$, $b'$: status (bit 0 SOS; 1 tether lost; 2 buzzer on; 3 low battery; 4 parent tag) and supply
+voltage in 20~mV steps, readable only with $K_u$\\
+11--14 & MIC & $\operatorname{Trunc}_{32}\cmac{K_u}{\texttt{0x04}\,\|\,c\,\|\,\text{bytes }2\ldots10}$\\\bottomrule
+\end{tabular}\end{table}
 
 \subsection{Resolving an identifier}
 At the registration counter the operator scans the family's card and the codes on the band and the parent tag, and rests
-both on a listener pad. Lifting a band off its storage magnet wakes it. The pad hears one frame, checks its MIC and that
-the battery is above 2.90~V, and stores the counter it saw, $c_{init}$, with the time $t_{pair}$. At any later time $t$
-the server expects
+both on a listener pad. Lifting a band off its storage magnet wakes it. The pad hears one frame and passes it to the
+server, which holds $K_u$ and finds the slot $c_{init}$ by trying all 65,536 counters against the Rolling\_ID and then
+the MIC, a fraction of a second of work. It checks that the sealed battery reading is above 2.90~V and stores $c_{init}$
+with the time $t_{pair}$. Nothing is written to the wearable. At any later time $t$ the server expects
 \begin{equation}\hat c_u(t)=\Bigl(c_{init}+\Bigl\lfloor\tfrac{t-t_{pair}}{900}\Bigr\rfloor\Bigr)\bmod 65536,\end{equation}
-and keeps the identifiers of slots $\hat c_u-1$, $\hat c_u$, $\hat c_u+1$ in a hash map, which covers crystal drift of
-$\pm20$~ppm. Among 10,000 wearables there is about a \Clash\% chance at any moment that two entries share a 32-bit
-identifier, so the map holds a list per identifier and separates a clash by the counter.
+and keeps the identifiers of slots $\hat c_u-1$, $\hat c_u$, $\hat c_u+1$ in a hash map, each with the slot it belongs
+to, which covers crystal drift of $\pm20$~ppm. Among 10,000 wearables there is about a \Clash\% chance at any moment that
+two entries share a 32-bit identifier, so the map holds a list per identifier. A whole frame is separated by its MIC;
+an unsigned arrival tuple that matches two wearables is dropped as ambiguous, which is rare: the chance per lookup is
+the number of entries in the map divided by $2^{32}$.
 
 \begin{algo}{Algorithm 1: verification and location at the server}
-\textbf{Input:} pole, Rolling\_ID, $c$, RSSI, F\_stat, and for an SOS the whole frame.\par
-1.\ Look up Rolling\_ID. If there is no entry whose slot equals $c$ within $\{\hat c_u-1,\hat c_u,\hat c_u+1\}$: count it
-against the pole and \textbf{drop}.\par
-2.\ If the SOS bit is set: recompute the MIC over bytes 2--10 with $K_u$. If it differs: count a forgery and
-\textbf{drop}. Otherwise raise the \textbf{priority alarm}.\par
+\textbf{Input:} pole, Rolling\_ID, RSSI, and either the nonce and sealed status of an arrival tuple or, for an SOS, the
+whole frame.\par
+1.\ Look up Rolling\_ID among the slots $\{\hat c_u-1,\hat c_u,\hat c_u+1\}$ of all wearables. If there is no entry:
+count it against the pole and \textbf{drop}.\par
+2.\ For a whole frame: verify the MIC and the sealed bytes with each candidate's $K_u$ and slot. If none verifies and
+the header claims an SOS: count a forgery and \textbf{drop}. Otherwise, if the sealed status confirms the SOS, raise the
+\textbf{priority alarm}. For a tuple: if two wearables match, \textbf{drop} as ambiguous; else open the status with the
+matching slot. A tuple never raises an alarm.\par
 3.\ Among reports for $u$ in the last 15~s, place $u$ at the pole with the strongest signal.\par
 4.\ If a wearable appears to have moved faster than any vehicle on the track, flag the sighting as suspect.
 \end{algo}
 
 \subsection{What the protocol gives, and what it does not}
 \textbf{Unlinkability against $\mathcal A_1$.} AES-CMAC is a pseudorandom function \cite{rfc4493}, so without $K_u$ the
-identifiers and addresses of different slots are indistinguishable from random strings. Within one 15-minute slot a
-wearable can be followed.
+identifiers, addresses, nonces and sealed bytes of different slots are indistinguishable from random strings, and no
+field steps from one slot to the next. Revision~2 sent the slot counter in clear: since each band's counter is the
+number of quarter-hours since it was powered on, it differed from band to band and grew by exactly one per slot, so a
+listener could link every pseudonym of a band through it. That field is gone. Within one 15-minute slot a wearable can
+still be followed. Two weaker links remain and are stated as limits: the moment a band rotates is set by its own crystal,
+so a listener at a quiet pole who sees one identifier vanish as another appears can guess they are the same band; and
+the signal strength and timing of advertisements are not hidden.
 
-\textbf{Unforgeable alarms against $\mathcal A_2$ and $\mathcal A_3$.} A forged SOS or a forged wake token passes with
-probability $2^{-32}$ or $2^{-24}$ per attempt. A pole forwards at most ten SOS frames a minute and a wearable accepts
-at most one command in 30~s.
+\textbf{No status in clear.} Revision~2 also sent the ``tether lost'' flag in clear, so a stranger with a phone could
+pick out a child who had just been separated from their guardian and walk towards the strongest signal. In this
+revision the status, role and battery are sealed. Wake tokens are addressed by a second pseudonym,
+$\operatorname{Trunc}_{32}\cmac{K_u}{\texttt{0x05}\,\|\,c}$, so a token broadcast by the poles does not point at the
+band being searched for. Only the SOS bit is visible, because a pole must act on it without a key: a listener can tell
+that some band nearby is calling for help, which the person pressing the button intends.
+
+\textbf{Unforgeable alarms against $\mathcal A_3$.} A forged SOS or a forged wake token passes with probability
+$2^{-32}$ or $2^{-24}$ per attempt. A pole forwards at most ten SOS frames a minute and a wearable accepts at most one
+command in 30~s. A recorded genuine SOS can still be replayed within its slot window and is accepted, and a flood of
+frames with the SOS bit set can use up a pole's budget of ten a minute, since the pole cannot check a MIC. Closing both
+needs a fresh value in each SOS frame and a per-identifier budget; they are left to the next revision.
 
 \textbf{A stated limit: replay of ordinary sightings.} Arrival reports are 8 bytes and carry no MIC, and a pole has no
 key with which to check one. A frame recorded at one pole and replayed at another inside its three-slot window, up to
@@ -241,13 +273,13 @@ Each pole therefore runs Algorithm~2 over a table of 1,024 entries.
 
 \begin{algo}{Algorithm 2: edge filter at a pole}
 \textbf{On each advertisement} with signal strength $r$:\par
-1.\ Ignore it unless it is 15 bytes with Company\_ID \code{0xFF5A}.\par
-2.\ If the SOS bit is set, fewer than 10 SOS were sent this minute, and this identifier was not forwarded in the last
+1.\ Ignore it unless it is 15 bytes with Company\_ID \code{0xFF5A} and protocol version 5.\par
+2.\ If the header's SOS bit is set, fewer than 10 SOS were sent this minute, and this identifier was not forwarded in the last
 90~s: \textbf{send now}, confirmed, on port 10, the frame and one byte of $r$; repeat at SF9 if unacknowledged.\par
 3.\ If $r$ is below the gate ($-75$~dBm on tracks, $-65$~dBm in hubs): stop.\par
 4.\ Update the entry: $\mathrm{RSSI}\leftarrow0.75\,\mathrm{RSSI}+0.25\,r$, count the hit, note the time.\par
 5.\ When the hits reach $H$ ($H=1$ on tracks, $3$ in hubs) and the arrival is not yet reported: queue the 8-byte tuple
-(identifier, $c$, RSSI, flags) and mark it reported.\par
+(identifier, nonce, sealed status byte as heard, RSSI) and mark it reported.\par
 \textbf{Every 15 s}, after a random 200--1500~ms:\par
 6.\ Move entries unheard for 90~s to the departure queue.\par
 7.\ Send arrivals in chunks of at most 25 tuples (200 bytes) on port 1.\par
@@ -317,7 +349,7 @@ signal weaker than about $-$\TetherGate~dBm as a miss.
 When the server finds $d_G\geq200$~m between a band and its parent tag, or a guard starts a search, it sends an 8-byte
 wake token to the poles within two hops of the wearable, all of which listen continuously in Class~C. They broadcast
 it as a connectionless advertisement and the wearable, which opens a short scan window every 4~s, sounds its buzzer.
-The token is the identifier, a command byte and 24 bits of AES-CMAC. The design target is 2.5 to 5~s from decision to
+The token is a token pseudonym unrelated to the advertised identifier, a command byte and 24 bits of AES-CMAC. The design target is 2.5 to 5~s from decision to
 buzzer; it has not been simulated or measured, and the wearable's short scan window raises the same timing question as
 the tether.
 
@@ -369,12 +401,18 @@ shorter than a 100~ms pulse, so the supply still falls to \DroopCap~V. Either th
 $+8$~dBm needs a part such as the nRF52820 or nRF52833. This is to be confirmed against the datasheets before the
 bill of materials is fixed, and the currents in Table~\ref{tab:power} re-derived for the chosen part.
 
-\section{Law, ethics and physical safety}
+\section{Law, ethics and physical safety}\label{sec:law}
 \textbf{Data protection.} Section~9 of India's Digital Personal Data Protection Act, 2023 \cite{dpdp} requires
-verifiable consent from a parent or guardian before a child's data are processed, and forbids tracking for behavioural
-monitoring or advertising. Rakshasutra records consent at registration, keeps only a first name, a band identifier, a
-guardian's phone number and the card number, sends no personal data over the air, and deletes location trails within
-24 to 72 hours of the band's return.
+verifiable consent from a parent or guardian before a child's personal data are processed, and prohibits processing
+that involves tracking or behavioural monitoring of children, or advertising directed at them. Rakshasutra tracks
+children, so it falls under that prohibition unless an exemption applies. The Digital Personal Data Protection Rules,
+2025 \cite{dpdprules} exempt certain classes of data fiduciary and certain purposes, child safety among them, from
+parts of Section~9; whether a shrine authority running this system falls within an exemption is a legal question that
+this paper does not settle, and it must be settled with counsel before any pilot. Whatever the answer, the design
+records a guardian's consent at registration, keeps only a first name, a band identifier, a guardian's phone number
+and the card number, sends no personal data and no readable status over the air, and deletes location trails within
+24 to 72 hours of the band's return. Whoever holds $\Kmaster$ and the pairing table can follow every band, so the server
+must stay under the operator's control with the key in hardware, and its queries must be logged.
 
 \textbf{Kiosks.} Lookup kiosks in the phone-free zones respond only to the family's own card or parent tag, show only
 the members bound to it, do not search by name, lock after three failed scans, log every query and blank after 30~s.
@@ -402,6 +440,10 @@ signal-strength gate.
 \item Ordinary sightings can be replayed inside their slot window; only alarms are fully authenticated.
 \item An SOS arrives within 4~s in \SosFour\% of simulated cases under a surge, not in all.
 \end{itemize}
+Revision~3 (this revision) changes the frame to protocol version 5 after an outside review of revision~2: the slot
+counter is no longer sent, status and battery are sealed, wake tokens use their own pseudonym, the radio address is a
+non-resolvable private address, and Section~\ref{sec:law} states the data-protection position correctly. Airtime,
+capacity, range and battery figures are unchanged: the frame is still 15 bytes and an arrival tuple still 8.
 
 \section{Conclusion}
 Rakshasutra combines a signed, rotating Bluetooth advertisement with poles that filter at the edge and forward over
@@ -423,6 +465,8 @@ temporary gatherings such as the Kumbh Mela.
 \bibitem{kirsch} A.~Kirsch, M.~Mitzenmacher, ``Less hashing, same performance: building a better Bloom filter,''
 \emph{Random Struct.\ Algorithms} 33(2):187--218, 2008.
 \bibitem{dpdp} Government of India, \emph{The Digital Personal Data Protection Act, 2023} (No.~22 of 2023), Section~9.
+\bibitem{dpdprules} Ministry of Electronics and Information Technology, Government of India, \emph{The Digital Personal
+Data Protection Rules, 2025}, notified November 2025, Fourth Schedule.
 \bibitem{wpc} Wireless Planning and Coordination Wing, Government of India, rules for low-power equipment in the
 865--867~MHz band.
 \bibitem{augustin} A.~Augustin, J.~Yi, T.~Clausen, W.~M.~Townsley, ``A study of LoRa: long range and low power networks

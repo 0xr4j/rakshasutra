@@ -31,50 +31,101 @@ def test_cmac_matches_an_independent_library():
         assert c.finalize() == aes_cmac(K, M[:n] if n <= len(M) else M + M[:n - len(M)])
 
 
-def test_frame_layout_matches_table_ii():
+def test_frame_layout_matches_table_3():
     raw = pr.build_frame(TAG, counter=0x1234, flags=pr.F_SOS, battery_volts=3.0)
     assert len(raw) == 15
-    assert raw[0:2] == b"\x5a\xff"                 # Company_ID 0xFF5A, low byte first
-    assert raw[2] == 0x04                          # version 4, band
-    assert raw[3:5] == b"\x34\x12"                 # little-endian counter
-    assert raw[5:9] == aes_cmac(TAG, b"\x01\x34\x12")[:4]
-    assert raw[9] == 0x01 and raw[10] == 150       # SOS; 3.00 V in 20 mV steps
-    assert raw[11:15] == aes_cmac(TAG, raw[2:11])[:4]
+    assert raw[0:2] == bytes([0x5A, 0xFF])          # Company_ID 0xFF5A, low byte first
+    assert raw[2] == 0x15                          # version 5, SOS bit in clear for the pole
+    assert raw[3:7] == aes_cmac(TAG, bytes([0x01, 0x34, 0x12]))[:4]
+    nonce = aes_cmac(TAG, bytes([0x07, 0x34, 0x12, 0x01, 150]))[:2]
+    assert raw[7:9] == nonce
+    ks = aes_cmac(TAG, bytes([0x06, 0x34, 0x12]) + nonce)[:2]
+    assert raw[9] ^ ks[0] == 0x01 and raw[10] ^ ks[1] == 150   # sealed: SOS, band; 3.00 V in 20 mV steps
+    assert raw[11:15] == aes_cmac(TAG, bytes([0x04, 0x34, 0x12]) + raw[2:11])[:4]
     assert raw.hex() == pr.build_frame(TAG, 0x1234, pr.F_SOS, 3.0).hex()
 
 
 def test_known_frame_is_pinned():
-    assert pr.build_frame(TAG, 17, pr.F_SOS, 3.0).hex() == "5aff0411003c34fdc901968c83e42f"
-    assert pr.mac_address(TAG, 17).hex() == "d41b8a54a8dc"
+    assert pr.build_frame(TAG, 17, pr.F_SOS, 3.0).hex() == "5aff153c34fdc989b1e999c0757f7b"
+    assert pr.mac_address(TAG, 17).hex() == "141b8a54a8dc"
+    assert pr.wake_token(TAG, 17).hex() == "17e0549f0198043e"
 
 
-def test_parent_tag_role_bit():
-    assert pr.parse_frame(pr.build_frame(TAG, 5, role=pr.ROLE_PARENT)).role == 1
-    assert pr.parse_frame(pr.build_frame(TAG, 5)).role == 0
+def test_role_and_status_are_only_readable_with_the_key():
+    parent = pr.build_frame(TAG, 5, role=pr.ROLE_PARENT)
+    assert pr.open_frame(TAG, parent, 5).role == 1
+    assert pr.open_frame(TAG, pr.build_frame(TAG, 5), 5).role == 0
+    o = pr.open_frame(TAG, pr.build_frame(TAG, 5, flags=pr.F_TETHER_LOST | pr.F_LOW_BATTERY, battery_volts=2.9), 5)
+    assert o.flags == pr.F_TETHER_LOST | pr.F_LOW_BATTERY and o.battery_code == 145
 
 
 def test_verify_accepts_own_frame_and_rejects_any_changed_bit():
     raw = pr.build_frame(TAG, 77, flags=0, battery_volts=2.9)
-    assert pr.verify_frame(TAG, raw)
+    assert pr.verify_frame(TAG, raw, 77)
     for byte in range(2, 15):
         for bit in range(8):
             bad = bytearray(raw)
             bad[byte] ^= 1 << bit
-            assert not pr.verify_frame(TAG, bytes(bad)), (byte, bit)
+            assert not pr.verify_frame(TAG, bytes(bad), 77), (byte, bit)
 
 
-def test_verify_rejects_another_key_and_wrong_lengths():
+def test_verify_rejects_another_key_another_slot_and_wrong_lengths():
     raw = pr.build_frame(TAG, 77)
-    assert not pr.verify_frame(K, raw)
-    assert not pr.verify_frame(TAG, raw[:-1])
-    assert not pr.verify_frame(TAG, raw + b"\x00")
+    assert not pr.verify_frame(K, raw, 77)
+    assert not pr.verify_frame(TAG, raw, 78)
+    assert not pr.verify_frame(TAG, raw[:-1], 77)
+    assert not pr.verify_frame(TAG, raw + bytes(1), 77)
 
 
 def test_pseudonym_and_address_change_every_slot():
     ids = {pr.rolling_id(TAG, c) for c in range(2000)}
     macs = {pr.mac_address(TAG, c) for c in range(2000)}
     assert len(ids) == 2000 and len(macs) == 2000
-    assert all(m[0] & 0xC0 == 0xC0 for m in macs)   # static random address
+    assert all(m[0] & 0xC0 == 0x00 for m in macs)   # non-resolvable private address
+
+
+# ---- what a listener without the key can and cannot learn (white paper, Section 4.5)
+
+def test_no_counter_on_air_and_pairing_recovers_it():
+    """Revision 2 sent the slot counter in clear, which linked a band's pseudonyms across slots."""
+    for c in (0, 17, 4117, 40000, 65535):
+        a, b = pr.build_frame(TAG, c), pr.build_frame(TAG, (c + 1) & 0xFFFF)
+        for le in ((c & 0xFFFF).to_bytes(2, "little"), ((c + 1) & 0xFFFF).to_bytes(2, "little")):
+            assert le not in a[2:] or le not in b[2:]  # no field that steps by one from slot to slot
+        assert pr.find_counter(TAG, a) == c          # the server finds the slot from one frame, with the key
+    assert pr.find_counter(K, pr.build_frame(TAG, 17)) is None
+
+
+def test_consecutive_slots_share_no_field():
+    a, b = pr.parse_frame(pr.build_frame(TAG, 4117)), pr.parse_frame(pr.build_frame(TAG, 4118))
+    assert a.rolling_id != b.rolling_id and a.nonce != b.nonce and a.sealed != b.sealed and a.mic != b.mic
+
+
+def test_tether_lost_flag_is_not_visible_to_a_listener():
+    """Revision 2 sent 'tether lost' as a clear bit: a stranger could pick out a separated child."""
+    import random
+    rng = random.Random(7)
+    for _ in range(200):
+        key, c = rng.randbytes(16), rng.randrange(65536)
+        calm, lost = pr.build_frame(key, c), pr.build_frame(key, c, flags=pr.F_TETHER_LOST)
+        assert calm[2] == lost[2] and calm[3:7] == lost[3:7]  # header and pseudonym do not change
+        assert calm[7:9] != lost[7:9]                           # a fresh nonce, so a fresh keystream
+    # the bit that would carry the flag is about as often 1 as 0 across bands, whatever the flag is
+    ones = sum(pr.build_frame(rng.randbytes(16), 9, flags=pr.F_TETHER_LOST)[9] >> 1 & 1 for _ in range(2000))
+    assert abs(ones / 2000 - 0.5) < 0.05
+
+
+def test_only_the_sos_bit_is_in_clear():
+    assert pr.parse_frame(pr.build_frame(TAG, 3, flags=pr.F_SOS)).sos
+    for flags in (0, pr.F_TETHER_LOST, pr.F_BUZZER, pr.F_LOW_BATTERY):
+        assert not pr.parse_frame(pr.build_frame(TAG, 3, flags=flags)).sos
+
+
+def test_sos_header_bit_must_agree_with_the_sealed_status():
+    raw = bytearray(pr.build_frame(TAG, 9))
+    raw[2] |= pr.HEADER_SOS
+    raw[11:15] = pr.mic(TAG, 9, bytes(raw[2:11]))     # even with a valid MIC (only the key holder can make one)
+    assert pr.open_frame(TAG, bytes(raw), 9) is None
 
 
 def test_pseudonym_bits_look_uniform():
@@ -90,7 +141,8 @@ def test_tag_keys_differ_per_wearable():
 
 def test_wake_token_is_bound_to_key_slot_and_command():
     t = pr.wake_token(TAG, 9, pr.CMD_FIND)
-    assert len(t) == 8 and t[:4] == pr.rolling_id(TAG, 9)
+    assert len(t) == 8 and t[:4] == pr.token_id(TAG, 9)
+    assert t[:4] != pr.rolling_id(TAG, 9)             # a broadcast token does not point at the band
     assert pr.verify_wake_token(TAG, 9, t)
     assert not pr.verify_wake_token(TAG, 10, t)       # replayed in a later slot
     assert not pr.verify_wake_token(K, 9, t)

@@ -124,9 +124,9 @@ pre .c{color:#8D92AC}
 <section class="alt threaded" id="how"><div class="thread"></div><div class="wrap">
   <span class="eyebrow rv">How it works</span>
   <h2 class="rv">A band that speaks, poles that listen, a server that knows the map.</h2>
-  <p class="lead rv">The wristband does not know where it is. Every 800 ms it broadcasts fifteen bytes: who I am for this quarter of an hour, my battery, whether my button is pressed, and a signature.</p>
+  <p class="lead rv">The wristband does not know where it is. Every 800 ms it broadcasts fifteen bytes: who I am for this quarter of an hour, whether my button is pressed, my status and battery sealed so that only the control room can read them, and a signature.</p>
   <div class="frame rv" id="frame" aria-label="The fifteen bytes of a signed advertisement"></div>
-  <div class="legend rv" aria-hidden="true"><span style="grid-column:span 2">company</span><span>ver</span><span style="grid-column:span 2">slot</span><span style="grid-column:span 4">rolling ID</span><span>flags</span><span>batt</span><span style="grid-column:span 4">MIC · AES-CMAC</span></div>
+  <div class="legend rv" aria-hidden="true"><span style="grid-column:span 2">company</span><span>ver</span><span style="grid-column:span 4">rolling ID</span><span style="grid-column:span 2">nonce</span><span style="grid-column:span 2">sealed</span><span style="grid-column:span 4">MIC · AES-CMAC</span></div>
   <p class="slot rv" id="slot">slot 17 · the identifier and the radio address change every 15 minutes</p>
   <div class="cols">
     <div class="rv"><span class="num">Wristband</span><h3>Anonymous to a stranger</h3><p>The identifier and radio address are AES-CMAC outputs that rotate each slot. Without the key, one slot cannot be linked to the next.</p></div>
@@ -230,7 +230,7 @@ rakshasutra trace examples/adhkuwari_separation.csv --registry examples/registry
   var key=RS.unhex('000102030405060708090a0b0c0d0e0f'),slot=17,el=document.getElementById('frame'),cap=document.getElementById('slot'),prev=null;
   function draw(){var f=RS.buildFrame(key,slot,0,150,0);el.innerHTML='';
     f.forEach(function(b,i){var c=document.createElement('b');c.textContent=b.toString(16).padStart(2,'0');
-      if(i>=5&&i<=8)c.className='id';if(i>=11)c.className='mic';if(prev&&prev[i]!==b){c.classList.add('flip');setTimeout(function(){c.classList.remove('flip')},700)}el.appendChild(c)});
+      if(i>=3&&i<=6)c.className='id';if(i>=11)c.className='mic';if(prev&&prev[i]!==b){c.classList.add('flip');setTimeout(function(){c.classList.remove('flip')},700)}el.appendChild(c)});
     prev=f;cap.textContent='slot '+slot+' · radio address '+Array.from(RS.macAddress(key,slot),function(x){return x.toString(16).padStart(2,'0')}).join(':')+' · both change every 15 minutes';}
   draw();if(!still)setInterval(function(){slot=(slot+1)&0xffff;draw()},3200);
   // reveal on scroll

@@ -89,7 +89,7 @@ input[type=text]{font:15px var(--mono);padding:9px 10px;border:1.5px solid var(-
 <main class="wrap">
 
 <section class="panel" style="padding-top:34px">
-  <div><h2>The signed frame</h2><p class="why">Fifteen bytes, built with real AES-CMAC. Change the slot and the identifier, the address and the signature all change. Press SOS and only two bytes of content differ, but the signature is new.</p>
+  <div><h2>The signed frame</h2><p class="why">Fifteen bytes, built with real AES-CMAC. Change the slot and every field changes: the slot number itself is never sent. Press SOS and the one clear bit a pole needs is set, while the sealed status and the signature change completely.</p>
     <div class="ctl">
       <label>Tag key, 16 bytes in hex (a demonstration key; never type a real one into a web page)<input type="text" id="fKey" value="000102030405060708090a0b0c0d0e0f" maxlength="32" spellcheck="false" autocomplete="off"></label>
       <label><span>Slot counter <output id="fSlotO"></output></span><input type="range" id="fSlot" min="0" max="96" value="17"></label>
@@ -205,13 +205,17 @@ input[type=text]{font:15px var(--mono);padding:9px 10px;border:1.5px solid var(-
   const hex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
   const unhex = (s) => Uint8Array.from((s.match(/../g) || []).map((x) => parseInt(x, 16)));
 
-  function rollingId(key, c) { return aesCmac(key, [1, c & 0xff, (c >> 8) & 0xff]).slice(0, 4); }
-  function macAddress(key, c) { const m = aesCmac(key, [2, c & 0xff, (c >> 8) & 0xff]).slice(0, 6); m[0] |= 0xc0; return m; }
+  // Protocol version 5: no counter on air; status and battery sealed; only the SOS bit in clear.
+  const dc = (key, d, c, extra) => aesCmac(key, [d, c & 0xff, (c >> 8) & 0xff, ...(extra || [])]);
+  function rollingId(key, c) { return dc(key, 1, c).slice(0, 4); }
+  function macAddress(key, c) { const m = dc(key, 2, c).slice(0, 6); m[0] &= 0x3f; return m; }   // non-resolvable private
   function buildFrame(key, c, flags, batteryCode, role) {
-    const f = new Uint8Array(15);
-    f[0] = 0x5a; f[1] = 0xff; f[2] = 4 | ((role & 1) << 4); f[3] = c & 0xff; f[4] = (c >> 8) & 0xff;
-    f.set(rollingId(key, c), 5); f[9] = flags & 0xff; f[10] = batteryCode & 0xff;
-    f.set(aesCmac(key, f.slice(2, 11)).slice(0, 4), 11);
+    const f = new Uint8Array(15), st = (flags & 0x0f) | ((role & 1) ? 0x10 : 0), bc = batteryCode & 0xff;
+    f[0] = 0x5a; f[1] = 0xff; f[2] = 5 | ((flags & 1) ? 0x10 : 0);
+    f.set(rollingId(key, c), 3);
+    const nonce = dc(key, 7, c, [st, bc]).slice(0, 2), ks = dc(key, 6, c, Array.from(nonce)).slice(0, 2);
+    f.set(nonce, 7); f[9] = st ^ ks[0]; f[10] = bc ^ ks[1];
+    f.set(dc(key, 4, c, Array.from(f.slice(2, 11))).slice(0, 4), 11);
     return f;
   }
 
@@ -293,8 +297,8 @@ input[type=text]{font:15px var(--mono);padding:9px 10px;border:1.5px solid var(-
   var sos=false;
   function frame(){var hexs=$('fKey').value.replace(/[^0-9a-fA-F]/g,'');if(hexs.length!==32){$('fBytes').innerHTML='';$('fId').textContent='the key must be 32 hex digits';$('fMac').textContent=$('fMic').textContent=$('fAge').textContent='';return}
     var key=RS.unhex(hexs),c=+$('fSlot').value,f=RS.buildFrame(key,c,sos?1:0,150,0);$('fSlotO').textContent=c;
-    $('fBytes').innerHTML=Array.from(f,function(b,i){var k=i>=5&&i<=8?'id':i>=11?'mic':(i===9&&sos?'sos':'');return '<b class="'+k+'">'+b.toString(16).padStart(2,'0')+'</b>'}).join('');
-    $('fId').textContent=RS.hex(f.slice(5,9));$('fMic').textContent=RS.hex(f.slice(11));
+    $('fBytes').innerHTML=Array.from(f,function(b,i){var k=i>=3&&i<=6?'id':i>=11?'mic':(i===2&&sos?'sos':'');return '<b class="'+k+'">'+b.toString(16).padStart(2,'0')+'</b>'}).join('');
+    $('fId').textContent=RS.hex(f.slice(3,7));$('fMic').textContent=RS.hex(f.slice(11));
     $('fMac').textContent=Array.from(RS.macAddress(key,c),function(x){return x.toString(16).padStart(2,'0')}).join(':');
     $('fAge').textContent=(c*15>=60?Math.floor(c/4)+' h ':'')+(c*15%60)+' min'}
   $('fKey').addEventListener('input',frame);$('fSlot').addEventListener('input',frame);

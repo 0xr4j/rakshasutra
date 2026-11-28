@@ -61,7 +61,7 @@ input[type=text]{font:15px var(--mono);padding:9px 10px;border:1.5px solid var(-
 <main class="wrap">
 
 <section class="panel" style="padding-top:34px">
-  <div><h2>The signed frame</h2><p class="why">Fifteen bytes, built with real AES-CMAC. Change the slot and the identifier, the address and the signature all change. Press SOS and only two bytes of content differ, but the signature is new.</p>
+  <div><h2>The signed frame</h2><p class="why">Fifteen bytes, built with real AES-CMAC. Change the slot and every field changes: the slot number itself is never sent. Press SOS and the one clear bit a pole needs is set, while the sealed status and the signature change completely.</p>
     <div class="ctl">
       <label>Tag key, 16 bytes in hex (a demonstration key; never type a real one into a web page)<input type="text" id="fKey" value="000102030405060708090a0b0c0d0e0f" maxlength="32" spellcheck="false" autocomplete="off"></label>
       <label><span>Slot counter <output id="fSlotO"></output></span><input type="range" id="fSlot" min="0" max="96" value="17"></label>
@@ -127,8 +127,8 @@ input[type=text]{font:15px var(--mono);padding:9px 10px;border:1.5px solid var(-
   var sos=false;
   function frame(){var hexs=$('fKey').value.replace(/[^0-9a-fA-F]/g,'');if(hexs.length!==32){$('fBytes').innerHTML='';$('fId').textContent='the key must be 32 hex digits';$('fMac').textContent=$('fMic').textContent=$('fAge').textContent='';return}
     var key=RS.unhex(hexs),c=+$('fSlot').value,f=RS.buildFrame(key,c,sos?1:0,150,0);$('fSlotO').textContent=c;
-    $('fBytes').innerHTML=Array.from(f,function(b,i){var k=i>=5&&i<=8?'id':i>=11?'mic':(i===9&&sos?'sos':'');return '<b class="'+k+'">'+b.toString(16).padStart(2,'0')+'</b>'}).join('');
-    $('fId').textContent=RS.hex(f.slice(5,9));$('fMic').textContent=RS.hex(f.slice(11));
+    $('fBytes').innerHTML=Array.from(f,function(b,i){var k=i>=3&&i<=6?'id':i>=11?'mic':(i===2&&sos?'sos':'');return '<b class="'+k+'">'+b.toString(16).padStart(2,'0')+'</b>'}).join('');
+    $('fId').textContent=RS.hex(f.slice(3,7));$('fMic').textContent=RS.hex(f.slice(11));
     $('fMac').textContent=Array.from(RS.macAddress(key,c),function(x){return x.toString(16).padStart(2,'0')}).join(':');
     $('fAge').textContent=(c*15>=60?Math.floor(c/4)+' h ':'')+(c*15%60)+' min'}
   $('fKey').addEventListener('input',frame);$('fSlot').addEventListener('input',frame);

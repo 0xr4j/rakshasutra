@@ -129,7 +129,7 @@ def entries(sim: dict | None = None) -> list[dict]:
     add("IV-D", "Pseudonyms are unique in the lookup table", "assumed",
         f"{resolver.collision_probability(10000) * 100:.0f}% chance of a clash", FIX,
         "With 10,000 tags and a three-slot window, two entries share a 32-bit pseudonym about one time in ten. "
-        "The table therefore maps a pseudonym to a list and separates clashes by the slot counter.")
+        "The table therefore maps a pseudonym to a list. Since protocol version 5 the counter is not on air: a whole frame is separated by its MIC, and an unsigned arrival tuple that matches two bands is dropped as ambiguous.")
     add("IV-A", "Replayed frames are rejected", "all", "outside the 3-slot window", FIX,
         "Arrival tuples carry no MIC and poles hold no keys, so a frame replayed at another pole within its "
         "own slot window (up to 45 minutes) is accepted as a sighting. Only SOS frames are fully verified.")

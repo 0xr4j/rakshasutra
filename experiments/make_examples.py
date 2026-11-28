@@ -8,7 +8,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "src"))
 from rakshasutra import simulate  # noqa: E402
 from rakshasutra.edge import FPORT_ARRIVALS, FPORT_SOS  # noqa: E402
-from rakshasutra.protocol import F_SOS, build_frame, rolling_id  # noqa: E402
+from rakshasutra.protocol import F_SOS, HEADER_SOS, build_frame, parse_frame  # noqa: E402
 
 EX = os.path.join(ROOT, "examples")
 
@@ -36,10 +36,11 @@ def main():
     c0 = reg.tags["band-0421"].c_init
 
     def tup(counter, rssi=60, flags=0, k=key):
-        return (rolling_id(k, counter) + counter.to_bytes(2, "little") + bytes([rssi, flags])).hex()
+        f = parse_frame(build_frame(k, counter, flags=flags))
+        return (f.rolling_id + f.nonce + bytes([f.sealed[0], rssi])).hex()
 
     forged = bytearray(build_frame(key, c0))
-    forged[9] |= F_SOS                                       # SOS bit set by someone without the key
+    forged[2] |= HEADER_SOS                                  # SOS bit set by someone without the key
     random_mic = bytearray(build_frame(key, c0, flags=F_SOS))
     random_mic[11:15] = b"\x00\x11\x22\x33"
     rows = [

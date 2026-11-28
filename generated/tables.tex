@@ -180,8 +180,8 @@ Parameter & Value & Status & Source or note\\\midrule\endhead
 \texttt{arbitration\_s} & \raggedright 15.0 s & paper & WP-01 Algorithm 1, line 12 \\
 \texttt{crystal\_ppm} & \raggedright 20.0 ppm & paper & WP-01 Sec. IV-D \\
 \texttt{truncation} & \raggedright leading bytes  & defined & Trunc keeps the first bytes of the CMAC, as in RFC 4493 \\
-\texttt{counter\_encoding} & \raggedright little-endian  & defined & the counter enters every CMAC input as it appears on air \\
-\texttt{wake\_token\_layout} & \raggedright id4\textbar{}cmd1\textbar{}tag3  & defined & the paper fixes 8 bytes and 24 bits of tag only \\
+\texttt{counter\_encoding} & \raggedright little-endian  & defined & the counter enters every CMAC input as two little-endian bytes; since protocol 5 it is not sent on air \\
+\texttt{wake\_token\_layout} & \raggedright tid4\textbar{}cmd1\textbar{}tag3  & defined & the paper fixes 8 bytes and 24 bits of tag only; tid is a token pseudonym unrelated to the Rolling\_ID \\
 \texttt{sos\_uplink\_layout} & \raggedright frame15\textbar{}rssi1  & defined & one RSSI byte is appended so the server can pick the nearest pole \\
 \texttt{bloom\_hashes} & \raggedright CRC-16/CCITT-FALSE, FNV-1a 32  & defined & the paper names CRC16 and FNV1a without variants \\
 \bottomrule\end{longtable}}

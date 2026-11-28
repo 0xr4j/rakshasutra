@@ -1,17 +1,21 @@
-"""Server-side identity resolution and location arbitration (white paper, Section IV-D, Algorithm 1).
+"""Server-side identity resolution and location arbitration (white paper, Section 4.4, Algorithm 1).
 
 A Python dictionary stands in for the Redis hash map of the deployed design: the lookup
 is the same single hash probe per uplink event.
+
+Since protocol version 5 the slot counter is not on air. The server finds the slot from its
+own window: each pseudonym in the table is stored with the slot it belongs to. If two bands
+share a pseudonym at the same moment (about a 10% chance somewhere among 10,000 bands), a
+whole frame is separated by its MIC, and an unsigned arrival tuple is dropped as ambiguous.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from .cmac import aes_cmac
 from .params import P
-from .protocol import F_SOS, SLOT_SECONDS, parse_frame, rolling_id
+from .protocol import F_SOS, SLOT_SECONDS, find_counter, open_frame, open_status, parse_frame, rolling_id
 
-OK, DROP_FRAME, DROP_FORGED_SOS = "OK", "DROP_FRAME", "DROP_FORGED_SOS"
+OK, DROP_FRAME, DROP_FORGED_SOS, DROP_AMBIGUOUS = "OK", "DROP_FRAME", "DROP_FORGED_SOS", "DROP_AMBIGUOUS"
 
 
 @dataclass
@@ -38,6 +42,7 @@ class Result:
     uid: str | None = None
     sos: bool = False
     location: int | None = None
+    flags: int = 0
 
 
 @dataclass
@@ -50,12 +55,20 @@ class Registry:
     location: dict = field(default_factory=dict)      # uid -> (pole, time)
     stale_or_unknown: dict = field(default_factory=dict)
     forged_sos: dict = field(default_factory=dict)
+    ambiguous: dict = field(default_factory=dict)
 
     def register(self, uid: str, key: bytes, c_init: int, t_pair: float, family: str = "",
                  role: str = "band") -> Tag:
         """Pairing at the registration counter: record the counter seen on the pad and the time."""
         tag = self.tags[uid] = Tag(uid, key, c_init & 0xFFFF, t_pair, family, role)
         return tag
+
+    def pair(self, uid: str, key: bytes, frame: bytes, t_pair: float, family: str = "",
+             role: str = "band") -> Tag | None:
+        """Pairing from one frame heard by the registration pad. The counter is not on air,
+        so the server recovers it by trying every slot with this band's key."""
+        c = find_counter(key, frame)
+        return None if c is None else self.register(uid, key, c, t_pair, family, role)
 
     def unregister(self, uid: str) -> None:
         """Exit unpairing: forget the tag and everything recorded about it."""
@@ -89,35 +102,43 @@ class Registry:
     def table_size(self) -> int:
         return sum(len(v) for v in self._table.values())
 
-    def _lookup(self, rid: bytes, counter: int):
-        for uid, k in self._table.get(rid, ()):
-            if k == counter:
-                return self.tags[uid]
-        return None
-
-    def resolve(self, pole: int, rid: bytes, counter: int, rssi_dbm: float, flags: int, t: float,
-                frame: bytes | None = None) -> Result:
+    def resolve(self, pole: int, rid: bytes, rssi_dbm: float, t: float, frame: bytes | None = None,
+                nonce: bytes | None = None, sealed: int | None = None) -> Result:
         """Algorithm 1 for one uplink event.
 
-        Arrival tuples carry no MIC, so they are accepted on pseudonym and counter alone.
-        An SOS is forwarded as the whole 15-byte frame and its MIC is checked here.
+        An arrival tuple carries no MIC, so it is accepted on its pseudonym alone; its sealed
+        status byte is opened with the slot the pseudonym belongs to. An SOS is forwarded as
+        the whole 15-byte frame, and its MIC and sealed bytes are checked here.
         """
         self.refresh(t)
-        tag = self._lookup(bytes(rid), counter)
-        if tag is None:
+        candidates = self._table.get(bytes(rid), [])
+        if not candidates:
             self.stale_or_unknown[pole] = self.stale_or_unknown.get(pole, 0) + 1
             return Result(DROP_FRAME)
-        sos = bool(flags & F_SOS)
-        if sos:
-            if frame is None or aes_cmac(tag.key, frame[2:11])[:4] != frame[11:15]:
-                self.forged_sos[pole] = self.forged_sos.get(pole, 0) + 1
-                return Result(DROP_FORGED_SOS, tag.uid)
+        if frame is not None:
+            opened = next(((uid, o) for uid, k in candidates
+                           if (o := open_frame(self.tags[uid].key, frame, k)) is not None), None)
+            if opened is None:
+                if frame[2] & 0x10:                   # the header claims an SOS that no key signed
+                    self.forged_sos[pole] = self.forged_sos.get(pole, 0) + 1
+                    return Result(DROP_FORGED_SOS, candidates[0][0])
+                self.stale_or_unknown[pole] = self.stale_or_unknown.get(pole, 0) + 1
+                return Result(DROP_FRAME)
+            uid, flags = opened[0], opened[1].flags
+        else:
+            if len(candidates) > 1:                   # two bands share this pseudonym now; a tuple cannot tell them apart
+                self.ambiguous[pole] = self.ambiguous.get(pole, 0) + 1
+                return Result(DROP_AMBIGUOUS)
+            uid, k = candidates[0]
+            flags = open_status(self.tags[uid].key, k, nonce, sealed) & 0x0F if nonce is not None else 0
+            flags &= ~F_SOS                           # an unsigned tuple never raises an alarm
+        tag = self.tags[uid]
         recent = [s for s in self.sightings.get(tag.uid, []) if t - s.time <= P["arbitration_s"]]
         recent.append(Sighting(t, pole, rssi_dbm, flags))
         self.sightings[tag.uid] = recent
         best = max(recent, key=lambda s: (s.rssi_dbm, s.time))
         self.location[tag.uid] = (best.pole, t)
-        return Result(OK, tag.uid, sos, best.pole)
+        return Result(OK, tag.uid, bool(flags & F_SOS), best.pole, flags)
 
     def resolve_frame(self, pole: int, frame: bytes, rssi_dbm: float, t: float) -> Result:
         """Resolve a complete 15-byte frame (the SOS path, FPort 10)."""
@@ -126,7 +147,7 @@ class Registry:
         except ValueError:
             self.stale_or_unknown[pole] = self.stale_or_unknown.get(pole, 0) + 1
             return Result(DROP_FRAME)
-        return self.resolve(pole, f.rolling_id, f.counter, rssi_dbm, f.flags, t, frame=frame)
+        return self.resolve(pole, f.rolling_id, rssi_dbm, t, frame=frame)
 
 
 def collision_probability(tags: int, window: int | None = None) -> float:

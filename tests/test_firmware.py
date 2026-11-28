@@ -52,12 +52,14 @@ def test_verification_matches(host):
     rng = random.Random(2)
     lines, expected = [], []
     for _ in range(100):
-        k = rng.randbytes(16)
-        frame = bytearray(pr.build_frame(k, rng.randrange(65536)))
+        k, c = rng.randbytes(16), rng.randrange(65536)
+        frame = bytearray(pr.build_frame(k, c, flags=rng.randrange(16), battery_volts=rng.randrange(120, 160) * 0.02,
+                                         role=rng.randrange(2)))
         if rng.random() < 0.5:
             frame[rng.randrange(15)] ^= 1 << rng.randrange(8)
-        lines.append(f"V {k.hex()} {frame.hex()}")
-        expected.append(str(int(pr.verify_frame(k, bytes(frame)))))
+        check = c if rng.random() < 0.8 else (c + 1) & 0xFFFF           # sometimes the wrong slot
+        lines.append(f"V {k.hex()} {check} {frame.hex()}")
+        expected.append(str(int(pr.verify_frame(k, bytes(frame), check))))
     assert host(lines) == expected
 
 

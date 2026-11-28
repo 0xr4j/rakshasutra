@@ -21,7 +21,7 @@ def test_frame_and_verify_round_trip(capsys):
     key = "000102030405060708090a0b0c0d0e0f"
     code, out = run(capsys, "frame", "--key", key, "--counter", "17", "--sos", "--json")
     frame = json.loads(out)["frame"]
-    assert code == 0 and frame == "5aff0411003c34fdc901968c83e42f"
+    assert code == 0 and frame == "5aff153c34fdc989b1e999c0757f7b"
     assert run(capsys, "verify", frame, "--key", key)[0] == 0
     assert run(capsys, "verify", frame[:-2] + "00", "--key", key)[0] == 1
 

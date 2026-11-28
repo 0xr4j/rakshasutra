@@ -8,7 +8,7 @@
 <a href="https://github.com/0xr4j/rakshasutra/actions"><img src="https://github.com/0xr4j/rakshasutra/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
 <img src="https://img.shields.io/badge/python-3.10%2B-3776ab" alt="python">
 <img src="https://img.shields.io/badge/firmware-C99%20%C2%B7%20ESP32--S3-555" alt="firmware">
-<img src="https://img.shields.io/badge/tests-104%20passing-2ea44f" alt="104 tests">
+<img src="https://img.shields.io/badge/tests-112%20passing-2ea44f" alt="112 tests">
 <img src="https://img.shields.io/badge/status-design%20%C2%B7%20nothing%20measured-C0271D" alt="status: design, nothing measured">
 <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
 </p>
@@ -112,15 +112,14 @@ flowchart LR
 The fifteen bytes a wristband sends every 800 ms:
 
 ```text
-Frame (15 bytes)   5a ff 04 11 00 3c 34 fd c9 01 96 8c 83 e4 2f
+Frame (15 bytes)   5a ff 15 3c 34 fd c9 89 b1 e9 99 c0 75 7f 7b      slot 17 (not sent)
   Company_ID     5a ff          0xFF5A, low byte first
-  V_type         04             version 4, band
-  Slot_Counter   11 00          slot 17 (255 min after power-on)
+  Header         15             version 5, SOS pressed
   Rolling_ID     3c 34 fd c9    changes every 15 minutes
-  F_stat         01             SOS pressed
-  B_mv           96             3.00 V
-  MIC            8c 83 e4 2f    AES-CMAC over bytes 2 to 10
-  Radio address  d4:1b:8a:54:a8:dc
+  Nonce          89 b1          changes whenever the sealed bytes change
+  Sealed         e9 99          opened with the key: flags 01, band, 3.00 V
+  MIC            c0 75 7f 7b    AES-CMAC over the slot and bytes 2 to 10
+  Radio address  14:1b:8a:54:a8:dc
 ```
 
 A pole does four things with what it hears:
@@ -170,7 +169,7 @@ Nothing can be checked in the field yet, so every formula is checked against som
 | Browser explorer | its JavaScript kernel against Python, under Node | `tests/test_demo_parity.py` |
 | The whole chain | a simulated family walk through 48 poles | `simulate.family_walk` |
 
-**104 automated tests** also pin the headline numbers, keep `data/params.csv` in step with the package, and fail if a saved result no longer matches the code. All seeds are fixed, so a rerun reproduces every saved result exactly.
+**112 automated tests** also pin the headline numbers, keep `data/params.csv` in step with the package, and fail if a saved result no longer matches the code. All seeds are fixed, so a rerun reproduces every saved result exactly.
 
 ## Results
 
@@ -238,9 +237,13 @@ All 42 entries with notes: [AUDIT.md](AUDIT.md), or the [audit page](https://0xr
 
 ## The mathematics
 
-**The signed frame.** With tag key $K_u$ and slot counter $c$:
+**The signed frame** (protocol version 5). With tag key $K_u$ and slot counter $c$, which is never sent:
 
-$$\mathrm{ID}_{u,c} = \mathrm{Trunc}_{32}\,\mathrm{CMAC}_{K_u}(\mathtt{0x01}\,\Vert\,c), \qquad \mathrm{MIC} = \mathrm{Trunc}_{32}\,\mathrm{CMAC}_{K_u}(\text{bytes } 2 \ldots 10)$$
+$$\mathrm{ID}_{u,c} = \mathrm{Trunc}_{32}\,\mathrm{CMAC}_{K_u}(\mathtt{0x01}\,\Vert\,c), \qquad \mathrm{MIC} = \mathrm{Trunc}_{32}\,\mathrm{CMAC}_{K_u}(\mathtt{0x04}\,\Vert\,c\,\Vert\,\text{bytes } 2 \ldots 10)$$
+
+Status $s$ and battery $b$ are sealed with a synthetic nonce, so only the server can read them and a listener cannot see which flag changed:
+
+$$N = \mathrm{Trunc}_{16}\,\mathrm{CMAC}_{K_u}(\mathtt{0x07}\,\Vert\,c\,\Vert\,s\,\Vert\,b), \qquad (s', b') = (s, b) \oplus \mathrm{Trunc}_{16}\,\mathrm{CMAC}_{K_u}(\mathtt{0x06}\,\Vert\,c\,\Vert\,N)$$
 
 **Expected counter at the server**, with a three-slot window around it:
 
@@ -301,7 +304,7 @@ print(frame.hex(" "), parse_frame(frame).sos)
 server = Registry()
 server.register("band-0421", key, c_init=17, t_pair=0.0)
 print(server.resolve_frame(pole=131, frame=frame, rssi_dbm=-62, t=30.0))
-# Result(status='OK', uid='band-0421', sos=True, location=131)
+# Result(status='OK', uid='band-0421', sos=True, location=131, flags=1)
 ```
 
 ```python
@@ -330,7 +333,7 @@ rakshasutra/
 │   └── cli.py                  the `rakshasutra` command
 ├── firmware/              C core, host test, ESP32-S3 pole sketch
 ├── experiments/           one script per study, figures, README assets
-├── tests/                 104 automated tests
+├── tests/                 112 automated tests
 ├── data/                  parameters, zones and poles
 ├── results/               saved output of every study
 ├── generated/             numbers, tables and figures written from the results
@@ -344,7 +347,7 @@ rakshasutra/
 
 ```bash
 pip install -r requirements.txt && pip install --no-deps -e .
-make test         # 104 tests, about 15 seconds; compiles the firmware core and runs the browser kernel
+make test         # 112 tests, about 15 seconds; compiles the firmware core and runs the browser kernel
 make results      # every study, a few seconds, all seeds fixed
 make examples generated assets
 make book whitepaper site

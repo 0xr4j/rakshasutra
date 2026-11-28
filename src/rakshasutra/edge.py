@@ -5,7 +5,8 @@ machine decides what little of that is worth LoRa airtime:
 
 * an SOS frame is forwarded at once, whole, with one byte of signal strength appended so
   the server can tell which pole is nearest (at most 10 a minute, each pseudonym once);
-* a wearable is reported once when it arrives, in chunks of at most 25 every 15 s;
+* a wearable is reported once when it arrives, in chunks of at most 25 every 15 s, as an
+  8-byte tuple: pseudonym (4), nonce (2), sealed status (1), RSSI (1);
 * a wearable not heard for 90 s is reported as departed;
 * every 60 s one 64-byte Bloom filter says who is still here.
 
@@ -19,7 +20,7 @@ from dataclasses import dataclass, field
 
 from .bloom import BloomFilter
 from .params import P
-from .protocol import COMPANY_ID, F_SOS, FRAME_LEN
+from .protocol import COMPANY_ID, FRAME_LEN, HEADER_SOS, PROTOCOL_VERSION
 
 FPORT_ARRIVALS, FPORT_DEPARTURES, FPORT_HEARTBEAT, FPORT_SOS = 1, 2, 3, 10
 
@@ -36,8 +37,8 @@ class _Entry:
     rssi: float
     hits: int
     last_seen: float
-    counter: int
-    flags: int
+    nonce: bytes
+    sealed: int
     reported: bool = False
 
 
@@ -60,11 +61,12 @@ class PoleEdgeFilter:
 
     def on_advertisement(self, payload: bytes, rssi_dbm: float, now: float) -> Uplink | None:
         """Feed one received advertisement. Returns an SOS uplink if one must go out now."""
-        if len(payload) != FRAME_LEN or int.from_bytes(payload[0:2], "little") != COMPANY_ID:
+        if len(payload) != FRAME_LEN or int.from_bytes(payload[0:2], "little") != COMPANY_ID                 or payload[2] & 0x0F != PROTOCOL_VERSION:
             return None
-        rid, counter, flags = bytes(payload[5:9]), int.from_bytes(payload[3:5], "little"), payload[9]
+        # A pole holds no key: it reads only the SOS bit, the pseudonym and the sealed bytes as they are.
+        rid, nonce, sealed = bytes(payload[3:7]), bytes(payload[7:9]), payload[9]
         out = None
-        if flags & F_SOS:
+        if payload[2] & HEADER_SOS:
             self.sos_times = [t for t in self.sos_times if now - t < 60.0]
             fresh = now - self.sos_seen.get(rid, -1e18) >= P["depart_timeout_s"]
             if len(self.sos_times) < P["sos_per_minute"] and fresh:
@@ -78,13 +80,13 @@ class PoleEdgeFilter:
             if len(self.table) >= self.table_size:
                 self.dropped_full += 1
                 return out
-            e = self.table[rid] = _Entry(rssi=rssi_dbm, hits=0, last_seen=now, counter=counter, flags=flags)
+            e = self.table[rid] = _Entry(rssi=rssi_dbm, hits=0, last_seen=now, nonce=nonce, sealed=sealed)
         else:
             e.rssi = 0.75 * e.rssi + 0.25 * rssi_dbm
         e.hits += 1
-        e.last_seen, e.counter, e.flags = now, counter, flags
+        e.last_seen, e.nonce, e.sealed = now, nonce, sealed
         if not e.reported and e.hits >= self.hits_required:
-            self.arrivals.append(rid + counter.to_bytes(2, "little") + bytes([encode_rssi(e.rssi), flags]))
+            self.arrivals.append(rid + nonce + bytes([sealed, encode_rssi(e.rssi)]))
             e.reported = True
         return out
 
@@ -113,8 +115,8 @@ class PoleEdgeFilter:
 
 
 def decode_arrivals(payload: bytes) -> list[dict]:
-    """Split an FPort 1 payload back into (rolling_id, counter, rssi_dbm, flags) tuples."""
+    """Split an FPort 1 payload back into (rolling_id, nonce, sealed status, rssi_dbm) tuples."""
     if len(payload) % 8:
         raise ValueError("an arrival payload is a whole number of 8-byte tuples")
-    return [dict(rolling_id=payload[i:i + 4], counter=int.from_bytes(payload[i + 4:i + 6], "little"),
-                 rssi_dbm=-payload[i + 6], flags=payload[i + 7]) for i in range(0, len(payload), 8)]
+    return [dict(rolling_id=bytes(payload[i:i + 4]), nonce=bytes(payload[i + 4:i + 6]), sealed=payload[i + 6],
+                 rssi_dbm=-payload[i + 7]) for i in range(0, len(payload), 8)]

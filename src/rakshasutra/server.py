@@ -7,7 +7,7 @@ from .bloom import BloomFilter
 from .edge import FPORT_ARRIVALS, FPORT_DEPARTURES, FPORT_HEARTBEAT, FPORT_SOS, decode_arrivals
 from .params import P
 from .protocol import CMD_SEPARATION, rolling_id, wake_token
-from .resolver import DROP_FORGED_SOS, DROP_FRAME, OK, Registry
+from .resolver import DROP_AMBIGUOUS, DROP_FORGED_SOS, DROP_FRAME, OK, Registry
 from .trek import Trek
 
 
@@ -40,8 +40,9 @@ class ControlRoom:
         before = len(self.events)
         if fport == FPORT_ARRIVALS:
             for a in decode_arrivals(payload):
-                # tuples carry no MIC, so the SOS bit is ignored here; a real SOS arrives on FPort 10
-                r = self.registry.resolve(pole, a["rolling_id"], a["counter"], a["rssi_dbm"], a["flags"] & ~1, time)
+                # tuples carry no MIC, so they never raise an alarm; a real SOS arrives on FPort 10
+                r = self.registry.resolve(pole, a["rolling_id"], a["rssi_dbm"], time, nonce=a["nonce"],
+                                          sealed=a["sealed"])
                 self._after(r, time, pole)
         elif fport == FPORT_SOS:
             # the whole signed frame, plus one byte of RSSI so that several poles can be arbitrated
@@ -83,6 +84,8 @@ class ControlRoom:
     def _after(self, r, time, pole) -> None:
         if r.status == DROP_FRAME:
             self._log(time, "DROPPED", None, pole, "unknown or stale pseudonym")
+        elif r.status == DROP_AMBIGUOUS:
+            self._log(time, "DROPPED", None, pole, "pseudonym shared by two bands at this moment; tuple is unsigned")
         elif r.status == OK:
             self._moved(r.uid, time, r.location)
 

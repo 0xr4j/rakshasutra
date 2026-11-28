@@ -4,7 +4,7 @@ import random
 from rakshasutra import bloom
 from rakshasutra.edge import (FPORT_ARRIVALS, FPORT_DEPARTURES, FPORT_HEARTBEAT, FPORT_SOS, PoleEdgeFilter,
                               decode_arrivals)
-from rakshasutra.protocol import F_SOS, build_frame, rolling_id
+from rakshasutra.protocol import F_SOS, F_TETHER_LOST, build_frame, open_status, parse_frame, rolling_id
 
 KEYS = [bytes([i]) * 16 for i in range(1, 80)]
 
@@ -53,7 +53,10 @@ def test_arrival_is_reported_once():
     ups = p.flush(15.0)
     assert [u.fport for u in ups] == [FPORT_ARRIVALS]
     (a,) = decode_arrivals(ups[0].payload)
-    assert a["rolling_id"] == rolling_id(KEYS[0], 3) and a["counter"] == 3 and a["rssi_dbm"] == -60
+    f = parse_frame(frame(0))
+    assert a["rolling_id"] == rolling_id(KEYS[0], 3) and a["rssi_dbm"] == -60
+    assert a["nonce"] == f.nonce and a["sealed"] == f.sealed[0]     # forwarded as heard: the pole has no key
+    assert open_status(KEYS[0], 3, a["nonce"], a["sealed"]) == 0
     for t in range(40, 60):
         p.on_advertisement(frame(0), -60.0, t * 0.8)
     assert p.flush(30.0) == []                                # nothing new: no airtime
@@ -99,6 +102,13 @@ def test_departure_after_90_seconds_and_heartbeat():
     assert [u.fport for u in ups] == [FPORT_DEPARTURES]
     assert ups[0].payload == rolling_id(KEYS[0], 3)
     assert rolling_id(KEYS[0], 3) not in bloom.BloomFilter(p.heartbeat().payload)
+
+
+def test_sealed_status_reaches_the_server_unopened():
+    p = PoleEdgeFilter()
+    p.on_advertisement(frame(0, flags=F_TETHER_LOST), -60.0, 0.0)
+    (a,) = decode_arrivals(p.flush(15.0)[0].payload)
+    assert open_status(KEYS[0], 3, a["nonce"], a["sealed"]) == F_TETHER_LOST
 
 
 def test_sos_goes_out_at_once_even_below_the_rssi_gate():

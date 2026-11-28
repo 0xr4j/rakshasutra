@@ -209,9 +209,13 @@ All {{AuditTotal}} entries with notes: [AUDIT.md](AUDIT.md), or the [audit page]
 
 ## The mathematics
 
-**The signed frame.** With tag key $K_u$ and slot counter $c$:
+**The signed frame** (protocol version 5). With tag key $K_u$ and slot counter $c$, which is never sent:
 
-$$\mathrm{ID}_{u,c} = \mathrm{Trunc}_{32}\,\mathrm{CMAC}_{K_u}(\mathtt{0x01}\,\Vert\,c), \qquad \mathrm{MIC} = \mathrm{Trunc}_{32}\,\mathrm{CMAC}_{K_u}(\text{bytes } 2 \ldots 10)$$
+$$\mathrm{ID}_{u,c} = \mathrm{Trunc}_{32}\,\mathrm{CMAC}_{K_u}(\mathtt{0x01}\,\Vert\,c), \qquad \mathrm{MIC} = \mathrm{Trunc}_{32}\,\mathrm{CMAC}_{K_u}(\mathtt{0x04}\,\Vert\,c\,\Vert\,\text{bytes } 2 \ldots 10)$$
+
+Status $s$ and battery $b$ are sealed with a synthetic nonce, so only the server can read them and a listener cannot see which flag changed:
+
+$$N = \mathrm{Trunc}_{16}\,\mathrm{CMAC}_{K_u}(\mathtt{0x07}\,\Vert\,c\,\Vert\,s\,\Vert\,b), \qquad (s', b') = (s, b) \oplus \mathrm{Trunc}_{16}\,\mathrm{CMAC}_{K_u}(\mathtt{0x06}\,\Vert\,c\,\Vert\,N)$$
 
 **Expected counter at the server**, with a three-slot window around it:
 
@@ -272,7 +276,7 @@ print(frame.hex(" "), parse_frame(frame).sos)
 server = Registry()
 server.register("band-0421", key, c_init=17, t_pair=0.0)
 print(server.resolve_frame(pole=131, frame=frame, rssi_dbm=-62, t=30.0))
-# Result(status='OK', uid='band-0421', sos=True, location=131)
+# Result(status='OK', uid='band-0421', sos=True, location=131, flags=1)
 ```
 
 ```python

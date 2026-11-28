@@ -16,13 +16,19 @@ extern "C" {
 #endif
 
 #define RS_COMPANY_ID 0xFF5Au
-#define RS_VERSION 0x4u
+#define RS_VERSION 0x5u
+#define RS_HEADER_SOS 0x10u    /* the only status bit in clear: a pole must recognise an SOS without a key */
 #define RS_FRAME_LEN 15
 #define RS_SLOT_SECONDS 900u
 #define RS_F_SOS 0x01u
 #define RS_F_TETHER_LOST 0x02u
 #define RS_F_BUZZER 0x04u
 #define RS_F_LOW_BATTERY 0x08u
+#define RS_F_ROLE_PARENT 0x10u
+
+/* Frame, protocol version 5 (white paper revision 3):
+ *   0-1 Company_ID | 2 header (version, SOS) | 3-6 Rolling_ID | 7-8 nonce | 9-10 sealed status, battery | 11-14 MIC
+ * The slot counter is not on air; it enters every CMAC input as two little-endian bytes. */
 
 #define RS_BLOOM_BYTES 64
 #define RS_TABLE_SIZE 1024
@@ -42,9 +48,11 @@ void rs_aes128_encrypt(const uint8_t key[16], const uint8_t in[16], uint8_t out[
 void rs_cmac(const uint8_t key[16], const uint8_t *msg, size_t len, uint8_t tag[16]);
 void rs_rolling_id(const uint8_t key[16], uint16_t counter, uint8_t id[4]);
 void rs_mac_address(const uint8_t key[16], uint16_t counter, uint8_t mac[6]);
+void rs_token_id(const uint8_t key[16], uint16_t counter, uint8_t id[4]);
 void rs_build_frame(const uint8_t key[16], uint16_t counter, uint8_t flags, uint8_t battery_code,
                     uint8_t role, uint8_t frame[RS_FRAME_LEN]);
-int rs_verify_frame(const uint8_t key[16], const uint8_t frame[RS_FRAME_LEN]);
+/* 1 if the frame is this key's frame for slot `counter` (pseudonym, MIC and sealed bytes all check out). */
+int rs_verify_frame(const uint8_t key[16], uint16_t counter, const uint8_t frame[RS_FRAME_LEN]);
 void rs_wake_token(const uint8_t key[16], uint16_t counter, uint8_t command, uint8_t token[8]);
 
 /* ---- Bloom heartbeat */
@@ -58,9 +66,9 @@ double rs_time_on_air_ms(int app_bytes, int sf);
 
 /* ---- the pole's edge filter (white paper, Algorithm 2) */
 typedef struct {
-    uint8_t used, reported, flags;
-    uint8_t id[4];
-    uint16_t counter, hits;
+    uint8_t used, reported, sealed;
+    uint8_t id[4], nonce[2];
+    uint16_t hits;
     double rssi, last_seen;
 } rs_entry;
 
