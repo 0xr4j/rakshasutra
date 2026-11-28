@@ -4,10 +4,14 @@ A pole hears every advertisement in range, several per second per wearable. This
 machine decides what little of that is worth LoRa airtime:
 
 * an SOS frame is forwarded at once, whole, with one byte of signal strength appended so
-  the server can tell which pole is nearest (each pseudonym once in 90 s; at most 10 a
-  minute from pseudonyms this pole was already hearing, and a separate 10 a minute from
-  pseudonyms it had not heard, so a flood of invented SOS frames cannot use up the budget
-  of a real wearable standing near the pole);
+  the server can tell which pole is nearest. Each distinct frame (pseudonym and MIC) goes
+  once in 90 s, so a forged frame that copies a band's public pseudonym cannot shadow the
+  band's genuine SOS, whose MIC differs. At most 10 a minute go from pseudonyms this pole
+  was already hearing and a separate 10 from pseudonyms it had not heard, so a flood of
+  invented pseudonyms cannot use up the budget of a real wearable standing near the pole.
+  A pole holds no key, so a sustained flood of forged frames that copy heard pseudonyms
+  can still exhaust the first budget; the server counts forgeries per pole and reports
+  the attack;
 * a wearable is reported once when it arrives, in chunks of at most 25 every 15 s, as an
   8-byte tuple: pseudonym (4), nonce (2), sealed status (1), RSSI (1);
 * a wearable not heard for 90 s is reported as departed;
@@ -60,12 +64,13 @@ class PoleEdgeFilter:
     departures: list = field(default_factory=list)     # 4-byte pseudonyms waiting for the next flush
     sos_times: list = field(default_factory=list)       # SOS forwarded for pseudonyms not yet in the table
     sos_times_known: list = field(default_factory=list)  # SOS forwarded for pseudonyms the pole was already hearing
-    sos_seen: dict = field(default_factory=dict)       # rolling_id -> time forwarded (not repeated for 90 s)
+    sos_seen: dict = field(default_factory=dict)       # rolling_id + MIC -> time forwarded (not repeated for 90 s)
     dropped_full: int = 0
 
     def on_advertisement(self, payload: bytes, rssi_dbm: float, now: float) -> Uplink | None:
         """Feed one received advertisement. Returns an SOS uplink if one must go out now."""
-        if len(payload) != FRAME_LEN or int.from_bytes(payload[0:2], "little") != COMPANY_ID                 or payload[2] & 0x0F != PROTOCOL_VERSION:
+        if (len(payload) != FRAME_LEN or int.from_bytes(payload[0:2], "little") != COMPANY_ID
+                or payload[2] & 0x0F != PROTOCOL_VERSION):
             return None
         # A pole holds no key: it reads only the SOS bit, the pseudonym and the sealed bytes as they are.
         rid, nonce, sealed = bytes(payload[3:7]), bytes(payload[7:9]), payload[9]
@@ -77,10 +82,11 @@ class PoleEdgeFilter:
                 self.sos_times_known = budget
             else:
                 self.sos_times = budget
-            fresh = now - self.sos_seen.get(rid, -1e18) >= P["depart_timeout_s"]
+            ident = rid + bytes(payload[11:15])           # pseudonym and MIC: a forgery cannot match a genuine frame
+            fresh = now - self.sos_seen.get(ident, -1e18) >= P["depart_timeout_s"]
             if len(budget) < P["sos_per_minute"] and fresh:
                 budget.append(now)
-                self.sos_seen[rid] = now
+                self.sos_seen[ident] = now
                 out = Uplink(FPORT_SOS, bytes(payload) + bytes([encode_rssi(rssi_dbm)]), confirmed=True)
         if rssi_dbm < self.rssi_gate_dbm:
             return out

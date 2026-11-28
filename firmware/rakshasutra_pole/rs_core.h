@@ -84,7 +84,7 @@ typedef struct {
     int n_sos;
     double sos_known_times[RS_SOS_PER_MINUTE];  /* SOS forwarded for pseudonyms the pole was already hearing */
     int n_sos_known;
-    uint8_t sos_id[RS_SOS_CACHE][4];
+    uint8_t sos_id[RS_SOS_CACHE][8];                /* pseudonym and MIC of each SOS forwarded */
     double sos_at[RS_SOS_CACHE];
     uint32_t dropped_full;
 } rs_pole;

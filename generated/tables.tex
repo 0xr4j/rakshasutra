@@ -2,18 +2,18 @@
 \newcommand{\TableCapacity}{\begin{tabular}{@{}p{0.25\linewidth}rrrrl@{}}\toprule
 Forwarding design & 500 & 1,000 & 2,000 & 3,000 & Largest frame\\\midrule
 Raw forwarding (2 s pings) & 176.8 / 97.1 & 353.6 / 99.9 & 707.2 / 100.0 & 1060.8 / 100.0 & 7 B \\
-Single-event arrivals + raw ID heartbeat & 7.6 / 14.1 & 14.6 / 25.4 & 28.7 / 43.7 & 42.9 / 57.6 & over 222 B \\
-15 s batching + raw ID heartbeat & 4.5 / 8.6 & 6.7 / 12.5 & 10.6 / 19.0 & 14.6 / 25.3 & over 222 B \\
-Rakshasutra as specified & 7.7 / 14.3 & 10.2 / 18.4 & 14.2 / 24.7 & 18.2 / 30.5 & $\leq$ 200 B \\
-Rakshasutra without departure lists & 5.1 / 9.7 & 6.6 / 12.4 & 9.3 / 17.0 & 12.0 / 21.3 & $\leq$ 200 B \\
+Single-event arrivals + raw ID heartbeat & 8.0 / 14.8 & 15.4 / 26.5 & 30.3 / 45.4 & 45.3 / 59.6 & over 222 B \\
+15 s batching + raw ID heartbeat & 4.6 / 8.8 & 6.8 / 12.8 & 10.9 / 19.6 & 15.1 / 26.0 & over 222 B \\
+Rakshasutra as specified & 7.9 / 14.7 & 10.4 / 18.8 & 14.7 / 25.4 & 18.9 / 31.5 & $\leq$ 200 B \\
+Rakshasutra without departure lists & 5.2 / 9.9 & 6.8 / 12.7 & 9.6 / 17.5 & 12.4 / 22.0 & $\leq$ 200 B \\
 \bottomrule\end{tabular}}
 \newcommand{\TableCapacityCompare}{\begin{tabular}{@{}p{0.36\linewidth}ll@{}}\toprule
 Forwarding design & First draft, loss (\%) & This model, loss (\%)\\\midrule
 Raw forwarding (2 s pings) & 97.7 / 99.9 / 100 / 100 & 97.1 / 99.9 / 100.0 / 100.0 \\
-Single-event arrivals + raw ID heartbeat & 12.2 / 22.9 / 40.5 / 54.2 & 14.1 / 25.4 / 43.7 / 57.6 \\
-15 s batching + raw ID heartbeat & 5.8 / 11.3 / 16.8 / 22.1 & 8.6 / 12.5 / 19.0 / 25.3 \\
-Rakshasutra as specified & 4.1 / 8.1 / 12.0 / 15.8 & 14.3 / 18.4 / 24.7 / 30.5 \\
-Rakshasutra without departure lists & -- & 9.7 / 12.4 / 17.0 / 21.3 \\
+Single-event arrivals + raw ID heartbeat & 12.2 / 22.9 / 40.5 / 54.2 & 14.8 / 26.5 / 45.4 / 59.6 \\
+15 s batching + raw ID heartbeat & 5.8 / 11.3 / 16.8 / 22.1 & 8.8 / 12.8 / 19.6 / 26.0 \\
+Rakshasutra as specified & 4.1 / 8.1 / 12.0 / 15.8 & 14.7 / 18.8 / 25.4 / 31.5 \\
+Rakshasutra without departure lists & -- & 9.9 / 12.7 / 17.5 / 22.0 \\
 \bottomrule\end{tabular}}
 \newcommand{\TableLink}{\begin{tabular}{@{}p{0.30\linewidth}lrrrl@{}}\toprule
 Link & PHY & $P_{tx}$ & Roof & $S_{rx}$ & Range or margin\\\midrule
@@ -55,19 +55,19 @@ A10 & LoRa range, whip above the roof & 5.4-8.8 km & 16.1 dB margin at 8 km  & o
 A11 & LoRa range, antenna under the roof & 0.85 km & -4.4 dB margin at 8 km  & open \\
 A12 & Uplink loss, raw forwarding, 500 tags in the cell & 97.7 & 97.1 \% & reproduced \\
 A13 & Uplink loss, raw forwarding, 3,000 tags in the cell & 100.0 & 100.0 \% & reproduced \\
-A14 & Uplink loss, single-event arrivals, 500 tags in the cell & 12.2 & 14.1 \% & differs \\
-A15 & Uplink loss, single-event arrivals, 3,000 tags in the cell & 54.2 & 57.6 \% & differs \\
-A16 & Uplink loss, 15 s batching, 500 tags in the cell & 5.8 & 8.6 \% & differs \\
-A17 & Uplink loss, 15 s batching, 3,000 tags in the cell & 22.1 & 25.3 \% & differs \\
-A18 & Uplink loss, Rakshasutra, 500 tags in the cell & 4.1 & 14.3 \% & differs \\
-A19 & Uplink loss, Rakshasutra, 3,000 tags in the cell & 15.8 & 30.5 \% & differs \\
-A20 & Uplink loss, Rakshasutra without departure lists, 3,000 tags & 15.8 & 21.3 \% & design fix \\
-A21 & Reduction in LoRa airtime, 3,000 tags & 82.4 & 57.6 \% & differs \\
-A22 & Uplink loss in the deployed layout, 5,000 tags on the trek & $<$ 6 & 11.0 \% & differs \\
+A14 & Uplink loss, single-event arrivals, 500 tags in the cell & 12.2 & 14.8 \% & differs \\
+A15 & Uplink loss, single-event arrivals, 3,000 tags in the cell & 54.2 & 59.6 \% & differs \\
+A16 & Uplink loss, 15 s batching, 500 tags in the cell & 5.8 & 8.8 \% & differs \\
+A17 & Uplink loss, 15 s batching, 3,000 tags in the cell & 22.1 & 26.0 \% & differs \\
+A18 & Uplink loss, Rakshasutra, 500 tags in the cell & 4.1 & 14.7 \% & differs \\
+A19 & Uplink loss, Rakshasutra, 3,000 tags in the cell & 15.8 & 31.5 \% & differs \\
+A20 & Uplink loss, Rakshasutra without departure lists, 3,000 tags & 15.8 & 22.0 \% & design fix \\
+A21 & Reduction in LoRa airtime, 3,000 tags & 82.4 & 58.2 \% & differs \\
+A22 & Uplink loss in the deployed layout, 5,000 tags on the trek & $<$ 6 & 11.3 \% & differs \\
 A23 & Class A worst-case alert delay & 173 & 173.0 s & reproduced \\
 A24 & Distance walked during that delay & 215 & 216 m & reproduced \\
 A25 & Time an EV passenger spends in a 25 m core zone & 4.5 & 4.5 s & reproduced \\
-A26 & EV capture with one decoded frame required & 99.4 & 99.7 \% & reproduced \\
+A26 & EV capture with one decoded frame required & 99.4 & 97.1\% with 150 in range  & open \\
 A27 & Tether: chance one 5 ms scan hears the child's band & assumed 1 & 0.48 \% & design fix \\
 A28 & Tether: separation at which the alert sounds & 25-30 m & 174 m  & design fix \\
 A29 & Mean current on the trek (Table V) & 29.74 & 29.74 uA & reproduced \\
@@ -83,9 +83,9 @@ A38 & Replayed frames are rejected & all & outside the 3-slot window  & design f
 A39 & Bloom heartbeat false-positive rate & not stated & 1.6\% at 50 tags, 57\% at 300  & open \\
 A40 & Pole spacing on the LoRa tracks & 25-100 m & 108 m  & differs \\
 A41 & Wearable transmit power on the nRF52811 & +8 dBm & +4 dBm  & open \\
-A42 & SOS reaches the control room within 4 s (3,000-tag surge) & all & 92\% (median 0.5 s)  & differs \\
+A42 & SOS reaches the control room within 4 s (3,000-tag surge) & all & 91\% (median 0.5 s)  & differs \\
 \bottomrule\end{longtable}}
-\newcommand{\TableParams}{\begin{longtable}{@{}p{0.25\linewidth}p{0.14\linewidth}lp{0.31\linewidth}@{}}\toprule
+\newcommand{\TableParams}{\begin{longtable}{@{}p{0.27\linewidth}p{0.13\linewidth}lp{0.30\linewidth}@{}}\toprule
 Parameter & Value & Status & Source or note\\\midrule\endhead
 \texttt{trek\_km} & \raggedright 22.5 km & paper & WP-01 Sec. III-A, total of the six zones \\
 \texttt{poles\_total} & \raggedright 255 poles & paper & WP-01 Sec. III-A \\
@@ -118,6 +118,7 @@ Parameter & Value & Status & Source or note\\\midrule\endhead
 \texttt{capture\_threshold\_db} & \raggedright 6.0 dB & assumed & a LoRa frame survives a same-SF collision if it is this much stronger than the interference; the value used by Bor et al. (2016) \\
 \texttt{rx\_spread\_db} & \raggedright 8.0 dB & assumed & standard deviation of received power across the poles of one cell (distance and terrain); swept 4-12 dB \\
 \texttt{far\_cell\_offset\_db} & \raggedright 10.0 dB & assumed & how much weaker, on average, a neighbouring cell's poles arrive at a gateway \\
+\texttt{capture\_lock\_symbols} & \raggedright 3.0 symbols & assumed & a stronger frame that starts this many symbols after a weaker one is lost with it (receiver already locked); after Bor et al. (2016); to be measured \\
 \texttt{lora\_channels} & \raggedright 8 channels & paper & WP-01 Sec. V-A \\
 \texttt{lora\_mac\_overhead} & \raggedright 13 bytes & standard & LoRaWAN MHDR, FHDR, FPort and MIC \\
 \texttt{lora\_max\_app\_bytes} & \raggedright 222 bytes & standard & IN865 DR5, repeater-compatible; RP002-1.0.4 \\
@@ -149,11 +150,14 @@ Parameter & Value & Status & Source or note\\\midrule\endhead
 \texttt{tether\_scan\_window\_s} & \raggedright 0.005 s & paper & WP-01 Sec. V-C, Layer 1 \\
 \texttt{tether\_misses} & \raggedright 4 scans & paper & WP-01 Sec. V-C, Layer 1 \\
 \texttt{adv\_delay\_max\_s} & \raggedright 0.01 s & standard & Bluetooth Core 5.1, random advDelay of 0 to 10 ms \\
+\texttt{aux\_offset\_ms} & \raggedright 0.3 ms & standard & Bluetooth Core 5.1, shortest AuxPtr offset (300 us) before the AUX\_ADV\_IND \\
+\texttt{ble\_secondary\_channels} & \raggedright 37 channels & standard & Bluetooth Core 5.1, channels an AUX\_ADV\_IND may use \\
 \texttt{separation\_alert\_m} & \raggedright 200.0 m & paper & WP-01 Sec. V-C, Layer 2 \\
 \texttt{suspect\_speed\_mps} & \raggedright 8.0 m/s & assumed & above the 5.56 m/s of an electric vehicle; faster sightings are flagged \\
 \texttt{suspect\_min\_m} & \raggedright 300.0 m & assumed & shorter hops are within radio range of two poles and are not flagged \\
 \texttt{class\_c\_downlink\_s} & \raggedright 1.0 s & assumed & server decision, network server and one Class C downlink \\
 \texttt{lorawan\_retry\_s} & \raggedright 3.0 s & assumed & wait before a confirmed uplink is repeated (RX2 window plus back-off) \\
+\texttt{sos\_forward\_jitter\_s} & \raggedright 0.5 s & defined & random wait before a pole forwards an SOS, so copies from several poles do not start together \\
 \texttt{backhaul\_s} & \raggedright 0.3 s & assumed & gateway to control-room alarm \\
 \texttt{battery\_mah} & \raggedright 620.0 mAh & paper & WP-01 Table V, CR2450 \\
 \texttt{battery\_cold\_derate} & \raggedright 0.3  & paper & WP-01 Sec. VI-C, capacity lost at $-5$\,\textdegree C \\

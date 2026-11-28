@@ -43,6 +43,9 @@ class Result:
     sos: bool = False
     location: int | None = None
     flags: int = 0
+    # True only for a whole frame whose MIC and sealed bytes verified. The status of an arrival tuple is opened but
+    # not authenticated: anyone can flip its bits on air (XOR), so it is a hint and is never acted on.
+    verified: bool = False
 
 
 @dataclass
@@ -53,6 +56,8 @@ class Registry:
     _built: dict = field(default_factory=dict)        # uid -> centre slot of the window in the table
     sightings: dict = field(default_factory=dict)     # uid -> recent sightings
     location: dict = field(default_factory=dict)      # uid -> (pole, time)
+    last_slot: dict = field(default_factory=dict)     # uid -> (slot of its latest report, time): the band's own clock
+    stale: set = field(default_factory=set)           # uids whose pole no longer lists them (heartbeat or departure)
     stale_or_unknown: dict = field(default_factory=dict)
     forged_sos: dict = field(default_factory=dict)
     ambiguous: dict = field(default_factory=dict)
@@ -76,6 +81,8 @@ class Registry:
         self._built.pop(uid, None)
         self.sightings.pop(uid, None)
         self.location.pop(uid, None)
+        self.last_slot.pop(uid, None)
+        self.stale.discard(uid)
         self._table = {r: [x for x in v if x[0] != uid] for r, v in self._table.items()}
         self._table = {r: v for r, v in self._table.items() if v}
 
@@ -83,6 +90,21 @@ class Registry:
         """Eq. 6."""
         tag = self.tags[uid]
         return (tag.c_init + int((t - tag.t_pair) // SLOT_SECONDS)) & 0xFFFF
+
+    def current_slots(self, uid: str, t: float) -> tuple[int, int]:
+        """The two slots the band itself can be in at time t, for addressing a wake token.
+
+        Eq. 6 can lag the band by up to one slot, because pairing happens part-way through a slot. Receiving
+        tolerates that through the three-slot window; a token, which the band accepts only for its current slot,
+        does not. So the server starts from the slot its latest report resolved under, which is the band's own
+        counter, and a token is sent for that slot and the next.
+        """
+        if uid in self.last_slot:
+            k, t0 = self.last_slot[uid]
+            base = k + int((t - t0) // SLOT_SECONDS)
+        else:
+            base = self.expected_counter(uid, t)
+        return base & 0xFFFF, (base + 1) & 0xFFFF
 
     def refresh(self, t: float) -> None:
         """Keep the three-slot window {c-1, c, c+1} of every tag in the table."""
@@ -124,7 +146,7 @@ class Registry:
                     return Result(DROP_FORGED_SOS, candidates[0][0])
                 self.stale_or_unknown[pole] = self.stale_or_unknown.get(pole, 0) + 1
                 return Result(DROP_FRAME)
-            uid, flags = opened[0], opened[1].flags
+            uid, flags, k, verified = opened[0], opened[1].flags, opened[1].counter, True
         else:
             if len(candidates) > 1:                   # two bands share this pseudonym now; a tuple cannot tell them apart
                 self.ambiguous[pole] = self.ambiguous.get(pole, 0) + 1
@@ -132,13 +154,16 @@ class Registry:
             uid, k = candidates[0]
             flags = open_status(self.tags[uid].key, k, nonce, sealed) & 0x0F if nonce is not None else 0
             flags &= ~F_SOS                           # an unsigned tuple never raises an alarm
+            verified = False
         tag = self.tags[uid]
         recent = [s for s in self.sightings.get(tag.uid, []) if t - s.time <= P["arbitration_s"]]
         recent.append(Sighting(t, pole, rssi_dbm, flags))
         self.sightings[tag.uid] = recent
         best = max(recent, key=lambda s: (s.rssi_dbm, s.time))
         self.location[tag.uid] = (best.pole, t)
-        return Result(OK, tag.uid, bool(flags & F_SOS), best.pole, flags)
+        self.last_slot[tag.uid] = (k, t)
+        self.stale.discard(tag.uid)
+        return Result(OK, tag.uid, bool(flags & F_SOS), best.pole, flags, verified)
 
     def resolve_frame(self, pole: int, frame: bytes, rssi_dbm: float, t: float) -> Result:
         """Resolve a complete 15-byte frame (the SOS path, FPort 10)."""

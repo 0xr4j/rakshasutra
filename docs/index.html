@@ -168,26 +168,26 @@ pre .c{color:#8D92AC}
   <span class="eyebrow rv">What the numbers say</span>
   <h2 class="rv">Airtime is the limit. Batching does the work; the Bloom filter keeps it legal.</h2>
   <div class="stats">
-    <div class="stat rv"><div class="v">57.6<small>%</small></div><p>of uplink frames lost in a 3,000-wristband surge when every arrival is its own uplink.</p><span class="tag">calculated</span></div>
-    <div class="stat rv"><div class="v">21.3<small>%</small></div><p>lost with 25-tag chunks and a 64-byte heartbeat, once departure lists are dropped. 30.5% as first specified.</p><span class="tag">calculated</span></div>
-    <div class="stat rv"><div class="v">0.5<small>s</small></div><p>median time for an SOS to reach the control room. 92% arrive within 4 s under the surge.</p><span class="tag">simulated</span></div>
-    <div class="stat rv"><div class="v">99.7<small>%</small></div><p>of passengers at 20 km/h reported by a pole with 150 other wristbands in range; 95.0% with 300.</p><span class="tag">calculated</span></div>
+    <div class="stat rv"><div class="v">59.6<small>%</small></div><p>of uplink frames lost in a 3,000-wristband surge when every arrival is its own uplink.</p><span class="tag">calculated</span></div>
+    <div class="stat rv"><div class="v">22.0<small>%</small></div><p>lost with 25-tag chunks and a 64-byte heartbeat, once departure lists are dropped. 31.5% as first specified.</p><span class="tag">calculated</span></div>
+    <div class="stat rv"><div class="v">0.5<small>s</small></div><p>median time for an SOS to reach the control room. 91% arrive within 4 s under the surge.</p><span class="tag">simulated</span></div>
+    <div class="stat rv"><div class="v">97.1<small>%</small></div><p>of passengers at 20 km/h reported by a pole with 150 other wristbands in range; 83.7% with 300.</p><span class="tag">calculated</span></div>
     <div class="stat rv"><div class="v">174<small>m</small></div><p>Bluetooth Coded PHY range under the roof at 98% delivery, from the paper's propagation model. Poles stand up to 108 m apart.</p><span class="tag">calculated</span></div>
     <div class="stat rv"><div class="v">12.8<small>mo</small></div><p>on one coin cell at 25 °C on Coded PHY, 9.0 months at −5 °C.</p><span class="tag">calculated</span></div>
   </div>
   <figure class="rv"><img src="img/capacity.png" alt="Left: uplink frame loss against the number of wristbands in one gateway cell for four forwarding designs, with Monte Carlo points on the curves. Right: channel load of each design at 3,000 wristbands, split into arrivals, departure lists and heartbeat.">
-  <figcaption>One 8-channel gateway cell of 60 poles. A Monte Carlo run of 695,304 frames agrees with the formula to within 1.7 percentage points.</figcaption></figure>
+  <figcaption>One 8-channel gateway cell of 60 poles. A Monte Carlo run of 721,680 frames agrees with the formula to within 0.8 percentage points.</figcaption></figure>
 </div></section>
 
 <section class="threaded" id="audit"><div class="thread"></div><div class="wrap">
   <span class="eyebrow rv">The audit</span>
   <h2 class="rv">We recomputed our own white paper. Not all of it survived.</h2>
   <p class="lead rv">The first draft called its results empirical. Nothing had been measured. So every checkable number was recomputed by open code, and the paper was revised to match.</p>
-  <div class="tally rv"><span><b>16</b>reproduced</span><span><b>16</b>differ</span><span><b>6</b>need a design fix</span><span><b>4</b>open</span></div>
+  <div class="tally rv"><span><b>15</b>reproduced</span><span><b>16</b>differ</span><span><b>6</b>need a design fix</span><span><b>5</b>open</span></div>
   <div class="fixes">
     <div class="fix rv"><h3>The tether's scan</h3><p class="was">The parent tag listens for 5 ms every 5 s and alarms after four misses.</p><p class="is">A 5 ms window hears the band 0.48% of the time. The tag would be in false alarm 98% of the time. It needs 811 ms, or synchronised scanning.</p></div>
     <div class="fix rv"><h3>The cold buzzer</h3><p class="was">A 100 µF capacitor holds the supply at 2.68 V during a 32 mA pulse at −5 °C.</p><p class="is">Its time constant is 4.2 ms against a 100 ms pulse. The supply falls to 1.61 V and the chip resets. It needs 895 µF, or a pulse under 29.8 mA.</p></div>
-    <div class="fix rv"><h3>Departure lists</h3><p class="was">15.8% frame loss at 3,000 wristbands; airtime cut by 82.4%.</p><p class="is">30.5% as specified. Departure lists cost more airtime than the heartbeat saves; without them, 21.3% and a cut of 72.1%.</p></div>
+    <div class="fix rv"><h3>Departure lists</h3><p class="was">15.8% frame loss at 3,000 wristbands; airtime cut by 82.4%.</p><p class="is">31.5% as specified. Departure lists cost more airtime than the heartbeat saves; without them, 22.0% and a cut of 72.5%.</p></div>
     <div class="fix rv"><h3>Replay</h3><p class="was">Replayed frames are rejected.</p><p class="is">Alarms are signed and verified. Ordinary sightings are not, and can be replayed inside their 45-minute slot window. The server flags impossible speeds.</p></div>
   </div>
   <p style="margin-top:28px" class="rv"><a class="btn" href="audit.html">All 42 claims, one by one</a></p>
@@ -198,7 +198,7 @@ pre .c{color:#8D92AC}
   <h2 class="rv">One simulated family, 151 uplinks, and what the control room saw.</h2>
   <p class="lead rv">A parent and a child reach the Adhkuwari junction and leave by different tracks. Every advertisement is a real signed frame; the poles run the real filter; one LoRa uplink in eight is dropped.</p>
   <figure class="rv"><img src="img/walk.png" alt="Track distance of the parent tag and the child's band over time as reconstructed by the server, with the moment they take different branches, the moment the separation is flagged, and the SOS.">
-  <figcaption>The server flags the separation 105 s after they part, 243 m apart along the track, and raises the SOS 0.3 s after the button is pressed. <span class="tag">simulated</span></figcaption></figure>
+  <figcaption>The server flags the separation 120 s after they part, 350 m apart along the track, and raises the SOS 0.3 s after the button is pressed. <span class="tag">simulated</span></figcaption></figure>
 <pre><span class="c"># replay the same log yourself</span>
 git clone https://github.com/0xr4j/rakshasutra && cd rakshasutra
 pip install -e .
@@ -210,10 +210,10 @@ rakshasutra trace examples/adhkuwari_separation.csv --registry examples/registry
   <h2 class="rv">Play with it, read it, or run it.</h2>
   <div class="cards">
     <a class="card rv" href="explorer.html"><h3>The explorer</h3><p>Build a signed frame, crowd a gateway cell, fill a Bloom filter, drain a battery. Runs in your browser.</p><span class="go">Open →</span></a>
-    <a class="card rv" href="A-Thread-Through-the-Crowd-Rakshasutra.pdf"><h3>A Thread Through the Crowd</h3><p>The book: the design, every derivation worked through, and the audit. 46 pages.</p><span class="go">PDF →</span></a>
-    <a class="card rv" href="Rakshasutra-White-Paper-WP01.pdf"><h3>White Paper WP-01</h3><p>The architecture in 15 pages, revision 3, with the model's numbers.</p><span class="go">PDF →</span></a>
+    <a class="card rv" href="A-Thread-Through-the-Crowd-Rakshasutra.pdf"><h3>A Thread Through the Crowd</h3><p>The book: the design, every derivation worked through, and the audit. 48 pages.</p><span class="go">PDF →</span></a>
+    <a class="card rv" href="Rakshasutra-White-Paper-WP01.pdf"><h3>White Paper WP-01</h3><p>The architecture in 16 pages, revision 3, with the model's numbers.</p><span class="go">PDF →</span></a>
     <a class="card rv" href="audit.html"><h3>The audit</h3><p>42 claims of the first draft, the recomputed value and the verdict for each.</p><span class="go">Read →</span></a>
-    <a class="card rv" href="https://github.com/0xr4j/rakshasutra"><h3>The code</h3><p>Python package and command line, C firmware core, 128 tests, every result and the script that wrote it.</p><span class="go">GitHub →</span></a>
+    <a class="card rv" href="https://github.com/0xr4j/rakshasutra"><h3>The code</h3><p>Python package and command line, C firmware core, 140 tests, every result and the script that wrote it.</p><span class="go">GitHub →</span></a>
   </div>
 </div></section>
 
@@ -331,11 +331,13 @@ rakshasutra trace examples/adhkuwari_separation.csv --registry examples/registry
   /* Load and loss of one gateway cell; mirrors rakshasutra.capacity.cell_load. */
   function cellLoad(arch, tags, poles, departures, passS, channels) {
     poles = poles || 60; passS = passS || 55; channels = channels || 8;
-    const present = tags / poles, arrivals = (tags * 15) / (passS * poles), streams = [];
+    // a band is a new arrival when it reaches a pole and again each time its pseudonym rotates (every 900 s)
+    const perTag = 1 / passS + 1 / 900;
+    const present = tags / poles, arrivals = (tags * 15 * perTag) / poles, streams = [];
     const rawBeat = () => periodic("heartbeat", poles, 60, present, (k) => split(k, 55, 4));
     if (arch === "raw") streams.push({ name: "arrivals", frames: tags / 2, air: (tags / 2) * timeOnAir(7) });
     else if (arch === "single") {
-      streams.push({ name: "arrivals", frames: tags / passS, air: (tags / passS) * timeOnAir(8) }); streams.push(rawBeat());
+      streams.push({ name: "arrivals", frames: tags * perTag, air: tags * perTag * timeOnAir(8) }); streams.push(rawBeat());
     } else if (arch === "batch") {
       streams.push(periodic("arrivals", poles, 15, arrivals, (k) => split(k, 27, 8))); streams.push(rawBeat());
     } else {

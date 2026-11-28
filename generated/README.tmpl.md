@@ -276,14 +276,14 @@ print(frame.hex(" "), parse_frame(frame).sos)
 server = Registry()
 server.register("band-0421", key, c_init=17, t_pair=0.0)
 print(server.resolve_frame(pole=131, frame=frame, rssi_dbm=-62, t=30.0))
-# Result(status='OK', uid='band-0421', sos=True, location=131, flags=1)
+# Result(status='OK', uid='band-0421', sos=True, location=131, flags=1, verified=True)
 ```
 
 ```python
 from rakshasutra import capacity, power, lora
 
 cell = capacity.cell_load("rakshasutra", tags=3000, departures=False)
-print(f"{cell.load:.3f} {cell.loss:.3f}")                # {{LoadRakNdFrac}} {{LossRakNdFrac}}
+print(f"{cell.load:.4f} {cell.loss:.4f}")                # {{LoadRakNdFrac}} {{LossRakNdFrac}}
 print(f"{lora.time_on_air(64) * 1000:.2f} ms")           # {{ToaBloom}} ms
 print(power.pulse_droop(capacitor_uf=100)["brownout"])  # True
 ```
@@ -319,25 +319,27 @@ rakshasutra/
 
 ```bash
 pip install -r requirements.txt && pip install --no-deps -e .
-make test         # {{Ntests}} tests, about 15 seconds; compiles the firmware core and runs the browser kernel
+make test         # {{Ntests}} tests, about two minutes; compiles the firmware core and runs the browser kernel
 make results      # every study, a few seconds, all seeds fixed
 make examples generated assets
 make book whitepaper site
 ```
 
-Every number in the book, the white paper, this README and the website is written from the result files by script, never typed by hand. This README is built from [`generated/README.tmpl.md`](generated/README.tmpl.md).
+Every result in the book, the white paper, this README and the website is written from the result files by script; worked examples in the text repeat a few steps by hand. This README is built from [`generated/README.tmpl.md`](generated/README.tmpl.md).
 
 ## Limits
 
 - **Nothing is measured.** Roof loss, the path-loss exponent, body loss and the currents are design values. Every range and lifetime depends on them.
 - **The route is schematic**, not a survey, and the work is not commissioned or endorsed by the Shrine Board.
-- **Ordinary sightings are not authenticated.** Arrival reports carry no MIC, so a frame replayed at another pole inside its 45-minute slot window is believed. Only SOS frames are fully verified. The server flags impossible speeds.
+- **Ordinary sightings are not authenticated.** Arrival reports carry no MIC, so a frame replayed at another pole inside its 45-minute slot window is believed, and the status bits in a report can be flipped on air (the server treats them as a hint). Only SOS frames are fully verified. The server flags impossible speeds.
 - **A wristband can be followed within one 15-minute slot**, and whoever holds the server's master key can follow all of them.
-- **The capacity model is simple:** Poisson movement, pure ALOHA, no capture effect, one spreading factor, one isolated cell. Leaving out capture makes it pessimistic; leaving out neighbouring cells makes it optimistic. If a gateway hears all six cells' poles, loss in the planned layout rises from {{InterfOne}}% to at most {{InterfSix}}%.
-- **The range depends on unmeasured values.** With a path-loss exponent of 2.6 under the roof, Coded PHY reaches {{RangeHighN}} m, less than the {{DepSpacing}} m pole spacing; with every value at its bad end at once, {{RangeWorst}} m (`results/sensitivity_range.csv`).
+- **The capacity model is simple:** Poisson movement, pure ALOHA, one spreading factor, and a capture rule with assumed parameters (`capture.py`). If a gateway hears all six cells' poles, loss in the planned layout rises from {{InterfOne}}% to {{InterfSix}}% without capture, or {{CapSix}}% with it.
+- **The range depends on unmeasured values.** An SOS must reach one pole from anywhere ({{HalfSpacing}} m) and ideally two ({{DepSpacing}} m). With a path-loss exponent of 2.6 under the roof, Coded PHY reaches {{RangeHighN}} m, so one pole but not two, and 1M PHY {{RangeOneMHighN}} m; with every value at its bad end at once, {{RangeWorst}} m (`results/coverage.csv`, `results/sensitivity_range.csv`).
 - **A genuine SOS can be replayed** within its slot window. The server raises it and flags an impossible jump.
-- **Bluetooth scanning in a dense crowd is barely modelled.** A real scanner following extended advertisements will do worse.
-- **The latency of the Class C wake token is not modelled.**
+- **Bluetooth scanning in a dense crowd is modelled only roughly**, including the time a Coded PHY scanner spends following extended advertisements.
+- **A pole cannot verify an SOS.** A sustained flood of forged frames that copy heard pseudonyms can use up its alarm budget.
+- **Separation alarms are noisy:** about {{SepFalseRateThirty}} false alarms per family per hour even with the recommended 30 s confirmation.
+- **The wake token is too slow as specified:** a 5 ms scan every 4 s gives a median wait of about {{WakeMedian}} s.
 - **The pole sketch has never run on hardware** and there is no wristband firmware.
 - This is research software and a design study. It is not a safety system and must not be relied on as one.
 
@@ -350,6 +352,8 @@ Revision 2 of the white paper and the first edition of the book went through an 
 - [CHANGELOG.md](CHANGELOG.md): protocol version 5 and white paper revision 3
 
 A second review of revision 3, written as a top-journal referee would, followed: [review/second-review-WP01-rev3.md](review/second-review-WP01-rev3.md). In response, the contributions were trimmed, the title shortened, a funding and interests statement added, the sealing argued against SIV with a nonce-collision bound, LoRa capture modelled, and operational metrics added: location error, staleness, and how fast and how often wrongly a separation is flagged. Measurements (W1) are still the open item that decides the venue.
+
+A third review then read the code, the white paper and the book line by line: [review/third-review-full-audit.md](review/third-review-full-audit.md). It found three code defects, each reproduced by running the code. A forged SOS that copied a band's pseudonym could block the real one at a pole. About half of all wake tokens were addressed to the wrong slot. The control room crashed on a family member who had never been seen. It also found claims the models did not support. All are fixed or corrected, each code fix with a regression test (`tests/test_third_review.py`); the response is in [review/RESPONSE.md](review/RESPONSE.md#third-review).
 
 ## Next
 

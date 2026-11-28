@@ -30,6 +30,7 @@ ridge_loss_db,20.0,dB,ASSUMED,one knife-edge ridge between pole and gateway
 capture_threshold_db,6.0,dB,ASSUMED,a LoRa frame survives a same-SF collision if it is this much stronger than the interference; the value used by Bor et al. (2016)
 rx_spread_db,8.0,dB,ASSUMED,standard deviation of received power across the poles of one cell (distance and terrain); swept 4-12 dB
 far_cell_offset_db,10.0,dB,ASSUMED,"how much weaker, on average, a neighbouring cell's poles arrive at a gateway"
+capture_lock_symbols,3.0,symbols,ASSUMED,a stronger frame that starts this many symbols after a weaker one is lost with it (receiver already locked); after Bor et al. (2016); to be measured
 lora_channels,8,channels,PAPER,WP-01 Sec. V-A
 lora_mac_overhead,13,bytes,STANDARD,"LoRaWAN MHDR, FHDR, FPort and MIC"
 lora_max_app_bytes,222,bytes,STANDARD,"IN865 DR5, repeater-compatible; RP002-1.0.4"
@@ -61,11 +62,14 @@ tether_scan_period_s,5.0,s,PAPER,"WP-01 Sec. V-C, Layer 1"
 tether_scan_window_s,0.005,s,PAPER,"WP-01 Sec. V-C, Layer 1"
 tether_misses,4,scans,PAPER,"WP-01 Sec. V-C, Layer 1"
 adv_delay_max_s,0.01,s,STANDARD,"Bluetooth Core 5.1, random advDelay of 0 to 10 ms"
+aux_offset_ms,0.3,ms,STANDARD,"Bluetooth Core 5.1, shortest AuxPtr offset (300 us) before the AUX_ADV_IND"
+ble_secondary_channels,37,channels,STANDARD,"Bluetooth Core 5.1, channels an AUX_ADV_IND may use"
 separation_alert_m,200.0,m,PAPER,"WP-01 Sec. V-C, Layer 2"
 suspect_speed_mps,8.0,m/s,ASSUMED,above the 5.56 m/s of an electric vehicle; faster sightings are flagged
 suspect_min_m,300.0,m,ASSUMED,shorter hops are within radio range of two poles and are not flagged
 class_c_downlink_s,1.0,s,ASSUMED,"server decision, network server and one Class C downlink"
 lorawan_retry_s,3.0,s,ASSUMED,wait before a confirmed uplink is repeated (RX2 window plus back-off)
+sos_forward_jitter_s,0.5,s,DEFINED,"random wait before a pole forwards an SOS, so copies from several poles do not start together"
 backhaul_s,0.3,s,ASSUMED,gateway to control-room alarm
 battery_mah,620.0,mAh,PAPER,"WP-01 Table V, CR2450"
 battery_cold_derate,0.3,,PAPER,"WP-01 Sec. VI-C, capacity lost at -5 C"

@@ -8,7 +8,7 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "src"))
-from rakshasutra.params import TABLE  # noqa: E402
+from rakshasutra.params import P, TABLE  # noqa: E402
 
 with open(os.path.join(ROOT, "results", "summary.json")) as fh:
     S = json.load(fh)
@@ -29,6 +29,35 @@ def count_tests():
     out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", os.path.join(ROOT, "tests")],
                          capture_output=True, text=True).stdout
     return int(out.strip().splitlines()[-1].split()[0])
+
+
+def poisson_ci(k: int, level: float = 0.95) -> tuple[float, float]:
+    """Exact (Garwood) interval for a Poisson count k, by bisection on the Poisson CDF."""
+    import math as _m
+
+    def cdf(x, lam):
+        return sum(_m.exp(-lam) * lam ** i / _m.factorial(i) for i in range(x + 1))
+
+    def solve(f):
+        lo, hi = 0.0, 10.0 * (k + 10)
+        for _ in range(200):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if f(mid) > 0 else (lo, mid)
+        return (lo + hi) / 2
+    a = (1 - level) / 2
+    low = 0.0 if k == 0 else solve(lambda lam: (1 - cdf(k - 1, lam)) - a < 0 and 1 or -1)
+    high = solve(lambda lam: cdf(k, lam) - a > 0 and 1 or -1)
+    return low, high
+
+
+def wake(pole_interval_s: float = 0.020) -> tuple[float, float]:
+    """A band's 5 ms scan every 4 s against a token the poles repeat every 20 ms: chance one window catches it, and
+    the median wait in seconds (whole windows until the first catch)."""
+    import math as _m
+    from rakshasutra import kinematics
+    p = max(0.0, (P["t_scan_ms"] - kinematics.primary_packet_ms()) / 1000.0 / pole_interval_s)
+    windows = _m.ceil(_m.log(0.5) / _m.log(1 - p))
+    return p, windows * P["scan_period_ms"] / 1000.0
 
 
 def numbers():
@@ -82,8 +111,8 @@ def numbers():
         "Ndefined": sum(1 for t in TABLE if t[3] == "DEFINED"),
         "Npaper": sum(1 for t in TABLE if t[3] == "PAPER"), "Nstandard": sum(1 for t in TABLE if t[3] == "STANDARD"),
         "LossSingleLow": pct(cap["single"][500]["loss"]),
-        "LoadRakNdFrac": f'{cap["rakshasutra-nodep"][3000]["load"]:.3f}',
-        "LossRakNdFrac": f'{cap["rakshasutra-nodep"][3000]["loss"]:.3f}',
+        "LoadRakNdFrac": f'{cap["rakshasutra-nodep"][3000]["load"]:.4f}',
+        "LossRakNdFrac": f'{cap["rakshasutra-nodep"][3000]["loss"]:.4f}',
         # added for revision 3: sensitivity, interference, SOS diversity, confidence intervals
         "McCi": pct(S["montecarlo"]["max_ci95"]),
         "SosFourCi": pct(O["within_4s_ci95"], 1),
@@ -131,6 +160,32 @@ def numbers():
         "SealTen": f'{S["sealing"]["collision_q10"]:.1e}'.replace("e-0", "\\times10^{-").rstrip() + "}",
         "SealThree": f'{S["sealing"]["collision_q3"]:.1e}'.replace("e-0", "\\times10^{-").rstrip() + "}",
         "RangeTxLow": f'{next(t for t in S["sensitivity"]["tornado"] if t["parameter"] == "ble_tx_dbm")["range_low_m"]:.0f}',
+        # third review
+        "CapOneOpt": pct(S["capture"]["rows"][0]["optimistic_8db"]),
+        "CapTwoOpt": pct(S["capture"]["rows"][1]["optimistic_8db"]),
+        "CapSixOpt": pct(S["capture"]["rows"][2]["optimistic_8db"]),
+        "SosFirstLossSeven": pct(S["sos_diversity"][3]["first_try_loss_all"], 1),
+        "SosFirstLossThreeNoJit": pct(S["sos_diversity_nojitter"][0]["first_try_loss_all"], 1),
+        "SosFourThreeNoJit": pct(S["sos_diversity_nojitter"][0]["within_4s"], 1),
+        "SosJitterMs": f'{P["sos_forward_jitter_s"] * 1000:.0f}',
+        "RangeOneMHighN": f'{next(c["range_m"] for c in S["sensitivity"]["coverage"] if c["exponent"] == 2.6 and c["phy"] == "1m"):.0f}',
+        "HalfSpacing": f'{S["sensitivity"]["spacing_m"] / 2:.0f}',
+        "SepFlaggedSixty": pct(S["separation"][2]["flagged"], 0),
+        "SepFalseRateThirty": f'{S["separation"][1]["false_alarms_per_family_hour"]:.2f}',
+        "SepFalseThirtyLow": f'{poisson_ci(S["separation"][1]["false_alarms"])[0]:.1f}',
+        "SepFalseThirtyHigh": f'{poisson_ci(S["separation"][1]["false_alarms"])[1]:.1f}',
+        "SepFalseLow": f'{poisson_ci(S["separation"][0]["false_alarms"])[0]:.1f}',
+        "SepFalseHigh": f'{poisson_ci(S["separation"][0]["false_alarms"])[1]:.1f}',
+        "SepFamilyHours": f'{S["separation"][0]["false_alarms"] / S["separation"][0]["false_alarms_per_family_hour"]:.0f}'
+            if S["separation"][0]["false_alarms"] else "0",
+        "SepPerHourTwoThousand": f'{2000 * S["separation"][1]["false_alarms_per_family_hour"]:.0f}',
+        "WalkSosPoles": S["walk"]["sos_poles"], "WalkSosSpread": f'{S["walk"]["sos_spread_m"]:.0f}',
+        "SlotWalkKm": f'{P["slot_seconds"] * P["walk_mps"] / 1000:.1f}',
+        "ForgeYears": f'{2 ** 32 / P["sos_per_minute"] / 60 / 24 / 365.25:.0f}',
+        "ArrMeanLow": f'{15 * 500 * (1 / P["pass_seconds"] + 1 / P["slot_seconds"]) / P["cell_poles"]:.1f}',
+        "ArrMeanHigh": f'{15 * 3000 * (1 / P["pass_seconds"] + 1 / P["slot_seconds"]) / P["cell_poles"]:.1f}',
+        "WakeHit": f'{wake()[0] * 100:.0f}', "WakeMedian": f'{wake()[1]:.0f}',
+        "TetherTimesBudget": f'{T["scan_ua_needed"] / P_["active_ua_coded"]:.1f}',
     }
     with open(os.path.join(ROOT, "generated", "numbers.tex"), "w") as fh:
         fh.write("% Written by generated/make_numbers.py from results/summary.json. Do not edit.\n")
@@ -187,7 +242,7 @@ def tables():
                "& Claim & First draft & This model & Verdict\\\\\\midrule\\endhead\n" + "\n".join(body) +
                "\n\\bottomrule\\end{longtable}}")
     body = [f"\\texttt{{{tex(k)}}} & \\raggedright {tex(v)} {tex(u)} & {st.lower()} & {tex(src)} \\\\" for k, v, u, st, src in TABLE]
-    out.append("\\newcommand{\\TableParams}{\\begin{longtable}{@{}p{0.25\\linewidth}p{0.14\\linewidth}lp{0.31\\linewidth}@{}}\\toprule\n"
+    out.append("\\newcommand{\\TableParams}{\\begin{longtable}{@{}p{0.27\\linewidth}p{0.13\\linewidth}lp{0.30\\linewidth}@{}}\\toprule\n"
                "Parameter & Value & Status & Source or note\\\\\\midrule\\endhead\n" + "\n".join(body) +
                "\n\\bottomrule\\end{longtable}}")
     with open(os.path.join(ROOT, "generated", "tables.tex"), "w") as fh:

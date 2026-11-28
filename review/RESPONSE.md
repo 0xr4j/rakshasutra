@@ -96,10 +96,49 @@ and are the same macros the papers use.
 | W9 | Prior-publication risk from the CC-BY book | **Disclose** | The author should say in the cover letter that the book shares figures with the paper. |
 | W10 | Presentation | **Fixed** | The title is cut from 25 words to 14. A funding, competing-interests and availability statement is added: no funding, no competing interests, MIT for code and CC BY for text. A separate evaluation section is still not split out. |
 
+## Third review
+
+The third review ([third-review-full-audit.md](third-review-full-audit.md)) read the code, the white paper and the
+book line by line and reproduced each code defect by running the code. All of them are fixed, and each has a
+regression test: `tests/test_third_review.py`, plus a C-against-Python test in `tests/test_firmware.py`. Numbers
+below are the generated macros the papers use.
+
+| ID | Finding | Status | What changed |
+|---|---|---|---|
+| C1 | A forged SOS that copied a band's pseudonym blocked the real SOS at that pole for 90 s | **Fixed** | `edge.py` and `rs_core.c` remember a forwarded SOS by pseudonym **and** MIC. A sustained flood of copied pseudonyms can still use up a pole's budget; this is stated as a limit. |
+| C2 | 48.7% of wake tokens were rejected by the band | **Fixed** | The registry keeps the slot each band's latest report resolved under (`Registry.current_slots`). The server sends a token for that slot and the next. |
+| C3 | Control-room crash when a family member had never been located | **Fixed** | Members without a location are skipped. |
+| M1 | "A MIC in the tuple would close replay" | **Corrected** | Both documents now say that it would not, and what would. |
+| M2 | Tuple status bits can be flipped without the key | **Fixed (server) / stated** | `Result.verified` is False for tuples. The server acts only on verified frames. The 9-byte tuple that would give a 16-bit check is described as an option. |
+| M3 | Coverage criterion unstated | **Fixed** | Stated: half the spacing (54 m) to reach one pole, the full spacing to reach two (`results/coverage.csv`). At n = 2.6, Coded PHY (71 m) still reaches one pole; 1M PHY (38 m) reaches none. The battery cost of Coded PHY is stated. |
+| M4 | SOS copies treated as independent | **Fixed** | `simulate_sos` lets copies collide with each other. Poles wait a random 0 to 500 ms before forwarding. Three poles: first attempt lost 3.3% (not 1.2%), 98.4% within 4 s; with no wait, 10.0%. Acknowledgements are discussed: a lost one costs a repeat, not delay. |
+| M5 | Residual false separations; abstract quoted the unconfirmed delay | **Fixed / stated** | The server marks a location stale when its pole's heartbeat no longer lists the band, and flags no separation on a stale location. With confirmation 0 s: 6 false alarms in 19 family-hours (95% interval 2.2–13.1). With 30 s: 1 (0.0–5.6), median delay 150 s. The residual is about 104 an hour across 2,000 families, so the papers now call a separation alarm a prompt, not an emergency. The abstract quotes the 30 s figure. |
+| M6 | Coded PHY extended-advertising scan cost ignored | **Fixed** | `kinematics.crowd_clear` counts primary collisions, the time spent following AuxPtr, and auxiliary collisions. EV capture: 97.1% with 150 others in range, 83.7% with 300 (was 99.7% and 95.0%). |
+| M7 | Capture model without a timing condition | **Fixed** | A stronger frame is captured only if it starts within 3 symbols of a weaker frame that began first (ASSUMED). Planned layout: 6.4% / 11.3% / 28.2% for 1 / 2 / 6 cells; without the timing rule, 5.3% / 8.0% / 17.8%. The Monte Carlo applies the same rule. |
+| M8 | Pole sketch delayed SOS behind other uplinks | **Fixed** | SOS has its own queue, which is served first, and gets the random forwarding wait. Only one routine uplink is sent per pass of `loop()`. The comment is corrected. Still not compiled or run on hardware. |
+| M9 | Site facts without sources | **Fixed** | The pilgrim count is cited (Shrine Board yatra statistics; All India Radio, 1 January 2025). Who is most likely to be separated, the shelter size and the wristband cost are labelled as assumptions. "Poles already standing" is removed. |
+| m1 | Window explained by drift | **Corrected** | The pairing phase is named as the main reason. |
+| m2 | "not which band they belong to" | **Corrected** | |
+| m3 | "No personal data are broadcast" | **Corrected** | "Nothing identifies a person without the server's keys", plus a note on DPDP. |
+| m4 | A26 "reproduced" by choice of crowd | **Fixed** | Now open. |
+| m5 | "No number is typed by hand" | **Fixed** | The book's typed results are now generated macros (poles that heard the SOS, their spread, 113 m, 1.1 km, arrivals per flush, the tether ratio). The claim now covers results, not worked examples. |
+| m6 | "twenty-five times" the band's budget | **Corrected** | Now compared with the Coded PHY budget: 6.6 times. |
+| m7 | README test time | **Corrected** | |
+| m8 | Bloom probes could collapse | **Fixed** | The second hash is forced odd in Python, C and the site demo. |
+| m9 | Status changes reach the server late | **Stated** | The book and code comments say so. |
+| m10 | Rotation re-arrivals not counted | **Fixed** | Arrival rate is N(1/τ + 1/900)/K in Python, the cell simulation and the browser kernel. Capacity figures rise slightly: 31.5% / 22.0% at 3,000 wearables. |
+| m11 | Maximum over parents | **Fixed** | Maximum over bands of the minimum over parents. |
+| m12 | Wearable behaviour stated as fact | **Corrected** | "is specified to". |
+| m13 | Partly circular Monte Carlo | **Stated** | Unchanged in code. The EV simulation now uses the same crowd model as the formula, and the papers call it a check of the arithmetic. |
+| m14 | PRF citation | **Fixed** | Iwata and Kurosawa, OMAC (FSE 2003). |
+| m15 | "uplink every 15 s" | **Corrected** | |
+| m16 | Wake-token latency | **Estimated** | With tokens repeated every 20 ms, a 5 ms window catches one 19% of the time; the median wait is about 16 s. |
+
 ## Build notes
 
 - **PDFs.** Both were compiled with Tectonic 0.17 (a self-contained XeTeX engine) rather than the `latexmk` setup in
   the Makefile. They compile with no errors and no undefined references, and were read through after the build. Fonts
   may differ slightly from a TeX Live build; rebuilding with `make whitepaper book` reproduces them from source.
-- **Figures and icons** were not regenerated: rendering on Windows without the project's fonts changed their look. The
-  figure data did not change.
+- **Figures** were regenerated after the third review, because their data changed. The project font (Inter) is not
+  installed on the build machine, so they render in DejaVu Sans; rebuilding with Inter installed restores the look.
+  Icons and the social card were not regenerated.

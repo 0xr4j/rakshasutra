@@ -50,12 +50,12 @@ def test_poisson_sums_to_one():
 def test_headline_capacity_numbers_are_pinned():
     t = capacity.table()
     got = {a: [(round(c.load * 100, 1), round(c.loss * 100, 1)) for c in rows] for a, rows in t.items()}
-    assert got["single"][3] == (42.9, 57.6)
-    assert got["batch"][3] == (14.6, 25.3)
-    assert got["rakshasutra"][0] == (7.7, 14.3)
-    assert got["rakshasutra"][3] == (18.2, 30.5)
+    assert got["single"][3] == (45.3, 59.6)        # rotation re-arrivals counted since the third review
+    assert got["batch"][3] == (15.1, 26.0)
+    assert got["rakshasutra"][0] == (7.9, 14.7)
+    assert got["rakshasutra"][3] == (18.9, 31.5)
     nd = capacity.cell_load("rakshasutra", 3000, departures=False)
-    assert (round(nd.load * 100, 1), round(nd.loss * 100, 1)) == (12.0, 21.3)
+    assert (round(nd.load * 100, 1), round(nd.loss * 100, 1)) == (12.5, 22.0)
 
 
 def test_load_is_ordered_as_the_design_argues():

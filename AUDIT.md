@@ -5,7 +5,7 @@ repository from the paper's own equations and parameters. The revised paper and 
 numbers. This file is written by `generated/make_numbers.py` from `results/audit.json`; run
 `rakshasutra audit --results results/summary.json` to print it.
 
-**42 claims: 16 reproduced, 16 differ, 6 need a design fix, 4 are open.** Nothing here has been measured; every value is calculated or simulated.
+**42 claims: 15 reproduced, 16 differ, 6 need a design fix, 5 are open.** Nothing here has been measured; every value is calculated or simulated.
 
 **The rule for a verdict is fixed in code** (`src/rakshasutra/audit.py`): a number is *reproduced* if the model is
 within 1% of the first draft's figure, or within 5% for the three Bluetooth ranges, which the first draft read
@@ -27,19 +27,19 @@ the document audited; revision 3 of the paper is numbered differently.
 | A11 | VI-A | LoRa range, antenna under the roof | 0.85 km | -4.4 dB margin at 8 km  | ❓ open |
 | A12 | VI-B | Uplink loss, raw forwarding, 500 tags in the cell | 97.7 | 97.1 % | ✅ reproduced |
 | A13 | VI-B | Uplink loss, raw forwarding, 3,000 tags in the cell | 100.0 | 100.0 % | ✅ reproduced |
-| A14 | VI-B | Uplink loss, single-event arrivals, 500 tags in the cell | 12.2 | 14.1 % | ✏️ differs |
-| A15 | VI-B | Uplink loss, single-event arrivals, 3,000 tags in the cell | 54.2 | 57.6 % | ✏️ differs |
-| A16 | VI-B | Uplink loss, 15 s batching, 500 tags in the cell | 5.8 | 8.6 % | ✏️ differs |
-| A17 | VI-B | Uplink loss, 15 s batching, 3,000 tags in the cell | 22.1 | 25.3 % | ✏️ differs |
-| A18 | VI-B | Uplink loss, Rakshasutra, 500 tags in the cell | 4.1 | 14.3 % | ✏️ differs |
-| A19 | VI-B | Uplink loss, Rakshasutra, 3,000 tags in the cell | 15.8 | 30.5 % | ✏️ differs |
-| A20 | VI-B | Uplink loss, Rakshasutra without departure lists, 3,000 tags | 15.8 | 21.3 % | 🔧 design fix |
-| A21 | Abstract | Reduction in LoRa airtime, 3,000 tags | 82.4 | 57.6 % | ✏️ differs |
-| A22 | VI-B | Uplink loss in the deployed layout, 5,000 tags on the trek | < 6 | 11.0 % | ✏️ differs |
+| A14 | VI-B | Uplink loss, single-event arrivals, 500 tags in the cell | 12.2 | 14.8 % | ✏️ differs |
+| A15 | VI-B | Uplink loss, single-event arrivals, 3,000 tags in the cell | 54.2 | 59.6 % | ✏️ differs |
+| A16 | VI-B | Uplink loss, 15 s batching, 500 tags in the cell | 5.8 | 8.8 % | ✏️ differs |
+| A17 | VI-B | Uplink loss, 15 s batching, 3,000 tags in the cell | 22.1 | 26.0 % | ✏️ differs |
+| A18 | VI-B | Uplink loss, Rakshasutra, 500 tags in the cell | 4.1 | 14.7 % | ✏️ differs |
+| A19 | VI-B | Uplink loss, Rakshasutra, 3,000 tags in the cell | 15.8 | 31.5 % | ✏️ differs |
+| A20 | VI-B | Uplink loss, Rakshasutra without departure lists, 3,000 tags | 15.8 | 22.0 % | 🔧 design fix |
+| A21 | Abstract | Reduction in LoRa airtime, 3,000 tags | 82.4 | 58.2 % | ✏️ differs |
+| A22 | VI-B | Uplink loss in the deployed layout, 5,000 tags on the trek | < 6 | 11.3 % | ✏️ differs |
 | A23 | V-C | Class A worst-case alert delay | 173 | 173.0 s | ✅ reproduced |
 | A24 | V-C | Distance walked during that delay | 215 | 216 m | ✅ reproduced |
 | A25 | V-C | Time an EV passenger spends in a 25 m core zone | 4.5 | 4.5 s | ✅ reproduced |
-| A26 | V-C | EV capture with one decoded frame required | 99.4 | 99.7 % | ✅ reproduced |
+| A26 | V-C | EV capture with one decoded frame required | 99.4 | 97.1% with 150 in range  | ❓ open |
 | A27 | V-C | Tether: chance one 5 ms scan hears the child's band | assumed 1 | 0.48 % | 🔧 design fix |
 | A28 | V-C | Tether: separation at which the alert sounds | 25-30 m | 174 m  | 🔧 design fix |
 | A29 | VI-C | Mean current on the trek (Table V) | 29.74 | 29.74 uA | ✅ reproduced |
@@ -55,13 +55,13 @@ the document audited; revision 3 of the paper is numbered differently.
 | A39 | V-B | Bloom heartbeat false-positive rate | not stated | 1.6% at 50 tags, 57% at 300  | ❓ open |
 | A40 | III-A | Pole spacing on the LoRa tracks | 25-100 m | 108 m  | ✏️ differs |
 | A41 | III-B | Wearable transmit power on the nRF52811 | +8 dBm | +4 dBm  | ❓ open |
-| A42 | Abstract | SOS reaches the control room within 4 s (3,000-tag surge) | all | 92% (median 0.5 s)  | ✏️ differs |
+| A42 | Abstract | SOS reaches the control room within 4 s (3,000-tag surge) | all | 91% (median 0.5 s)  | ✏️ differs |
 
 ## Notes
 
 - **A06** Eq. 2 with the stated parameters gives 20.3 dB. The first draft's figure needs 8.3 dB of antenna gain that the paper does not specify.
-- **A08** Eq. 2 gives a longer range than the first draft's table. Either way it covers the pole spacing.
-- **A09** Eq. 2 gives a longer range than the first draft's table. Either way it covers the pole spacing.
+- **A08** Eq. 2 gives a longer range than the first draft's table. What range is needed depends on the criterion: half the pole spacing to reach one pole from anywhere, the full spacing to reach two.
+- **A09** Eq. 2 gives a longer range than the first draft's table. What range is needed depends on the criterion: half the pole spacing to reach one pole from anywhere, the full spacing to reach two.
 - **A10** The paper states no pole-to-gateway path-loss model, so a range cannot be recomputed. With free-space loss and one assumed 20 dB ridge the split antenna keeps a positive margin at 8 km.
 - **A11** Same model: the 18.4 dB roof loss and 3 dB body loss leave a negative margin at 8 km.
 - **A12** Same order of magnitude; the paper does not give the size of a forwarded ping (7 B assumed here).
@@ -73,9 +73,9 @@ the document audited; revision 3 of the paper is numbered differently.
 - **A18** The model counts all three streams of Algorithm 2: arrival chunks, departure lists and the Bloom heartbeat. The first draft's figures are not reached by any of them.
 - **A19** The model counts all three streams of Algorithm 2: arrival chunks, departure lists and the Bloom heartbeat. The first draft's figures are not reached by any of them.
 - **A20** Departure lists (FPort 2) cost more airtime than the Bloom heartbeat saves. Dropping them, and inferring departure from the next arrival and the heartbeat, cuts the load by a third.
-- **A21** Against single-event forwarding. Without departure lists the reduction is 72.1%.
+- **A21** Against single-event forwarding. Without departure lists the reduction is 72.5%.
 - **A22** 637 tags and 32 poles per gateway cell.
-- **A26** The paper gives no per-frame success rate. With 150 other wearables in range of the pole the model gives this figure; with 300 it falls to 95.0%.
+- **A26** The first draft gave no crowd size, so its figure cannot be checked: any value can be matched by choosing the crowd. With the cost of following extended advertisements (third review) the model gives this with 150 other wearables in range of the pole and 83.7% with 300.
 - **A27** A 5 ms window every 5 s almost never coincides with an advertisement sent every 800 ms: four scans in a row all miss 98% of the time with the child beside the parent. A window of 811 ms cannot miss; it costs 746 uA.
 - **A28** Losing the signal happens at the edge of radio range, not at 25-30 m. To alert at 30 m the parent tag must treat an RSSI below about -78 dBm as a miss.
 - **A30** Table V as printed gives a much longer life than the first draft stated.

@@ -1,5 +1,39 @@
 # Changelog
 
+## 2026.11-r3.2: third review, every finding addressed
+
+Changes made in response to a third review that read the code, the white paper and the book line by line
+([review](review/third-review-full-audit.md), [response](review/RESPONSE.md#third-review)). The frame is unchanged
+(protocol version 5). The pole's SOS memory, the server's wake tokens and the Bloom probe rule changed, so C, Python and
+the browser demo were updated together.
+
+### Defects fixed (each has a regression test)
+- **Pole:** an SOS is remembered by pseudonym and MIC, so a forgery that copies a band's pseudonym can no longer block
+  the band's genuine SOS for 90 s (`edge.py`, `rs_core.c`).
+- **Server:** wake tokens go to the slot of the band's latest report and the next one; before, about half were
+  rejected (`Registry.current_slots`).
+- **Server:** no crash when a family member has never been located. A child beside either parent is not separated.
+- **Server:** a location is stale once its pole's heartbeat no longer lists the band, and no separation is flagged
+  on it.
+- **Server:** tuple status is marked unverified (`Result.verified`) and never acted on.
+- **Bloom filter:** the second hash is forced odd, so the three probes always differ (Python, C, site demo).
+- **Pole sketch:** SOS has its own queue, served first, and is sent after a random 0 to 500 ms wait.
+
+### Models
+- Coded PHY scanner cost: following AuxPtr, and collisions on secondary channels (`kinematics.crowd_clear`).
+- SOS copies from several poles can collide with each other; there is a forwarding wait (`simulate_sos(jitter_s=…)`).
+- LoRa capture needs the stronger frame to start early (`capture_lock_symbols`, ASSUMED).
+- The capacity model counts the arrivals that pseudonym rotation causes.
+- New coverage table: which PHY reaches one pole, or two, at each exponent (`results/coverage.csv`).
+- Four new parameters: `aux_offset_ms`, `ble_secondary_channels`, `capture_lock_symbols`, `sos_forward_jitter_s`.
+
+### Papers
+- Corrected claims about replay, unauthenticated tuple status, the coverage criterion and Coded vs 1M PHY,
+  multi-pole SOS, capture, EV capture, wake-token latency, false separations (with intervals), the slot window, and
+  personal data.
+- Site facts sourced or labelled as assumptions; OMAC cited for the PRF claim.
+- Audit A26 is now open. The book's typed results are now generated.
+
 ## 2026.11-r3.1: second review, items 3 to 6
 
 Changes made in response to a second pre-submission review of revision 3

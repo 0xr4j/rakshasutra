@@ -8,7 +8,7 @@
 <a href="https://github.com/0xr4j/rakshasutra/actions"><img src="https://github.com/0xr4j/rakshasutra/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
 <img src="https://img.shields.io/badge/python-3.10%2B-3776ab" alt="python">
 <img src="https://img.shields.io/badge/firmware-C99%20%C2%B7%20ESP32--S3-555" alt="firmware">
-<img src="https://img.shields.io/badge/tests-128%20passing-2ea44f" alt="128 tests">
+<img src="https://img.shields.io/badge/tests-140%20passing-2ea44f" alt="140 tests">
 <img src="https://img.shields.io/badge/status-design%20%C2%B7%20nothing%20measured-C0271D" alt="status: design, nothing measured">
 <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
 </p>
@@ -23,7 +23,7 @@
 
 <p align="center"><img src="docs/img/walk.gif" alt="A simulated parent and child reach a junction and take different tracks. Poles flash as they send uplinks, rings show where the server places each of them, and the control room flags the separation and then an SOS." width="88%"></p>
 
-<p align="center"><sub>One simulated family at a junction. Every advertisement is a real signed frame, the poles run the real filter, and the server sees only 151 uplinks. It flags the separation 105 s after they part and raises the SOS 0.3 s after the button is pressed.</sub></p>
+<p align="center"><sub>One simulated family at a junction. Every advertisement is a real signed frame, the poles run the real filter, and the server sees only 151 uplinks. It flags the separation 120 s after they part and raises the SOS 0.3 s after the button is pressed.</sub></p>
 
 > [!IMPORTANT]
 > **This is a design. Nothing has been built or measured.** Every result here is *calculated* from a stated model or *simulated* with a fixed seed, and says which. It is a design study, not a safety system.
@@ -82,10 +82,10 @@ rakshasutra trace examples/adhkuwari_separation.csv --registry examples/registry
 One gateway cell: 3,000 wearables, 60 poles, 8 channels, SF7   (analytical model)
   design                                    load   frames lost
   Raw forwarding                         1060.8%    100.0%   [####################]
-  Single-event arrivals                    42.9%     57.6%   [############........]
-  15 s batching                            14.6%     25.3%   [#####...............]
-  Rakshasutra (as specified)               18.2%     30.5%   [######..............]
-  Rakshasutra without departure lists      12.0%     21.3%   [####................]
+  Single-event arrivals                    45.3%     59.6%   [############........]
+  15 s batching                            15.1%     26.0%   [#####...............]
+  Rakshasutra (as specified)               18.9%     31.5%   [######..............]
+  Rakshasutra without departure lists      12.5%     22.0%   [####................]
     Raw forwarding: Raw BLE forwarding: every ping becomes an uplink
     Single-event arrivals: One uplink per arrival, plus a raw list of IDs every 60 s
     15 s batching: Arrivals batched every 15 s, plus a raw list of IDs every 60 s
@@ -136,9 +136,9 @@ There is no measured data yet. Every input is listed in [`data/params.csv`](data
 | Status | Count | Meaning |
 |---|---|---|
 | `PAPER` | 78 | a design value from White Paper WP-01; not measured |
-| `STANDARD` | 4 | fixed by a specification (LoRaWAN regional parameters, Bluetooth Core) |
-| `DEFINED` | 5 | an encoding the paper left open and this repository had to fix |
-| `ASSUMED` | 13 | no source; chosen so that a calculation can run, and flagged where used |
+| `STANDARD` | 6 | fixed by a specification (LoRaWAN regional parameters, Bluetooth Core) |
+| `DEFINED` | 6 | an encoding the paper left open and this repository had to fix |
+| `ASSUMED` | 14 | no source; chosen so that a calculation can run, and flagged where used |
 
 The route follows the white paper's model of the Shri Mata Vaishno Devi trek: 22.5 km in six zones, 255 poles, 762 m to 2,017 m. Pole positions within a zone are schematic ([`data/poles.csv`](data/poles.csv)); it is not a survey.
 
@@ -161,7 +161,7 @@ Nothing can be checked in the field yet, so every formula is checked against som
 | Check | Against | Code |
 |---|---|---|
 | Frame bytes | RFC 4493 and FIPS 197 vectors, an independent CMAC library, and the C core on 200 random keys | `tests/test_crypto.py`, `tests/test_firmware.py` |
-| Collision formula | a Monte Carlo cell: every frame of an hour put on air, 695,304 frames; agreement within 1.7 points | `simulate.py` |
+| Collision formula | a Monte Carlo cell: every frame of an hour put on air, 721,680 frames; agreement within 0.8 points | `simulate.py` |
 | Edge filter | the C core and the Python reference fed the same ten busy minutes; uplinks must be identical | `tests/test_firmware.py` |
 | Bloom false positives | direct counting | `tests/test_bloom_and_edge.py` |
 | Buzzer droop | a time-stepped integration of the circuit | `tests/test_models.py` |
@@ -169,7 +169,7 @@ Nothing can be checked in the field yet, so every formula is checked against som
 | Browser explorer | its JavaScript kernel against Python, under Node | `tests/test_demo_parity.py` |
 | The whole chain | a simulated family walk through 48 poles | `simulate.family_walk` |
 
-**128 automated tests** also pin the headline numbers, keep `data/params.csv` in step with the package, and fail if a saved result no longer matches the code. All seeds are fixed, so a rerun reproduces every saved result exactly.
+**140 automated tests** also pin the headline numbers, keep `data/params.csv` in step with the package, and fail if a saved result no longer matches the code. All seeds are fixed, so a rerun reproduces every saved result exactly.
 
 ## Results
 
@@ -177,26 +177,26 @@ Nothing can be checked in the field yet, so every formula is checked against som
 
 | Forwarding design | Frames lost with 500 wristbands | with 3,000 |
 |---|---|---|
-| One uplink per arrival, raw ID list every 60 s | 14.1% | 57.6% |
-| Arrivals batched every 15 s, raw ID list | 8.6% | 25.3% |
-| Rakshasutra as first specified (chunks, departure lists, Bloom heartbeat) | 14.3% | 30.5% |
-| **Rakshasutra without departure lists** | 9.7% | **21.3%** |
+| One uplink per arrival, raw ID list every 60 s | 14.8% | 59.6% |
+| Arrivals batched every 15 s, raw ID list | 8.8% | 26.0% |
+| Rakshasutra as first specified (chunks, departure lists, Bloom heartbeat) | 14.7% | 31.5% |
+| **Rakshasutra without departure lists** | 9.9% | **22.0%** |
 
 <p align="center"><img src="docs/img/capacity.png" alt="Left: uplink frame loss against the number of wristbands in one gateway cell for four designs, with Monte Carlo points. Right: channel load of each design at 3,000 wristbands, by stream." width="100%"></p>
 
 | Finding | Number |
 |---|---|
-| Airtime saved against one uplink per arrival | 72.1% (57.6% as first specified) |
+| Airtime saved against one uplink per arrival | 72.5% (58.2% as first specified) |
 | A raw ID list is too long for one frame | at 22% of poles with 3,000 wristbands in the cell; the Bloom heartbeat is always 64 bytes |
 | Bloom heartbeat false positives | 1.6% with 50 wristbands at a pole, 8.7% with 100 |
-| Loss in the deployed layout (about 32 poles per gateway, 5,000 wristbands on the route) | 7.3% |
+| Loss in the deployed layout (about 32 poles per gateway, 5,000 wristbands on the route) | 7.5% |
 
 **People who move**
 
 | Check | Result |
 |---|---|
-| SOS, button to control room, under the 3,000-wristband surge <sub>(simulated)</sub> | median 0.5 s; 92% within 4 s; on fibre poles 95% within 0.6 s |
-| Passenger at 20 km/h reported by a pole <sub>(calculated)</sub> | 99.7% with 150 other wristbands in range, 95.0% with 300 |
+| SOS, button to control room, under the 3,000-wristband surge <sub>(simulated)</sub> | median 0.5 s; 91% within 4 s; on fibre poles 95% within 0.8 s |
+| Passenger at 20 km/h reported by a pole <sub>(calculated)</sub> | 97.1% with 150 other wristbands in range, 83.7% with 300 |
 | Same passenger with accelerometer-gated slow advertising and a three-hit rule | at most 25% |
 | Class A downlink in place of the tether and Class C | 173 s worst case: the person has walked 216 m |
 
@@ -222,16 +222,16 @@ The first draft of the white paper called its results empirical. Nothing had bee
 
 | Verdict | Claims | Meaning |
 |---|---|---|
-| ✅ reproduced | 16 | the model gives the first draft's number |
+| ✅ reproduced | 15 | the model gives the first draft's number |
 | ✏️ differs | 16 | the model gives another number; the revised paper uses the model's |
 | 🔧 design fix | 6 | the mechanism does not work as specified; the fix is stated |
-| ❓ open | 4 | needs a datasheet check or a measurement |
+| ❓ open | 5 | needs a datasheet check or a measurement |
 
 The three mechanisms that do not work as first specified:
 
 - **The tether's scan.** A 5 ms scan window every 5 s hears a band that advertises every 800 ms only 0.48% of the time, so the parent tag would be in false alarm 98% of the time. It needs 811 ms, or synchronised scanning.
 - **The cold buzzer.** A 100 µF capacitor behind a 42 Ω cold cell has a 4.2 ms time constant against a 100 ms pulse. The supply falls to 1.61 V, below the chip's 1.70 V. It needs 895 µF, or a pulse under 29.8 mA.
-- **Departure lists.** They cost more airtime than the Bloom heartbeat saves. The first draft's 15.8% loss at 3,000 wristbands is 30.5% as specified and 21.3% without them.
+- **Departure lists.** They cost more airtime than the Bloom heartbeat saves. The first draft's 15.8% loss at 3,000 wristbands is 31.5% as specified and 22.0% without them.
 
 All 42 entries with notes: [AUDIT.md](AUDIT.md), or the [audit page](https://0xr4j.github.io/rakshasutra/audit.html).
 
@@ -304,14 +304,14 @@ print(frame.hex(" "), parse_frame(frame).sos)
 server = Registry()
 server.register("band-0421", key, c_init=17, t_pair=0.0)
 print(server.resolve_frame(pole=131, frame=frame, rssi_dbm=-62, t=30.0))
-# Result(status='OK', uid='band-0421', sos=True, location=131, flags=1)
+# Result(status='OK', uid='band-0421', sos=True, location=131, flags=1, verified=True)
 ```
 
 ```python
 from rakshasutra import capacity, power, lora
 
 cell = capacity.cell_load("rakshasutra", tags=3000, departures=False)
-print(f"{cell.load:.3f} {cell.loss:.3f}")                # 0.120 0.213
+print(f"{cell.load:.4f} {cell.loss:.4f}")                # 0.1245 0.2204
 print(f"{lora.time_on_air(64) * 1000:.2f} ms")           # 138.50 ms
 print(power.pulse_droop(capacitor_uf=100)["brownout"])  # True
 ```
@@ -333,7 +333,7 @@ rakshasutra/
 │   └── cli.py                  the `rakshasutra` command
 ├── firmware/              C core, host test, ESP32-S3 pole sketch
 ├── experiments/           one script per study, figures, README assets
-├── tests/                 128 automated tests
+├── tests/                 140 automated tests
 ├── data/                  parameters, zones and poles
 ├── results/               saved output of every study
 ├── generated/             numbers, tables and figures written from the results
@@ -347,25 +347,27 @@ rakshasutra/
 
 ```bash
 pip install -r requirements.txt && pip install --no-deps -e .
-make test         # 128 tests, about 15 seconds; compiles the firmware core and runs the browser kernel
+make test         # 140 tests, about two minutes; compiles the firmware core and runs the browser kernel
 make results      # every study, a few seconds, all seeds fixed
 make examples generated assets
 make book whitepaper site
 ```
 
-Every number in the book, the white paper, this README and the website is written from the result files by script, never typed by hand. This README is built from [`generated/README.tmpl.md`](generated/README.tmpl.md).
+Every result in the book, the white paper, this README and the website is written from the result files by script; worked examples in the text repeat a few steps by hand. This README is built from [`generated/README.tmpl.md`](generated/README.tmpl.md).
 
 ## Limits
 
 - **Nothing is measured.** Roof loss, the path-loss exponent, body loss and the currents are design values. Every range and lifetime depends on them.
 - **The route is schematic**, not a survey, and the work is not commissioned or endorsed by the Shrine Board.
-- **Ordinary sightings are not authenticated.** Arrival reports carry no MIC, so a frame replayed at another pole inside its 45-minute slot window is believed. Only SOS frames are fully verified. The server flags impossible speeds.
+- **Ordinary sightings are not authenticated.** Arrival reports carry no MIC, so a frame replayed at another pole inside its 45-minute slot window is believed, and the status bits in a report can be flipped on air (the server treats them as a hint). Only SOS frames are fully verified. The server flags impossible speeds.
 - **A wristband can be followed within one 15-minute slot**, and whoever holds the server's master key can follow all of them.
-- **The capacity model is simple:** Poisson movement, pure ALOHA, no capture effect, one spreading factor, one isolated cell. Leaving out capture makes it pessimistic; leaving out neighbouring cells makes it optimistic. If a gateway hears all six cells' poles, loss in the planned layout rises from 7.3% to at most 36.7%.
-- **The range depends on unmeasured values.** With a path-loss exponent of 2.6 under the roof, Coded PHY reaches 71 m, less than the 108 m pole spacing; with every value at its bad end at once, 23 m (`results/sensitivity_range.csv`).
+- **The capacity model is simple:** Poisson movement, pure ALOHA, one spreading factor, and a capture rule with assumed parameters (`capture.py`). If a gateway hears all six cells' poles, loss in the planned layout rises from 7.5% to 37.5% without capture, or 28.2% with it.
+- **The range depends on unmeasured values.** An SOS must reach one pole from anywhere (54 m) and ideally two (108 m). With a path-loss exponent of 2.6 under the roof, Coded PHY reaches 71 m, so one pole but not two, and 1M PHY 38 m; with every value at its bad end at once, 23 m (`results/coverage.csv`, `results/sensitivity_range.csv`).
 - **A genuine SOS can be replayed** within its slot window. The server raises it and flags an impossible jump.
-- **Bluetooth scanning in a dense crowd is barely modelled.** A real scanner following extended advertisements will do worse.
-- **The latency of the Class C wake token is not modelled.**
+- **Bluetooth scanning in a dense crowd is modelled only roughly**, including the time a Coded PHY scanner spends following extended advertisements.
+- **A pole cannot verify an SOS.** A sustained flood of forged frames that copy heard pseudonyms can use up its alarm budget.
+- **Separation alarms are noisy:** about 0.05 false alarms per family per hour even with the recommended 30 s confirmation.
+- **The wake token is too slow as specified:** a 5 ms scan every 4 s gives a median wait of about 16 s.
 - **The pole sketch has never run on hardware** and there is no wristband firmware.
 - This is research software and a design study. It is not a safety system and must not be relied on as one.
 
@@ -378,6 +380,8 @@ Revision 2 of the white paper and the first edition of the book went through an 
 - [CHANGELOG.md](CHANGELOG.md): protocol version 5 and white paper revision 3
 
 A second review of revision 3, written as a top-journal referee would, followed: [review/second-review-WP01-rev3.md](review/second-review-WP01-rev3.md). In response, the contributions were trimmed, the title shortened, a funding and interests statement added, the sealing argued against SIV with a nonce-collision bound, LoRa capture modelled, and operational metrics added: location error, staleness, and how fast and how often wrongly a separation is flagged. Measurements (W1) are still the open item that decides the venue.
+
+A third review then read the code, the white paper and the book line by line: [review/third-review-full-audit.md](review/third-review-full-audit.md). It found three code defects, each reproduced by running the code. A forged SOS that copied a band's pseudonym could block the real one at a pole. About half of all wake tokens were addressed to the wrong slot. The control room crashed on a family member who had never been seen. It also found claims the models did not support. All are fixed or corrected, each code fix with a regression test (`tests/test_third_review.py`); the response is in [review/RESPONSE.md](review/RESPONSE.md#third-review).
 
 ## Next
 

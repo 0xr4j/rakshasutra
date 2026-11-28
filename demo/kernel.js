@@ -95,11 +95,13 @@
   /* Load and loss of one gateway cell; mirrors rakshasutra.capacity.cell_load. */
   function cellLoad(arch, tags, poles, departures, passS, channels) {
     poles = poles || 60; passS = passS || 55; channels = channels || 8;
-    const present = tags / poles, arrivals = (tags * 15) / (passS * poles), streams = [];
+    // a band is a new arrival when it reaches a pole and again each time its pseudonym rotates (every 900 s)
+    const perTag = 1 / passS + 1 / 900;
+    const present = tags / poles, arrivals = (tags * 15 * perTag) / poles, streams = [];
     const rawBeat = () => periodic("heartbeat", poles, 60, present, (k) => split(k, 55, 4));
     if (arch === "raw") streams.push({ name: "arrivals", frames: tags / 2, air: (tags / 2) * timeOnAir(7) });
     else if (arch === "single") {
-      streams.push({ name: "arrivals", frames: tags / passS, air: (tags / passS) * timeOnAir(8) }); streams.push(rawBeat());
+      streams.push({ name: "arrivals", frames: tags * perTag, air: tags * perTag * timeOnAir(8) }); streams.push(rawBeat());
     } else if (arch === "batch") {
       streams.push(periodic("arrivals", poles, 15, arrivals, (k) => split(k, 27, 8))); streams.push(rawBeat());
     } else {

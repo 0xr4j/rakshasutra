@@ -20,7 +20,7 @@ def test_capture_closed_form_matches_brute_force():
     q_o, q_f = capture.beat_probability(0.0), capture.beat_probability(P["far_cell_offset_db"])
     for g, gf in ((0.038, 0.0), (0.038, 0.19)):
         closed = 1 - math.exp(-2 * g * (1 - q_o) - 2 * gf * (1 - q_f))
-        mc = capture.monte_carlo(g, gf, seconds=6000, seed=3)
+        mc = capture.monte_carlo(g, gf, seconds=6000, seed=3, timing=False)   # the optimistic model, no timing rule
         assert abs(closed - mc) < 0.02
         assert mc < lora.aloha_loss(g + gf)
 
@@ -56,9 +56,9 @@ def test_separation_is_flagged_on_every_walk():
 
 
 def test_confirmation_delay_removes_a_short_false_alarm():
-    """Walk 100 shows a 15 s false separation while the family is still together; a 30 s confirmation removes it."""
-    plain = locate.separation_delays(n=1, seed0=100, confirm_s=0.0)
-    confirmed = locate.separation_delays(n=1, seed0=100, confirm_s=30.0)
+    """Walk 104 shows a short false separation while the family is still together; a 30 s confirmation removes it."""
+    plain = locate.separation_delays(n=1, seed0=104, confirm_s=0.0)
+    confirmed = locate.separation_delays(n=1, seed0=104, confirm_s=30.0)
     assert plain["false_alarms"] == 1 and confirmed["false_alarms"] == 0
     assert confirmed["flagged"] == 1.0 and confirmed["median_s"] >= plain["median_s"]
 

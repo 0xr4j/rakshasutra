@@ -37,19 +37,33 @@ static SemaphoreHandle_t poleLock;              // the scan callback and loop() 
 
 // Uplinks are decided under the lock and transmitted outside it: a LoRa transmission takes
 // up to a third of a second and scanning must not wait for it.
-struct Pending { uint8_t fport, len, confirmed; uint8_t data[222]; };
-static Pending outbox[48];
-static volatile int outCount = 0;
+//
+// Each sendReceive() blocks through the LoRaWAN receive windows, one to three seconds. So SOS
+// frames have their own queue, which is always served first, and only one routine uplink is
+// sent per pass of loop(): an SOS that arrives while chunks are waiting goes out next, not
+// after them. It can still wait for the uplink already on air and its receive windows.
+//
+// Every pole in range hears the same SOS at the same moment. Each waits a random 0 to 500 ms
+// before sending it, so that copies on the same channel do not all start together, and so
+// that their acknowledgement windows at the gateway do not coincide.
+struct Pending { uint8_t fport, len, confirmed; uint32_t notBefore; uint8_t data[222]; };
+static Pending outbox[48], sosbox[RS_SOS_PER_MINUTE * 2];
+static volatile int outCount = 0, sosCount = 0;
 
 static double nowSeconds() { return millis() / 1000.0; }
 
 static void enqueue(uint8_t fport, const uint8_t *payload, size_t len, int confirmed, void *ctx) {
   (void)ctx;
-  if (outCount >= 48 || len > sizeof(outbox[0].data)) return;
-  Pending &p = outbox[outCount];
+  bool sos = fport == RS_FPORT_SOS;
+  Pending *box = sos ? sosbox : outbox;
+  volatile int &count = sos ? sosCount : outCount;
+  int cap = sos ? (int)(sizeof(sosbox) / sizeof(sosbox[0])) : 48;
+  if (count >= cap || len > sizeof(outbox[0].data)) return;
+  Pending &p = box[count];
   p.fport = fport; p.len = (uint8_t)len; p.confirmed = (uint8_t)confirmed;
+  p.notBefore = millis() + (sos ? esp_random() % 501 : 0);
   memcpy(p.data, payload, len);
-  outCount = outCount + 1;
+  count = count + 1;
 }
 
 static void transmit(const Pending &p) {
@@ -61,14 +75,27 @@ static void transmit(const Pending &p) {
   }
 }
 
-static void drainOutbox() {
-  static Pending batch[48];
+// Take the first item of a queue whose time has come, under the lock.
+static bool takeDue(Pending *box, volatile int &count, Pending &out) {
+  bool found = false;
   xSemaphoreTake(poleLock, portMAX_DELAY);
-  int n = outCount;
-  memcpy(batch, outbox, n * sizeof(Pending));
-  outCount = 0;
+  for (int i = 0; i < count; i++) {
+    if ((int32_t)(millis() - box[i].notBefore) >= 0) {
+      out = box[i];
+      for (int j = i + 1; j < count; j++) box[j - 1] = box[j];
+      count = count - 1;
+      found = true;
+      break;
+    }
+  }
   xSemaphoreGive(poleLock);
-  for (int i = 0; i < n; i++) transmit(batch[i]);
+  return found;
+}
+
+static void drainOutbox() {
+  Pending p;
+  while (takeDue(sosbox, sosCount, p)) transmit(p);   // every SOS that is due, first
+  if (takeDue(outbox, outCount, p)) transmit(p);       // then one routine uplink
 }
 
 class ScanCallbacks : public NimBLEScanCallbacks {
@@ -121,6 +148,6 @@ void loop() {
     rs_pole_heartbeat(&pole, enqueue, nullptr);
     xSemaphoreGive(poleLock);
   }
-  drainOutbox();                                       // an SOS queued by the scan callback leaves here within 10 ms
+  drainOutbox();                                       // SOS first; it waits at most for the uplink already on air
   delay(10);
 }

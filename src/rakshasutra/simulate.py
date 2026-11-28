@@ -46,14 +46,15 @@ def simulate_cell(architecture: str, tags: int, seconds: float = 1800.0, seed: i
     poles = int(P["cell_poles"] if poles is None else poles)
     channels = int(P["lora_channels"] if channels is None else channels)
     limit, tb, db = P["lora_max_app_bytes"], P["arrival_tuple_bytes"], P["departure_bytes"]
-    present, arrivals = tags / poles, tags * P["flush_seconds"] / (P["pass_seconds"] * poles)
+    per_tag = capacity.arrival_rate_per_tag()               # a new pole, or a new pseudonym
+    present, arrivals = tags / poles, tags * P["flush_seconds"] * per_tag / poles
     split = capacity._split
     streams = {}
     if architecture == "raw":
         n = rng.poisson(tags / P["raw_ping_seconds"] * seconds)
         streams["forwarded ping"] = (list(rng.uniform(0, seconds, n)), [P["raw_ping_bytes"]] * n)
     if architecture == "single":
-        n = rng.poisson(tags / P["pass_seconds"] * seconds)
+        n = rng.poisson(tags * per_tag * seconds)
         streams["arrival"] = (list(rng.uniform(0, seconds, n)), [tb] * n)
     if architecture == "batch":
         streams["arrival batch"] = _pole_reports(rng, poles, P["flush_seconds"], seconds, arrivals,
@@ -132,7 +133,7 @@ def simulate_ev(hits_required: int = 1, adv_interval_s: float | None = None, cro
     v = P["ev_mps"] if speed_mps is None else speed_mps
     half = P["core_zone_m"] / 2
     sens = P["ble_sens_1m_dbm"] if phy == "1m" else P["ble_sens_coded_dbm"]
-    clear = math.exp(-2.0 * crowd * kinematics.primary_packet_ms(phy) / 1000.0 / adv)
+    clear = kinematics.crowd_clear(crowd, phy, adv)
     captured = 0
     for _ in range(passes):
         t = rng.uniform(0, adv)
@@ -149,7 +150,8 @@ def simulate_ev(hits_required: int = 1, adv_interval_s: float | None = None, cro
 
 # ---------------------------------------------------------------- 4. how long an SOS takes
 def simulate_sos(tags: int = 3000, crowd: int = 50, trials: int = 20000, seed: int = 0,
-                 architecture: str = "rakshasutra", fiber: bool = False, forwarders: int = 1) -> dict:
+                 architecture: str = "rakshasutra", fiber: bool = False, forwarders: int = 1,
+                 jitter_s: float | None = None) -> dict:
     """Seconds from pressing the button to the control-room alarm.
 
     Button, next 200 ms advertisement, decode at the pole, confirmed LoRa uplink at SF7,
@@ -157,40 +159,63 @@ def simulate_sos(tags: int = 3000, crowd: int = 50, trials: int = 20000, seed: i
     Background traffic is the cell load for `tags` wearables; the repeat at SF9 is treated
     as colliding with SF7 traffic too, which is pessimistic. A fibre pole skips LoRa.
 
-    `forwarders` is the number of poles that hear the SOS and forward it, each on its own
-    random channel at its own moment. Their copies are treated as colliding independently,
-    so an attempt fails only if every copy is lost. The default of one pole is the
-    pessimistic case reported in the paper; the end-to-end walk saw seven.
+    `forwarders` is the number of poles that hear the SOS and forward it. They all hear the
+    same advertisement at the same moment, so their copies are not independent: each pole
+    waits a random 0 to `jitter_s` (the pole's forwarding delay) and picks a random channel,
+    and two copies on one channel that overlap in time destroy each other. Each copy must
+    also survive the background traffic. The alarm is delivered by the first copy that
+    survives; a pole whose copy is lost repeats it at SF9. With `jitter_s=0` all copies
+    start together. The default of one pole is the case reported first in the paper; the
+    end-to-end walk saw seven.
+
+    Acknowledgements are not modelled: the server has the alarm as soon as one copy arrives,
+    so a lost acknowledgement costs a redundant repeat, not delay.
     """
     rng = np.random.default_rng(seed)
     cell = capacity.cell_load(architecture, tags)
     rate = sum(s.frames_per_s for s in cell.streams)
     air = sum(s.airtime_per_s for s in cell.streams)
-    m = P["lora_channels"]
+    m = int(P["lora_channels"])
+    jitter = P["sos_forward_jitter_s"] if jitter_s is None else jitter_s
     toa7, toa9 = lora.time_on_air(15, sf=7), lora.time_on_air(15, sf=9)
     loss7 = 1 - math.exp(-(rate * toa7 + air) / m)
     loss9 = 1 - math.exp(-(rate * toa9 + air) / m)
-    loss7_all, loss9_all = loss7 ** forwarders, loss9 ** forwarders
     p_ble = kinematics.ble_frame_success(10.0, crowd, adv_interval_s=P["adv_interval_s"])
-    t = rng.uniform(0, P["adv_interval_sos_s"], trials)
-    t += (rng.geometric(p_ble, trials) - 1) * P["adv_interval_sos_s"]
-    delivered = np.zeros(trials, bool)
+    heard = rng.uniform(0, P["adv_interval_sos_s"], trials)
+    heard += (rng.geometric(p_ble, trials) - 1) * P["adv_interval_sos_s"]
+    k = max(1, int(forwarders))
     if fiber:
-        delivered[:] = True
+        t = heard.copy()
+        first_all = 0.0
     else:
+        # per trial and per copy: when it starts and whether it got through, attempt by attempt
+        start = heard[:, None] + (rng.uniform(0, jitter, (trials, k)) if k > 1 else np.zeros((trials, 1)))
+        arrival = np.full(trials, np.inf)
+        pending = np.ones((trials, k), bool)
+        first_all = None
         for attempt in range(8):
-            todo = ~delivered
-            toa, loss = (toa7, loss7_all) if attempt == 0 else (toa9, loss9_all)
-            t[todo] += toa
-            ok = todo & (rng.random(trials) >= loss)
-            delivered |= ok
-            t[todo & ~ok] += P["lorawan_retry_s"]
-    t += P["backhaul_s"]
-    t = t[delivered]
+            toa, loss = (toa7, loss7) if attempt == 0 else (toa9, loss9)
+            chan = rng.integers(0, m, (trials, k))
+            ok = pending & (rng.random((trials, k)) >= loss)
+            for i in range(k):                      # a copy is lost if another pending copy overlaps it on its channel
+                for j in range(k):
+                    if i != j:
+                        clash = pending[:, j] & (chan[:, i] == chan[:, j]) & (np.abs(start[:, i] - start[:, j]) < toa)
+                        ok[:, i] &= ~clash
+            done = np.where(ok, start + toa, np.inf).min(axis=1)
+            arrival = np.minimum(arrival, done)
+            if first_all is None:
+                first_all = float(np.isinf(done).mean())
+            pending &= ~ok
+            pending &= np.isinf(arrival)[:, None]   # once the server has it, nobody needs to repeat
+            start = start + toa + P["lorawan_retry_s"]
+        t = arrival
+    delivered = np.isfinite(t)
+    t = t[delivered] + P["backhaul_s"]
     w4 = float((t <= 4.0).mean())
-    return dict(tags=tags, crowd=crowd, fiber=fiber, forwarders=forwarders,
+    return dict(tags=tags, crowd=crowd, fiber=fiber, forwarders=forwarders, jitter_s=jitter,
                 first_try_loss=0.0 if fiber else loss7, retry_loss=loss9,
-                first_try_loss_all=0.0 if fiber else loss7_all,
+                first_try_loss_all=0.0 if fiber else first_all,
                 within_4s_ci95=1.96 * math.sqrt(max(w4 * (1 - w4), 1e-12) / max(len(t), 1)),
                 delivered=float(delivered.mean()), median_s=float(np.median(t)), p95_s=float(np.percentile(t, 95)),
                 within_4s=float((t <= 4.0).mean()), within_5s=float((t <= 5.0).mean()),
@@ -243,6 +268,7 @@ def family_walk(seed: int = 7, uplink_loss: float = 0.12, crowd: int = 30, confi
     duration = split_m / v + 420.0
     sos_at = split_m / v + 150.0
     nearby = sorted(set(routes["band-0421"]) | set(routes["tag-0421"]))
+    crowd_ok = kinematics.crowd_clear(crowd)
     from_pole = {pid: trek.distances_from(pid) for pid in nearby}
 
     def track_distance(uid, t, pole):
@@ -284,7 +310,7 @@ def family_walk(seed: int = 7, uplink_loss: float = 0.12, crowd: int = 30, confi
             if d > 250:
                 continue
             rssi = linkbudget.ble_rx_dbm(d) + rng.normal(0, P["ble_sigma_db"])
-            if rssi < P["ble_sens_coded_dbm"] or rng.random() > math.exp(-2 * crowd * 1.168e-3 / 0.8):
+            if rssi < P["ble_sens_coded_dbm"] or rng.random() > crowd_ok:
                 continue
             up = filters[pid].on_advertisement(frame, rssi, t)
             if up is not None and up.fport == FPORT_SOS:

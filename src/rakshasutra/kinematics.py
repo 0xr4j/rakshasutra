@@ -23,17 +23,42 @@ def primary_packet_ms(phy: str = "coded") -> float:
     return power.adv_event_ms("1m") / 3 if phy == "1m" else (376 + (9 * 8 + 27) * 8) / 1000.0
 
 
-def ble_frame_success(distance_m: float = 10.0, crowd: int = 0, phy: str = "coded",
-                      adv_interval_s: float | None = None) -> float:
-    """Chance a pole decodes one advertisement: enough signal, and no other wearable on air.
+def aux_packet_ms() -> float:
+    """The AUX_ADV_IND that carries a Coded PHY advertisement's data on a secondary channel."""
+    return power.adv_event_ms("coded") - 3 * primary_packet_ms("coded")
 
-    `crowd` is the number of other wearables in range of the pole. Their advertisements
-    arrive unsynchronised on the same primary channel (pure ALOHA with equal packets).
+
+def crowd_clear(crowd: int, phy: str = "coded", adv_interval_s: float | None = None) -> float:
+    """Chance that the crowd does not cost a pole one advertisement it could otherwise decode.
+
+    1M PHY (legacy advertising): the packet survives if no other wearable's packet overlaps it on the scanned
+    primary channel (pure ALOHA with equal packets).
+
+    Coded PHY (extended advertising) pays three times. The primary ADV_EXT_IND must survive, as above. The scanner
+    must then follow its AuxPtr to a secondary channel for the offset and the AUX_ADV_IND, and while it is there it
+    cannot hear other primaries: with `crowd` wearables sending crowd/T events a second, it is free for a fraction
+    1 / (1 + rate * p_primary * t_follow). And the AUX_ADV_IND must survive on its secondary channel, one of 37.
     """
     adv = P["adv_interval_s"] if adv_interval_s is None else adv_interval_s
+    rate = crowd / adv                                    # other wearables' events per second, on each primary channel
+    p_primary = math.exp(-2.0 * rate * primary_packet_ms(phy) / 1000.0)
+    if phy == "1m":
+        return p_primary
+    t_follow = (P["aux_offset_ms"] + aux_packet_ms()) / 1000.0
+    free = 1.0 / (1.0 + rate * p_primary * t_follow)
+    p_aux = math.exp(-2.0 * rate * aux_packet_ms() / 1000.0 / P["ble_secondary_channels"])
+    return p_primary * free * p_aux
+
+
+def ble_frame_success(distance_m: float = 10.0, crowd: int = 0, phy: str = "coded",
+                      adv_interval_s: float | None = None) -> float:
+    """Chance a pole decodes one advertisement: enough signal, and the crowd in range does not cost it.
+
+    `crowd` is the number of other wearables in range of the pole; see `crowd_clear`.
+    """
     sens = P["ble_sens_1m_dbm"] if phy == "1m" else P["ble_sens_coded_dbm"]
     signal = linkbudget.delivery_probability(linkbudget.ble_margin_db(distance_m, sens))
-    return signal * math.exp(-2.0 * crowd * primary_packet_ms(phy) / 1000.0 / adv)
+    return signal * crowd_clear(crowd, phy, adv_interval_s)
 
 
 # ---------------------------------------------------------------- electric vehicles

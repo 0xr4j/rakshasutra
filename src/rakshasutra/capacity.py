@@ -3,8 +3,10 @@
 The model is stated in full so that every number can be recomputed:
 
 * `tags` wearables move through a cell of `poles` poles and reach a new pole every
-  `pass_s` seconds on average, so each pole sees Poisson arrivals at tags / (pass_s * poles)
-  per second and holds Poisson(tags / poles) wearables at any moment.
+  `pass_s` seconds on average. A pole also sees a wearable as new each time its pseudonym
+  rotates, every 900 s, wherever it stands. So each pole sees Poisson arrivals at
+  tags * (1/pass_s + 1/900) / poles per second and holds Poisson(tags / poles) wearables
+  at any moment.
 * Four designs turn that into uplinks (see `ARCHITECTURES`).
 * Offered load G is the airtime per second divided by the number of channels, and loss
   follows pure ALOHA. `loss` uses the equal-length formula 1 - exp(-2G) that the paper
@@ -95,6 +97,12 @@ def _periodic_stream(name: str, poles: int, period: float, mean_items: float, si
     return Stream(name, rate * frames, rate * air, byts / frames if frames else 0.0)
 
 
+def arrival_rate_per_tag(pass_s: float | None = None) -> float:
+    """Arrivals per second one wearable causes: a new pole every pass_s, and a new pseudonym every slot."""
+    pass_s = P["pass_seconds"] if pass_s is None else pass_s
+    return 1.0 / pass_s + 1.0 / P["slot_seconds"]
+
+
 def cell_load(architecture: str, tags: int, poles: int | None = None, pass_s: float | None = None,
               channels: int | None = None, departures: bool = True) -> CellLoad:
     """Airtime, load and loss for one gateway cell."""
@@ -104,7 +112,8 @@ def cell_load(architecture: str, tags: int, poles: int | None = None, pass_s: fl
     limit = P["lora_max_app_bytes"]
     tuple_b, dep_b = P["arrival_tuple_bytes"], P["departure_bytes"]
     present = tags / poles                                  # wearables held by a pole
-    arrivals = tags * P["flush_seconds"] / (pass_s * poles)  # per pole per flush
+    per_tag = arrival_rate_per_tag(pass_s)
+    arrivals = tags * P["flush_seconds"] * per_tag / poles   # per pole per flush
     streams: list[Stream] = []
     oversize, max_frame = 0.0, 0
 
@@ -121,7 +130,7 @@ def cell_load(architecture: str, tags: int, poles: int | None = None, pass_s: fl
         streams.append(Stream("forwarded ping", rate, rate * lora.time_on_air(b), b))
         max_frame = b
     elif architecture == "single":
-        rate = tags / pass_s
+        rate = tags * per_tag
         streams.append(Stream("arrival", rate, rate * lora.time_on_air(tuple_b), tuple_b))
         hb, oversize = raw_heartbeat()
         streams.append(hb)

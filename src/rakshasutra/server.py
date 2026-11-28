@@ -27,7 +27,7 @@ class ControlRoom:
     events: list = field(default_factory=list)
     track: dict = field(default_factory=dict)        # uid -> [(time, pole)]
     separated: set = field(default_factory=set)      # families currently flagged
-    wakes: list = field(default_factory=list)        # (time, uid, poles, token)
+    wakes: list = field(default_factory=list)        # (time, uid, poles, tokens): a token for each slot the band may be in
     last_sos: dict = field(default_factory=dict)     # uid -> [time, poles that heard it, event, track point added]
     # A separation is flagged only once it has lasted this long. 0 is the paper's design; a short wait removes most
     # false alarms caused by one family member's report being lost while the other's arrives (locate.py).
@@ -73,18 +73,32 @@ class ControlRoom:
             else:
                 self._log(time, "DROPPED", None, pole, "unknown or stale pseudonym")
         elif fport == FPORT_HEARTBEAT:
+            # The heartbeat says who is still at the pole. A band placed here that the filter no longer lists has left
+            # without its next arrival getting through: its location is stale, and no separation is flagged on it.
+            # (Without this, one lost arrival kept a walker at the old pole and raised false separations.)
             bloom = BloomFilter(payload)
             self.registry.refresh(time)
             for uid, (where, _t) in list(self.registry.location.items()):
                 if where == pole:
-                    c = self.registry.expected_counter(uid, time)
-                    key = self.registry.tags[uid].key
-                    if any(rolling_id(key, (c + d) & 0xFFFF) in bloom for d in (-1, 0, 1)):
+                    if any(rid in bloom for rid in self._window_ids(uid, time)):
                         self.registry.location[uid] = (pole, time)
+                        self.registry.stale.discard(uid)
+                    else:
+                        self.registry.stale.add(uid)
         elif fport == FPORT_DEPARTURES:
-            pass                                      # departures only clear presence; arrivals move a tag
+            # Optional (the paper recommends dropping departure lists): a listed pseudonym makes a location stale.
+            gone = {bytes(payload[i:i + 4]) for i in range(0, len(payload) - len(payload) % 4, 4)}
+            for uid, (where, _t) in list(self.registry.location.items()):
+                if where == pole and gone & set(self._window_ids(uid, time)):
+                    self.registry.stale.add(uid)
         self._check_families(time)
         return self.events[before:]
+
+    def _window_ids(self, uid, time) -> list[bytes]:
+        """The pseudonyms a band can be using now: Eq. 6's window, one slot wider ahead (pairing phase)."""
+        c = self.registry.expected_counter(uid, time)
+        key = self.registry.tags[uid].key
+        return [rolling_id(key, (c + d) & 0xFFFF) for d in (-1, 0, 1, 2)]
 
     def _after(self, r, time, pole) -> None:
         if r.status == DROP_FRAME:
@@ -121,19 +135,24 @@ class ControlRoom:
                       "possible replay; alarm raised anyway")
 
     def separation_m(self, family: str) -> float | None:
-        """Largest track distance between any band of a family and its parent tag."""
-        members = [t for t in self.registry.tags.values() if t.family == family]
-        parents = [t.uid for t in members if t.role == "parent" and t.uid in self.registry.location]
-        bands = [t.uid for t in members if t.role != "parent" and t.uid in self.registry.location]
+        """How far the most distant band of a family is from its nearest parent tag, along the track.
+
+        Only fresh locations count: a member never located, or whose pole no longer lists them, is unknown, not
+        far away. A child beside either of two parents is not separated.
+        """
+        loc, stale = self.registry.location, self.registry.stale
+        fresh = [t for t in self.registry.tags.values() if t.family == family and t.uid in loc and t.uid not in stale]
+        parents = [t.uid for t in fresh if t.role == "parent"]
+        bands = [t.uid for t in fresh if t.role != "parent"]
         if not parents or not bands:
             return None
-        return max(self.trek.distance(self.registry.location[b][0], self.registry.location[p][0])
-                   for b in bands for p in parents)
+        return max(min(self.trek.distance(loc[b][0], loc[p][0]) for p in parents) for b in bands)
 
     def _check_families(self, time: float) -> None:
         for family in {t.family for t in self.registry.tags.values() if t.family}:
             d = self.separation_m(family)
-            if d is None:
+            if d is None:                             # someone's position is unknown: a separation cannot be confirmed
+                self.pending.pop(family, None)
                 continue
             if d >= P["separation_alert_m"] and family not in self.separated:
                 first = self.pending.setdefault(family, time)
@@ -142,11 +161,12 @@ class ControlRoom:
                 self.pending.pop(family, None)
                 self.separated.add(family)
                 for t in self.registry.tags.values():
-                    if t.family == family:
-                        pole = self.registry.location[t.uid][0]
-                        poles = self.trek.neighbourhood(pole)
-                        token = wake_token(t.key, self.registry.expected_counter(t.uid, time), CMD_SEPARATION)
-                        self.wakes.append((time, t.uid, poles, token))
+                    if t.family != family or t.uid not in self.registry.location:
+                        continue                      # a member never located has no poles to reach it through
+                    poles = self.trek.neighbourhood(self.registry.location[t.uid][0])
+                    tokens = tuple(wake_token(t.key, c, CMD_SEPARATION)
+                                   for c in self.registry.current_slots(t.uid, time))
+                    self.wakes.append((time, t.uid, poles, tokens))
                 self._log(time, "SEPARATION", family, None, f"{d:.0f} m apart along the track; wake tokens multicast")
             elif d < P["separation_alert_m"]:
                 self.pending.pop(family, None)

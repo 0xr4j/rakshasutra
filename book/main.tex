@@ -242,7 +242,7 @@ range and decides what is worth sending. It holds no secret that identifies anyo
 
 \textbf{The gateways}, six of them on hilltops, receive the poles' uplinks on eight channels and pass them to an
 on-premise server. \textbf{The server} holds the keys, the pairing records and the map of the route. It turns an
-anonymous identifier heard at pole~175 into ``the child registered with family 0421 is on the Sanjichhat track, 243~m
+anonymous identifier heard at pole~175 into ``the child registered with family 0421 is on the Sanjichhat track, \WalkSepM~m
 from her parent'', and raises alarms.
 
 \section{The route in the model}
@@ -329,10 +329,12 @@ Appendix~\ref{app:params}.
 At registration the pad hears one frame; the server finds its counter $c_{init}$ by search, checks the MIC, and stores
 $c_{init}$ with the time $t_{pair}$. Afterwards the server expects, at time $t$,
 \begin{equation}\hat c_u(t)=\Bigl(c_{init}+\Bigl\lfloor\tfrac{t-t_{pair}}{900}\Bigr\rfloor\Bigr)\bmod65536.\end{equation}
-A crystal accurate to 20 parts per million drifts 1.7~s a day, so the wearable may step its counter a little before or
-after the server expects. The server therefore keeps three identifiers per wearable, for slots $\hat c_u-1$, $\hat c_u$
-and $\hat c_u+1$, in a hash map from identifier to wearable and slot. Resolving a report is one lookup, and the slot
-the identifier was found under is the counter the report never carried.
+The pad hears the band part-way through a slot, so the band steps its counter up to 900~s before this formula
+says; and a crystal accurate to 20 parts per million drifts a further 1.7~s a day. The server therefore keeps three
+identifiers per wearable, for slots $\hat c_u-1$, $\hat c_u$ and $\hat c_u+1$, in a hash map from identifier to
+wearable and slot. Resolving a report is one lookup, and the slot the identifier was found under is the counter the
+report never carried. The server keeps the latest such slot for each band: it is the band's own counter, which a wake
+token must match (Chapter~\ref{ch:move}).
 
 \begin{finding}\textbf{Identifiers can clash.} The first draft treated the map as one-to-one. With 10,000 wearables and
 three slots each there are 30,000 entries drawn from $2^{32}$ values, and by the birthday bound the chance that some
@@ -345,7 +347,7 @@ ambiguous, which is rare, because the chance per lookup is the number of entries
 AES-CMAC is a pseudorandom function: without the key, its outputs for different inputs look like independent random
 strings. So to $\mathcal A_1$ the identifier, address, nonce and sealed bytes of one slot have no visible connection to
 those of the next, and no field steps from slot to slot. A wristband can be followed for at most the remainder of one
-15-minute slot, about 1.1~km of walking. Two weaker links remain. Each band rotates at an instant set by its own
+15-minute slot, about \SlotWalkKm~km of walking. Two weaker links remain. Each band rotates at an instant set by its own
 crystal, so a listener at a quiet pole who sees one identifier vanish as another appears can guess they are the same
 band; and the signal strength and timing of advertisements are not hidden. The rotation instants of a family's bands
 also differ, which hides who travels with whom from a casual listener, though not from one who watches rotations
@@ -363,7 +365,7 @@ slot and of the content, and the keystream a keyed function of the slot and the 
 content in one slot are identical, which tells a listener only what one slot already tells them. Two frames with
 different content share a keystream only if their 16-bit nonces collide; with $q$ distinct contents in a slot the
 chance is at most $q(q-1)/2^{17}$, which is $\SealThree$ for three and $\SealTen$ for ten. Even then a listener learns
-the XOR of two status bytes, not whose they are. Integrity rests on the 32-bit MIC, bound to the slot. This is an
+nothing beyond the XOR of two status bytes of one band. Integrity rests on the 32-bit MIC, bound to the slot. This is an
 argument, not a proof; AES-CCM, which Bluetooth hardware already implements, is the proven alternative, but it needs a
 fresh nonce in every frame and the frame has no room to carry one. \lbl{calculated}\end{finding}
 
@@ -378,8 +380,11 @@ an arrival as 8 bytes: identifier, nonce, the sealed status byte as heard, signa
 key, could not have checked it anyway. So a frame recorded near one pole and replayed near another, inside its
 three-slot window of up to 45 minutes, is believed. It cannot raise an alarm, because an SOS travels as the whole frame
 and is verified. But it can put a child's marker in the wrong place. The reference server flags any sighting that
-implies an impossible speed, which catches a careless replay and not a careful one. The remedy is to carry the 4-byte
-MIC in each arrival tuple and verify it at the server; the cost in airtime is worked out in Chapter~\ref{ch:edge}.
+implies an impossible speed, which catches a careless replay and not a careful one. Carrying the 4-byte MIC in each
+tuple would not stop this, because a recorded genuine frame carries a valid MIC; a fix needs a value the attacker
+cannot copy, such as a challenge broadcast by the pole. Nor is a tuple's status authenticated: it is opened by XOR with
+a keystream, so anyone can flip its bits on air. The server treats it as an unverified hint and acts only on whole,
+verified frames. Chapter~\ref{ch:edge} costs the options.
 The repository's example \code{attack\_log.csv} shows all of this: forged alarms dropped, stale frames dropped, and
 one same-slot replay accepted and flagged.\end{finding}
 
@@ -414,8 +419,15 @@ distance at which 98\% of frames clear the sensitivity. LoRa rows: margin at 8~k
 \caption{Share of frames above sensitivity against distance.}\end{figure}
 
 The ranges, \RangeOneM~m on 1M PHY and \RangeCoded~m on Coded PHY, are longer than the 28.5~m and 92~m the first draft
-tabled; its table does not follow from its own equation. The conclusion survives either way: Coded PHY covers poles
-108~m apart, and 1M PHY would not with any comfort.
+tabled; its table does not follow from its own equation.
+
+\textbf{What range is needed.} Arrivals do not need range at all: a pole reports a wristband inside its gate, about
+\GateTrackM~m (Section~\ref{sec:gate}), and everyone walks under every pole. Range matters for an SOS, which must reach
+a pole from anywhere on the track. To reach one pole from anywhere a band needs half the spacing, \HalfSpacing~m; to
+reach two, so that one failed pole or lost uplink does not lose the alarm, the full \DepSpacing~m. At the design
+values both PHYs reach one pole and only Coded PHY reaches two. Section~\ref{sec:sens} shows what happens when the
+exponent is worse. The choice has a price, worked out in Chapter~\ref{ch:power}: Coded PHY costs about three quarters
+of the battery life.
 
 \section{Why the pole is split}
 Mount the whole pole above the roof, and the Bluetooth signal from a wrist below must pass through steel: 24.1~dB lost
@@ -434,7 +446,7 @@ them from. This book claims no range. As an indication only: free-space loss at 
 ridge in the way at an assumed 20~dB, and the split antenna keeps \MarginEightOver~dB in hand at SF7, while the antenna
 under the roof is \MarginEightUnder~dB short. \lbl{calculated, with an assumed ridge}
 
-\section{The gate that defines ``here''}
+\section{The gate that defines ``here''}\label{sec:gate}
 A pole hears wristbands far beyond its own stretch of path. To report a wristband as \emph{here} it requires a signal
 above a gate: $-75$~dBm on the tracks, $-65$~dBm in the hubs. By Eq.~\ref{eq:pl} these correspond to about
 \GateTrackM~m and \GateHubM~m. That is the meaning of the ``25~m core zone'' used in Chapter~\ref{ch:move}.
@@ -443,12 +455,14 @@ above a gate: $-75$~dBm on the tracks, $-65$~dBm in the hubs. By Eq.~\ref{eq:pl}
 866~MHz, and the exponent $n$ under the roof. All can be measured in an afternoon with two development boards and a
 tape measure under any GI shed. Until they are, treat every range here as a hypothesis.\end{finding}
 
-\section{If the design values are wrong}
+\section{If the design values are wrong}\label{sec:sens}
 How much does that hypothesis carry? The repository moves each unmeasured value across a plausible range, one at a
 time, and records the Coded PHY range at 98\% delivery (\code{results/sensitivity\_range.csv}). The exponent $n$
 matters most: from 1.8 to 2.6 the range goes from \RangeLowN~m to \RangeHighN~m, and at the high end it no longer
 covers poles \DepSpacing~m apart. Body loss, shadowing, transmit power and sensitivity each move it less. With every
-value at its unfavourable end at once the range is \RangeWorst~m. \lbl{calculated, ranges assumed}
+value at its unfavourable end at once the range is \RangeWorst~m. At the high exponent Coded PHY still reaches the
+nearest pole from anywhere on the track (\HalfSpacing~m) but no longer two, and 1M PHY, at \RangeOneMHighN~m, reaches
+neither (\code{results/coverage.csv}). \lbl{calculated, ranges assumed}
 
 The gate that defines ``here'' moves too. At the paper's 14~dB of body loss the $-75$~dBm gate sits at \GateTrackM~m;
 with 8~dB it is \GateLowBody~m and with 16~dB \GateHighBody~m. The tether's 30~m gate moves from \TetherGateLowBody~m
@@ -504,9 +518,10 @@ payload and the collisions themselves.
 \textbf{On each advertisement} with signal strength $r$:\par
 1.\ Ignore it unless it is 15 bytes with Company\_ID \code{0xFF5A} and protocol version 5.\par
 2.\ If the header's SOS bit is set, fewer than 10 SOS frames went out this minute for identifiers of the same kind
-(already in the table, or not), and this identifier was not forwarded in the last 90~s: send the frame now, confirmed,
-on port 10, with one byte of $r$ appended. Two budgets, so that a flood of invented pseudonyms cannot use up the
-alarms of wristbands the pole already hears.\par
+(already in the table, or not), and this frame (identifier and MIC) was not forwarded in the last 90~s: send it ahead
+of any other uplink, after a random wait of 0 to \SosJitterMs~ms, confirmed, on port 10, with one byte of $r$ appended.
+Two budgets, so that a flood of invented pseudonyms cannot use up the alarms of wristbands the pole already hears; the
+MIC in the memory, so that a forgery copying a band's pseudonym cannot make the pole ignore the band's real SOS.\par
 3.\ If $r$ is below the gate, stop.\par
 4.\ Update the table entry: smoothed signal $\leftarrow0.75\cdot$old$+0.25\,r$; count the hit; note the time.\par
 5.\ When the hits reach $H$ (1 on tracks, 3 in hubs) and the arrival is unreported: queue 8 bytes (identifier,
@@ -518,16 +533,23 @@ at most 25 (200 bytes) on port 1; send departures, 4 bytes each, on port 2.\par
 The table holds 1,024 entries in about 45~kB of static memory. The C implementation and the Python reference are fed
 the same ten busy minutes, sixty wristbands arriving, leaving and pressing SOS, and must emit identical uplinks.
 
-Step~2's extra byte is new. In the end-to-end simulation of Chapter~\ref{ch:server} one SOS was heard by seven poles
-up to 220~m away, because Coded PHY carries far. Without a signal strength the server would pin the alarm on whichever
-uplink arrived first.
+Step~2's extra byte is new. In the end-to-end simulation of Chapter~\ref{ch:server} one SOS was heard by
+\WalkSosPoles{} poles spread over \WalkSosSpread~m of track, because Coded PHY carries far. Without a signal strength
+the server would pin the alarm on whichever uplink arrived first.
+
+\begin{finding}\textbf{Fixed in this revision.} The pole used to remember a forwarded SOS by its identifier alone. The
+identifier is public, so an attacker could send a forged frame with a band's identifier first, and the pole then
+ignored the band's genuine SOS for 90~s; the server dropped the forgery, and nothing reached it. Remembering the MIC
+as well closes this. What a pole without keys cannot prevent is a sustained flood of forgeries that copy heard
+identifiers and use up its budget of ten a minute; the server counts forgeries per pole and shows the attack.\end{finding}
 
 \section{A model of one cell}
 Take $N$ wristbands in the area served by one gateway, with $K=60$ poles, each wristband reaching a new pole every
 $\tau=55$~s on average. Then:
 \begin{itemize}
-\item arrivals at one pole are a Poisson process of rate $N/(\tau K)$, so in a 15~s window a pole collects a Poisson
-number of arrivals with mean $15N/(\tau K)$: 2.3 for $N=500$ and 13.6 for $N=3{,}000$;
+\item arrivals at one pole are a Poisson process of rate $N(1/\tau+1/900)/K$, counting that a wristband is also new
+to its pole each time its identifier rotates, so in a 15~s window a pole collects a Poisson number of arrivals with
+mean \ArrMeanLow{} for $N=500$ and \ArrMeanHigh{} for $N=3{,}000$;
 \item a pole holds, on average, $N/K$ wristbands: 8 to 50.
 \end{itemize}
 Four designs turn this into frames.
@@ -553,7 +575,9 @@ timers, with random phases and jitter, draws its arrivals, puts every frame on a
 two that overlap. Over one simulated hour per case, \McFrames{} frames in all, the simulated loss stays within
 \McErr{} percentage points of the formula in every case. The sampling uncertainty
 of each simulated loss is at most $\pm$\McCi{} points (95\%), so part of that gap is a small systematic difference
-between the formula and the timers, not noise. \lbl{simulated}
+between the formula and the timers, not noise. The check confirms the arithmetic of the formula, its Poisson
+averages and its treatment of timers and frame sizes; it uses the same rule for what counts as a collision, so it
+cannot test that rule. Only a measurement can. \lbl{simulated}
 
 \section{What the table says}
 \begin{table}[htb]\centering\footnotesize\caption{Frame loss, first draft against this model, for 500 / 1,000 / 2,000 /
@@ -591,13 +615,17 @@ bound; the isolated-cell figures above are therefore not guaranteed to be pessim
 is a matter for a terrain survey. \lbl{calculated}
 
 \textbf{Capture pulls the other way.} A LoRa receiver usually decodes a frame that arrives about 6~dB stronger than
-what overlaps it\rcite{bor}. Suppose the received powers of a cell's poles spread by 8~dB and a neighbouring cell's
-poles arrive 10~dB weaker on average; both are assumptions, kept in \code{data/params.csv}. Then the planned layout
-loses \CapOne\% rather than \DepLossNd\%; \CapTwo\% if its gateway hears two cells, and \CapSix\% if it hears all six.
-Over spreads of 4 to 12~dB the six-cell figure stays between \CapSixLow\% and \CapSixHigh\%. A brute-force simulation
-that requires a frame to beat the summed power of everything overlapping it agrees with the formula to within
-\CapMcErr{} points (\code{results/capture.csv}). With capture and neighbours together, the planned layout's loss lies
-between about \CapOne\% and \CapSix\%, a much narrower band than \DepLossNd\% to \InterfSix\%. \lbl{calculated}
+what overlaps it, but only if it starts early: once the receiver has locked on a weaker frame, a stronger one that
+starts later is lost with it\rcite{bor}. The model lets a frame be captured only if it starts within three symbols of
+a weaker frame that began first. Suppose also that the received powers of a cell's poles spread by 8~dB and a
+neighbouring cell's poles arrive 10~dB weaker on average; all of these are assumptions, kept in
+\code{data/params.csv}. Then the planned layout loses \CapOne\% rather than \DepLossNd\%; \CapTwo\% if its gateway
+hears two cells, and \CapSix\% if it hears all six. Over spreads of 4 to 12~dB the six-cell figure stays between
+\CapSixLow\% and \CapSixHigh\%. A brute-force simulation that requires a frame to beat the summed power of everything
+overlapping it, with the same timing rule, agrees with the formula to within \CapMcErr{} points
+(\code{results/capture.csv}). Without the timing rule the figures would be \CapOneOpt\%, \CapTwoOpt\% and \CapSixOpt\%.
+So the planned layout loses between about \CapOne\% and \CapSix\% with capture, depending on how many cells a gateway
+hears, and up to \InterfSix\% without it. \lbl{calculated}
 
 \textbf{What a lost frame costs.} Reports are unconfirmed. A lost chunk hides up to 25 arrivals at one pole; the
 wristbands are seen again at the next pole about 55~s later. The chance of missing someone at $k$ poles in a row falls
@@ -610,9 +638,9 @@ whether an item is present, check its three bits. If any is clear the item is ce
 $e^{-kn/m}$, so
 \begin{equation}P_{false}=\bigl(1-e^{-3n/512}\bigr)^3.\end{equation}
 The three positions come from two hashes, $h_1+j\,h_2$ for $j=0,1,2$, which is as good as three independent
-hashes\rcite{kirsch} for
-this purpose. The reference fixes the variants the paper left open: CRC-16/CCITT-FALSE for $h_1$ and 32-bit FNV-1a
-for $h_2$.
+hashes\rcite{kirsch} for this purpose. The reference fixes the variants the paper left open: CRC-16/CCITT-FALSE for
+$h_1$ and 32-bit FNV-1a for $h_2$, made odd, so that the three positions always differ modulo 512 (an even $h_2$ of 0
+or 256 would have put two or all three on one bit).
 \begin{figure}[htb]\centering\includegraphics[width=0.74\linewidth]{bloom}\caption{False positives of the 64-byte
 heartbeat \lbl{calculated}; a test confirms the curve by direct counting.}\end{figure}
 
@@ -623,9 +651,11 @@ wristbands it already places at that pole. And at the crowded hubs the filter sa
 where a filter ten times larger costs nothing.
 
 \section{The price of signing sightings}
-Chapter~\ref{ch:frame} noted that arrival tuples carry no MIC. Adding it makes a tuple 12 bytes and a full chunk 16
-wristbands instead of 25. That is a design choice for the next revision, and the model in the repository can cost it
-by changing one parameter.
+Chapter~\ref{ch:frame} noted that arrival tuples carry no MIC and that their status is not authenticated. Adding
+the MIC makes a tuple 12 bytes and a full chunk 16 wristbands instead of 25, to stay within 200 bytes; it stops invented or altered sightings,
+but not a replayed genuine frame. Adding only the second sealed byte makes it 9 bytes and lets the server recompute the
+synthetic nonce, a 16-bit check on the status. Both are design choices for the next revision, and the model in the
+repository can cost them by changing one parameter.
 
 % ====================================================================================================
 \chapter{People who move}\label{ch:move}
@@ -639,8 +669,8 @@ tries to connect, the person is two poles further on.
 
 That sum, taken from the first draft, is not a fair comparison, and the review of revision~2 said so. The 15~s batch
 and the 90~s confirmation are paid by Rakshasutra too: the server here flags the separation in the walk of
-Chapter~\ref{ch:server} after \WalkSepDelay~s. A Class~A pole that sends an uplink every 15~s gets a downlink window
-within 15~s, not 60; it could broadcast a token without a Bluetooth connection just as a Class~C pole does; and
+Chapter~\ref{ch:server} after \WalkSepDelay~s. A Class~A pole with arrivals to send every 15~s gets a downlink
+window within 15~s, not 60 (a quiet pole sends only its heartbeat, every 60~s); it could broadcast a token without a Bluetooth connection just as a Class~C pole does; and
 LoRaWAN's Class~B\rcite{lorawan}, with scheduled receive slots, sits between the two. The real difference is the wait
 for a downlink: up to about 15~s for Class~A against about a second for Class~C, bought with a receiver that is always
 on, which a mains-powered pole can afford.
@@ -660,8 +690,8 @@ the child holding the parent's hand; in simulation, \TetherAlarmSim\% of the tim
 
 A window can only be certain to catch a packet if it is as long as the advertising interval, the random delay and one
 packet together: \TetherWindow~ms. A receiver drawing 4.6~mA for \TetherWindow~ms in every 5~s averages
-\TetherUa~\textmu A, twenty-five times the whole budget of the child's band, and would empty the parent tag's cell in
-about \ParentLife{} months.
+\TetherUa~\textmu A, \TetherTimesBudget{} times the whole Coded PHY budget of the child's band, and would empty the
+parent tag's cell in about \ParentLife{} months.
 
 \begin{finding}\textbf{Design fix.} The tether cannot work as first specified. Two routes are open. The simple one is
 the long window above, with a rechargeable parent tag. The better one is to make the listening synchronised: Bluetooth
@@ -684,12 +714,17 @@ The token is a token pseudonym $\operatorname{Trunc}_{32}\cmac{K_u}{\texttt{0x05
 first 24 bits of an AES-CMAC under $K_u$ over the byte \code{0x03}, the counter and the command. The token pseudonym is
 not the identifier the band advertises, so a token broadcast by the poles does not point a listener at the band being
 searched for. The paper fixed only the sizes; this layout is the reference
-code's. A wristband accepts a token only for its current slot and at most once in 30~s, so a recorded token is useless
-after at most 15 minutes and cannot be used to drain a battery quickly.
+code's. A wristband is specified to accept a token only for its current slot and at most once in 30~s, so a recorded
+token is useless after at most 15 minutes and cannot be used to drain a battery quickly.
 
-The first draft promised 2.5 to 5~s from decision to buzzer. That has not been calculated here, and it should not be
-believed yet, because the wristband hears the token through a 5~ms scan window every 4~s: the same timing problem as
-the tether, to be solved the same way.
+The band's current slot can be one ahead of what Eq.~3.6 gives, because the band was paired part-way through a slot.
+The first version of the server addressed tokens with Eq.~3.6 alone, and about half of them would have been rejected.
+It now sends two: one for the slot the band's latest report resolved under, and one for the next.
+
+The first draft promised 2.5 to 5~s from decision to buzzer. The wristband hears the token through a 5~ms scan window
+every 4~s. If the poles repeat the token every 20~ms, the shortest advertising interval, a window catches it
+\WakeHit\% of the time and the median wait is about \WakeMedian~s: the same timing problem as the tether, to be solved
+the same way.
 
 \section{Passengers at 20 km/h}
 Electric vehicles carry pilgrims along the Himkoti track at a steady 20~km/h, 5.56~m/s. A passenger crosses a pole's
@@ -701,17 +736,19 @@ it sends two frames, perhaps three. A hub-style rule of three hits then reports 
 
 Rakshasutra removes the accelerometer, fixes the interval at 800~ms, and lets poles on transit tracks report after a
 single decoded frame. A pass then holds five or six frames and needs one. Whether a frame is decoded depends on the
-crowd: a pole's scanner hears all wristbands in range on the same channel, and two packets that overlap are both lost.
-With $n$ others in range, each sending a 1.2~ms packet every 800~ms, a frame survives with probability
-$e^{-2n\times1.17/800}$.
+crowd, in three ways. A pole's scanner hears all wristbands in range on the same primary channel, and two primary
+packets that overlap are both lost: with $n$ others in range, each sending a 1.2~ms packet every 800~ms, that alone
+leaves $e^{-2n\times1.17/800}$. On Coded PHY the data then follows on a secondary channel, so the scanner must follow
+the pointer and spend at least 2.7~ms there, deaf to other primaries; and that auxiliary packet can collide too, on
+one of 37 channels. \code{kinematics.crowd\_clear} counts all three.
 \begin{figure}[htb]\centering\includegraphics[width=\linewidth]{tether_ev}
 \caption{Left: the tether, with the child beside the parent \lbl{simulated}. The dip to zero false alarms between 400
 and 800~ms is a beat between the 5~s and 800~ms periods and should not be relied on. Right: capture of a passenger
 \lbl{calculated, with a Monte Carlo check}.}\end{figure}
-The first draft gave 99.4\% without saying for how many wristbands. The model gives \EvCap\% with 150 others in range
-of the pole and \EvCapDense\% with 300; the audit compares the first draft's figure with the 150 case. It is not a single number: it falls as the crowd grows. This simple collision
-model also ignores how an ESP32 scanner follows extended advertisements onto secondary channels, which will cost
-something more. Scanner capacity in a dense crowd is the second thing to measure.
+The first draft gave 99.4\% without saying for how many wristbands, so the audit lists it as open. The model gives
+\EvCap\% with 150 others in range of the pole and \EvCapDense\% with 300. It is not a single number: it falls as the
+crowd grows. Legacy 1M PHY advertising has no auxiliary packet and loses less. The model is rough, and scanner
+capacity in a dense crowd is the second thing to measure.
 
 \section{An SOS, timed}
 From button to alarm: wait for the next advertisement, at most 200~ms once SOS is pressed; decode at a pole; one LoRa
@@ -727,10 +764,14 @@ model supports is: usually half a second, and within four seconds about nine tim
 Giving SOS its own channel, kept clear of routine traffic, would close most of the gap and is worth one of the eight.
 
 Those figures assume one pole forwards each alarm. Coded PHY carries far, and in the walk of Chapter~\ref{ch:server}
-seven poles heard the same SOS; each forwards it on its own channel at its own moment. If the copies collide
-independently, an alarm is lost only when all of them are. With three forwarding poles the first attempt fails
-\SosFirstLossThree\% of the time and \SosFourThree\% of alarms arrive within 4~s; with seven, \SosFourSeven\% of the simulated alarms. The
-uncertainty of these simulated shares is about $\pm$\SosFourCi{} points (95\%). \lbl{simulated}
+\WalkSosPoles{} poles heard the same SOS. Their copies are not independent: every pole hears the same advertisement at
+the same moment, and two copies on one channel that overlap destroy each other. So each pole waits a random 0 to
+\SosJitterMs~ms before forwarding. Simulated with that wait, with copies colliding with each other as well as with the
+background, three forwarding poles fail on the first attempt \SosFirstLossThree\% of the time and deliver
+\SosFourThree\% of alarms within 4~s; seven deliver \SosFourSeven\%. Without the wait three poles would fail
+\SosFirstLossThreeNoJit\% of the time. Each copy is a confirmed uplink from a different pole and needs its own
+acknowledgement; a lost one costs a redundant repeat, not delay. The uncertainty of these simulated shares is about
+$\pm$\SosFourCi{} points (95\%). \lbl{simulated}
 
 % ====================================================================================================
 \chapter{Power}\label{ch:power}
@@ -793,7 +834,7 @@ The first draft specified the nRF52811 transmitting at $+8$~dBm. That chip's spe
 $+4$~dBm\rcite{nordic}. Parts in
 the same family that reach $+8$~dBm, such as the nRF52820 and nRF52833, draw about the 14~mA the table assumes. This
 must be confirmed against the datasheets, and it matters twice: 4~dB less power shortens the Coded PHY range from
-\RangeCoded~m to about 113~m, and a different chip changes every current in the table. It is listed as open in the
+\RangeCoded~m to about \RangeTxLow~m, and a different chip changes every current in the table. It is listed as open in the
 audit.
 
 % ====================================================================================================
@@ -817,7 +858,7 @@ time. The server receives \WalkUplinks{} uplinks and knows nothing else.
 \begin{figure}[htb]\centering\includegraphics[width=\linewidth]{walk}
 \caption{What the control room reconstructs \lbl{simulated}.}\end{figure}
 The control room flags the separation \WalkSepDelay~s after the two part, when the server places them \WalkSepM~m
-apart along the track, and issues wake tokens for both. When the child presses SOS, seven poles hear it; the alarm is
+apart along the track, and issues wake tokens for both. When the child presses SOS, \WalkSosPoles{} poles hear it; the alarm is
 raised \WalkSosDelay~s later and placed, by signal strength, at the right pole. The same log is shipped as
 \code{examples/adhkuwari\_separation.csv}, and
 \begin{center}\footnotesize\code{rakshasutra trace examples/adhkuwari\_separation.csv \textbackslash}\\\code{\ \ \ \ --registry examples/registry.json}\end{center}
@@ -843,12 +884,17 @@ pole spacing. A walker goes unseen at two poles in a row \LocUnseenTwo\% of the 
 
 \textbf{How soon a separation is noticed, and how often wrongly.} The walk of the previous section was repeated
 \SepWalks{} times with different random draws. Every separation was flagged, a median \SepMedian~s after the parent and
-child parted (95th percentile \SepPnf~s). But the server also raised \SepFalse{} false alarms while they were still
-together, about \SepFalseRate{} per family per hour. The cause is simple: one member's report gets through at a new
-pole while the other's is lost, and for a few seconds they appear two poles apart. Across thousands of families that
-would bury the control room in alarms. Waiting until a separation has lasted 30~s before flagging it cuts the false
-alarms to \SepFalseThirty{} and moves the median delay to \SepMedianThirty~s; waiting 60~s gives \SepFalseSixty{} and
-\SepMedianSixty~s. A 30~s confirmation is the recommended setting. \lbl{simulated}
+child parted (95th percentile \SepPnf~s). False alarms arise when one member's report gets through at a new pole
+while the other's is lost, so that the server places them apart. The first version of the server then kept the
+unlucky member at the old pole until a later arrival got through, and such false alarms lasted over a minute. It now
+marks a location stale when the pole's heartbeat no longer lists the band, and flags no separation on a stale
+location. Even so it raised \SepFalse{} false alarms in \SepFamilyHours{} family-hours of walking together, about
+\SepFalseRate{} per family per hour (95\% interval for the count, \SepFalseLow{} to \SepFalseHigh). Waiting until a
+separation has lasted 30~s before flagging it gives \SepFalseThirty{} false alarms (\SepFalseThirtyLow{} to
+\SepFalseThirtyHigh) and a median delay of \SepMedianThirty~s; waiting 60~s gives \SepFalseSixty{} and
+\SepMedianSixty~s, and flags only \SepFlaggedSixty\% of separations within the seven simulated minutes. A 30~s confirmation is the recommended setting. It does not make the alarm trustworthy on its own:
+\SepFalseRateThirty{} false alarms per family per hour would be about \SepPerHourTwoThousand{} an hour across 2,000
+families, so a separation alarm is a prompt to look, not an emergency. \lbl{simulated}
 
 \section{The backend}
 The white paper specifies an MQTT broker to absorb bursts, in-memory resolution, and batched writes to a time-series
@@ -862,8 +908,9 @@ deployed system would have Redis. It exists to pin down behaviour, not performan
 verifiable consent from a parent or guardian before a child's personal data are processed, and prohibits tracking or
 behavioural monitoring of children and advertising targeted at them. Rakshasutra's purpose is the narrow one of
 safety during a visit. Consent is recorded at registration. The server stores a first name, the band's identifier, a
-guardian's phone number and the card number. No personal data are broadcast: an advertisement contains a pseudonym, a
-nonce, the SOS bit, sealed status and battery bytes that only the server can read, and a signature. Location trails are deleted within 24 to 72 hours of the band's return. The Digital Personal Data Protection Rules, 2025\rcite{dpdprules} exempt certain classes of data fiduciary and
+guardian's phone number and the card number. Nothing broadcast identifies a person without the server's keys: an
+advertisement contains a pseudonym, a nonce, the SOS bit, sealed status and battery bytes that only the server can
+read, and a signature. (A pseudonym the operator can resolve may still count as personal data in law.) Location trails are deleted within 24 to 72 hours of the band's return. The Digital Personal Data Protection Rules, 2025\rcite{dpdprules} exempt certain classes of data fiduciary and
 certain purposes, child safety among them, from parts of Section~9. Whether a shrine authority running this system
 falls within an exemption is a legal question to settle with counsel before any pilot; this book does not settle it.
 Any pilot that involves children also needs the approval of an ethics committee.
@@ -914,9 +961,10 @@ The pattern of errors is instructive. The numbers that reproduce are the ones wi
 on air, the path-loss budget, the current sum, the kinematics. The numbers that fail are results stated without a
 derivation: the capacity table, the ranges, the battery life. And the mechanisms that fail are the ones where an
 average was trusted in place of a time scale: an average current through a capacitor too small to average it, and a
-scan window compared with nothing at all. The remedy adopted here is mechanical. No number in this book, the white
-paper, the README or the website is typed by hand; each is written by script from a results file, and a test fails if
-a saved result no longer matches the code.
+scan window compared with nothing at all. The remedy adopted here is mechanical. Every result in this book, the white
+paper, the README and the website is written by script from a results file, and a test fails if a saved result no
+longer matches the code. The worked examples in the text repeat a few of those steps by hand so that a reader can
+follow them.
 
 % ====================================================================================================
 \chapter{Limits and next steps}\label{ch:next}
@@ -930,15 +978,19 @@ the split of zone~4 are assumed. It is not a survey.
 \item \textbf{The capacity model is simple.} Poisson movement, pure ALOHA with a simple capture rule, one spreading
 factor. The capture parameters and which gateway hears which pole are assumptions (Chapter~\ref{ch:edge}). It is
 silent about gateway limits and downlink traffic.
-\item \textbf{Separation alarms are noisy.} Without a confirmation delay the server raises about \SepFalseRate{}
-false alarms per family per hour; a 30~s delay removes most of them (Chapter~\ref{ch:server}).
+\item \textbf{Separation alarms are noisy.} Even with the recommended 30~s confirmation the server raises about
+\SepFalseRateThirty{} false alarms per family per hour (Chapter~\ref{ch:server}).
 \item \textbf{The design values are unmeasured, and the conclusions depend on them.} With an exponent of 2.6 under the
-roof, Coded PHY no longer reaches the next pole.
+roof, Coded PHY still reaches the nearest pole from anywhere but no longer two, and 1M PHY reaches neither.
+\item \textbf{A pole cannot verify an SOS.} A sustained flood of forged frames that copy heard identifiers can use up a
+pole's alarm budget within the attacker's reach.
+\item \textbf{Sighting status is not authenticated.} Its bits can be flipped on air; the server treats it as a hint.
 \item \textbf{A genuine SOS can be replayed} within its slot window. The server raises it and flags it when it implies
 an impossible jump. A fresh value in each SOS frame would close this; it is planned.
-\item \textbf{Bluetooth capacity is barely modelled.} One collision formula on one primary channel. A real scanner
-following extended advertisements in a crowd of hundreds will do worse.
-\item \textbf{Layer~2 latency is not modelled}, and the wearable's scan for wake tokens has the tether's problem.
+\item \textbf{Bluetooth capacity is modelled only roughly}: collisions on one primary channel, the time spent
+following auxiliary packets, and their collisions. Only measurement with hundreds of beacons will settle it.
+\item \textbf{Layer~2 latency is estimated, not simulated}, and the wearable's scan for wake tokens has the tether's
+problem: a median wait of about \WakeMedian~s.
 \item \textbf{The pole sketch has not run on hardware}, and there is no wearable firmware. The C core is tested on a
 host computer only.
 \item \textbf{The cost figure} of INR~225--235 per band is an estimate from the first draft, not a quotation.

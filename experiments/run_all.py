@@ -167,6 +167,10 @@ def main():
     # 8b. SOS when several poles hear it and forward it (the walk below saw seven)
     S["sos_diversity"] = [{k: r(v) if isinstance(v, float) else v for k, v in
                            simulate.simulate_sos(trials=trials, seed=6, forwarders=k).items()} for k in (1, 2, 3, 7)]
+    # the same with no forwarding delay: every copy starts at once, as revision 3 of the pole did
+    S["sos_diversity_nojitter"] = [{k2: r(v) if isinstance(v, float) else v for k2, v in
+                                    simulate.simulate_sos(trials=trials, seed=6, forwarders=k, jitter_s=0.0).items()}
+                                   for k in (3, 7)]
 
     # 8c. sensitivity to the unmeasured values, and traffic from neighbouring cells
     sens = sensitivity.summary()
@@ -177,7 +181,11 @@ def main():
                             gates=[{k: (r(v, 1) if isinstance(v, float) else v) for k, v in row.items()}
                                    for row in sens["gates"]],
                             interference=[{k: (r(v) if isinstance(v, float) else v) for k, v in row.items()}
-                                          for row in sens["interference"]])
+                                          for row in sens["interference"]],
+                            coverage=[{k: (r(v, 1) if isinstance(v, float) and k == "range_m" else v)
+                                       for k, v in row.items()} for row in sens["coverage"]])
+    save_csv("coverage.csv", ["exponent", "phy", "range_m", "reaches_one_pole", "reaches_two_poles"],
+             [[x["exponent"], x["phy"], r(x["range_m"], 1), x["one_pole"], x["two_poles"]] for x in sens["coverage"]])
     save_csv("sensitivity_range.csv", ["parameter", "design", "low", "high", "range_low_m", "range_high_m"],
              [[t["parameter"], t["design"], t["low"], t["high"], r(t["range_low_m"], 1), r(t["range_high_m"], 1)]
               for t in sens["tornado"]])
@@ -197,11 +205,14 @@ def main():
     for c in S["capture"]["check"]:
         import math as _m
         q_o, q_f = capture.beat_probability(0.0), capture.beat_probability(P["far_cell_offset_db"])
+        late = capture.lock_s() / 0.1                    # the Monte Carlo uses 100 ms frames
+        q_o, q_f = q_o * (1 + late) / 2, q_f * (1 + late) / 2
         c["closed"] = r(1 - _m.exp(-2 * c["load_own"] * (1 - q_o) - 2 * c["load_far"] * (1 - q_f)))
     S["capture"]["max_abs_error"] = r(max(abs(c["closed"] - c["mc_summed"]) for c in S["capture"]["check"]))
-    save_csv("capture.csv", ["cells", "no_capture", "capture_4db", "capture_8db", "capture_12db"],
-             [[row["cells"], r(row["no_capture"]), r(row["capture_4db"]), r(row["capture_8db"]), r(row["capture_12db"])]
-              for row in cap_rows])
+    save_csv("capture.csv", ["cells", "no_capture", "capture_4db", "capture_8db", "capture_12db",
+                             "capture_8db_no_timing"],
+             [[row["cells"], r(row["no_capture"]), r(row["capture_4db"]), r(row["capture_8db"]), r(row["capture_12db"]),
+               r(row["optimistic_8db"])] for row in cap_rows])
 
     # 8e. what the control room knows about a walking person (second review: an operational metric)
     loc = {}
@@ -250,6 +261,9 @@ def main():
                      separation_delay_s=r(sep.time - w["split_s"], 1), separation_detail=sep.detail,
                      sos_pressed_s=r(w["sos_s"], 1), sos_alarm_s=r(sos.time, 1), sos_delay_s=r(sos.time - w["sos_s"], 2),
                      sos_pole=sos.pole, events=len(w["room"].events))
+    sos_poles = sorted({u["pole"] for u in w["log"] if u["fport"] == 10})
+    S["walk"]["sos_poles"] = len(sos_poles)
+    S["walk"]["sos_spread_m"] = r(max(t.distance(a, b) for a in sos_poles for b in sos_poles), 0)
 
     # 12. the audit
     items = audit.entries(S)

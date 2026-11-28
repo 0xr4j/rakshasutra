@@ -120,3 +120,20 @@ def test_sos_budget_split_matches(host):
             expected.append(f"U {up.fport} {int(up.confirmed)} {up.payload.hex()}")
     assert len(expected) == 15                                # 10 of the flood, all 5 real bands
     assert host(lines) == expected
+
+
+def test_forged_copy_of_a_pseudonym_cannot_shadow_the_real_sos(host):
+    """Third review, C1: a forgery that copies a heard pseudonym (wrong MIC) went out first and blocked the band's
+    genuine SOS at that pole for 90 s. Frames are now remembered by pseudonym and MIC, in C and in Python alike."""
+    k = bytes(range(16))
+    real = pr.build_frame(k, 7, flags=pr.F_SOS)
+    forged = real[:11] + b"\x00\x00\x00\x00"
+    events = [(0.0, pr.build_frame(k, 7)), (1.0, forged), (2.0, real), (3.0, real)]
+    py, lines, expected = PoleEdgeFilter(1, -75.0), ["I 1 -75.0"], []
+    for t, frame in events:
+        lines.append(f"A {t!r} -60.0 {frame.hex()}")
+        up = py.on_advertisement(frame, -60.0, t)
+        if up is not None:
+            expected.append(f"U {up.fport} {int(up.confirmed)} {up.payload.hex()}")
+    assert len(expected) == 2 and expected[1].endswith(real.hex() + "3c")   # the forgery, then the genuine SOS once
+    assert host(lines) == expected

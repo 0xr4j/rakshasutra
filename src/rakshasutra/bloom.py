@@ -1,7 +1,7 @@
 """The fixed 64-byte presence heartbeat (white paper, Algorithm 2, lines 18-24).
 
 A pole summarises every wearable it currently holds as a 512-bit Bloom filter with
-three probes, bit_j = (CRC16(id) + j * FNV1a(id)) mod 512 for j = 0, 1, 2
+three probes, bit_j = (CRC16(id) + j * (FNV1a(id) OR 1)) mod 512 for j = 0, 1, 2
 (Kirsch and Mitzenmacher double hashing). CRC16 is CRC-16/CCITT-FALSE and FNV1a is
 the 32-bit variant, both over the four Rolling_ID bytes as sent.
 """
@@ -31,7 +31,8 @@ def fnv1a32(data: bytes) -> int:
 
 
 def bit_indices(rolling_id: bytes) -> tuple[int, int, int]:
-    h1, h2 = crc16_ccitt(rolling_id), fnv1a32(rolling_id)
+    # h2 is forced odd: with an even h2 = 0 or 256 (mod 512) the three probes would collapse onto fewer bits
+    h1, h2 = crc16_ccitt(rolling_id), fnv1a32(rolling_id) | 1
     return tuple((h1 + j * h2) % BITS for j in range(PROBES))
 
 

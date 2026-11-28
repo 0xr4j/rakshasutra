@@ -36,6 +36,7 @@ def test_interference_from_neighbouring_cells_raises_loss():
 def test_more_forwarding_poles_make_an_sos_faster():
     one = simulate.simulate_sos(trials=20000, seed=6, forwarders=1)
     three = simulate.simulate_sos(trials=20000, seed=6, forwarders=3)
-    assert three["first_try_loss_all"] == pytest.approx(one["first_try_loss"] ** 3)
+    # copies from several poles are not independent (third review): they can collide with each other
+    assert one["first_try_loss"] ** 3 < three["first_try_loss_all"] < one["first_try_loss"]
     assert three["within_4s"] > one["within_4s"]
     assert one["within_4s_ci95"] < 0.01

@@ -148,7 +148,7 @@ input[type=text]{font:15px var(--mono);padding:9px 10px;border:1.5px solid var(-
   function fnv(b){var h=0x811c9dc5;b.forEach(function(x){h=Math.imul(h^x,0x01000193)>>>0});return h}
   function bloom(){var n=+$('bTags').value,bits=new Uint8Array(512),s=12345;$('bTagsO').textContent=n;
     for(var t=0;t<n;t++){var id=[];for(var j=0;j<4;j++){s=(Math.imul(s,1103515245)+12345)>>>0;id.push((s>>>16)&255)}
-      var h1=crc16(id),h2=fnv(id);for(var p=0;p<3;p++)bits[(h1+p*h2)%512]=1}
+      var h1=crc16(id),h2=(fnv(id)|1)>>>0;for(var p=0;p<3;p++)bits[(h1+p*h2)%512]=1}
     var set=bits.reduce(function(a,b){return a+b},0);grid.childNodes.forEach(function(c,i){c.className=bits[i]?'on':''});
     var f=RS.bloomFpr(n);$('bFpr').innerHTML=(100*f).toFixed(f<0.1?1:0)+'<small>%</small>';$('bFill').innerHTML=Math.round(100*set/512)+'<small>%</small>'}
   $('bTags').addEventListener('input',bloom);

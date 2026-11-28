@@ -1,0 +1,7 @@
+exponent,phy,range_m,reaches_one_pole,reaches_two_poles
+1.8,1m,193.8,True,True
+1.8,coded,474.6,True,True
+2.15,1m,82.2,True,False
+2.15,coded,174.0,True,True
+2.6,1m,38.3,False,False
+2.6,coded,71.3,True,False

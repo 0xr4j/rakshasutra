@@ -81,9 +81,34 @@ def interference(cells=(1, 2, 3, 4, 6), tags: int | None = None) -> list[dict]:
     return [dict(cells=k, load=k * base.load, loss=lora.aloha_loss(k * base.load)) for k in cells]
 
 
+def phy_range_m(phy: str = "coded", **over) -> float:
+    """98% range of either PHY, with any Bluetooth parameter overridden."""
+    sens = P["ble_sens_1m_dbm"] if phy == "1m" else P["ble_sens_coded_dbm"]
+    return coded_range_m(**{"ble_sens_coded_dbm": sens, **over})
+
+
+def coverage_table(exponents=(1.8, 2.15, 2.6)) -> list[dict]:
+    """Which PHY covers the track, under the two criteria that matter (third review).
+
+    Arrivals do not need range: a pole reports a wearable inside its -75 dBm gate, about 22 m, and everyone walks
+    under every pole. Range matters for an SOS, which must reach a pole from anywhere on the track:
+    * one pole from anywhere needs half the pole spacing;
+    * two poles from anywhere, so that one failed pole or one lost uplink does not lose the alarm, needs the full
+      spacing.
+    """
+    from .trek import Trek
+    spacing = max(z["spacing_m"] for z in Trek().zone_summary())
+    rows = []
+    for n in exponents:
+        for phy in ("1m", "coded"):
+            rng = phy_range_m(phy, ble_exponent=n)
+            rows.append(dict(exponent=n, phy=phy, range_m=rng, one_pole=rng >= spacing / 2, two_poles=rng >= spacing))
+    return rows
+
+
 def summary() -> dict:
     from .trek import Trek
     t = range_tornado()
     spacing = max(z["spacing_m"] for z in Trek().zone_summary())
     return dict(spacing_m=spacing, design_range_m=coded_range_m(), worst_range_m=worst_case_range_m(),
-                tornado=t, gates=gate_table(), interference=interference())
+                tornado=t, gates=gate_table(), interference=interference(), coverage=coverage_table())

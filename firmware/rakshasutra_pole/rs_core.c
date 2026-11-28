@@ -190,7 +190,8 @@ uint32_t rs_fnv1a(const uint8_t *data, size_t len) {
 }
 
 static uint32_t bloom_bit(const uint8_t id[4], int j) {
-    uint64_t h1 = rs_crc16(id, 4), h2 = rs_fnv1a(id, 4);
+    /* h2 is forced odd so that the three probes are distinct modulo 512 for every identifier */
+    uint64_t h1 = rs_crc16(id, 4), h2 = rs_fnv1a(id, 4) | 1u;
     return (uint32_t)((h1 + (uint64_t)j * h2) % 512u);
 }
 
@@ -233,8 +234,10 @@ static uint8_t encode_rssi(double rssi) {
 }
 
 /* Two budgets of RS_SOS_PER_MINUTE: pseudonyms already in the table, and pseudonyms never heard here. A flood of
- * invented SOS frames uses up only the second, so a real wearable standing near the pole is still forwarded. */
-static int sos_allowed(rs_pole *p, const uint8_t id[4], double now, int known) {
+ * invented SOS frames uses up only the second, so a real wearable standing near the pole is still forwarded.
+ * Each distinct frame (pseudonym and MIC, 8 bytes) is forwarded once in 90 s: a forgery that copies a band's public
+ * pseudonym has a different MIC from the band's genuine SOS, so it cannot shadow it. */
+static int sos_allowed(rs_pole *p, const uint8_t ident[8], double now, int known) {
     int i, n = 0, slot = 0;
     double *times = known ? p->sos_known_times : p->sos_times;
     int *count = known ? &p->n_sos_known : &p->n_sos;
@@ -243,11 +246,11 @@ static int sos_allowed(rs_pole *p, const uint8_t id[4], double now, int known) {
     *count = n;
     if (*count >= RS_SOS_PER_MINUTE) return 0;
     for (i = 0; i < RS_SOS_CACHE; i++) {
-        if (p->sos_at[i] != 0.0 && memcmp(p->sos_id[i], id, 4) == 0 &&
+        if (p->sos_at[i] != 0.0 && memcmp(p->sos_id[i], ident, 8) == 0 &&
             now - p->sos_at[i] < RS_DEPART_TIMEOUT_S) return 0;
         if (p->sos_at[i] < p->sos_at[slot]) slot = i;  /* oldest (or empty) slot */
     }
-    memcpy(p->sos_id[slot], id, 4);
+    memcpy(p->sos_id[slot], ident, 8);
     p->sos_at[slot] = now;
     times[(*count)++] = now;
     return 1;
@@ -264,9 +267,12 @@ int rs_pole_on_adv(rs_pole *p, const uint8_t *payload, size_t len, double rssi_d
     id = payload + 3;                                  /* the pole holds no key: it forwards the sealed bytes as heard */
     if (payload[2] & RS_HEADER_SOS) {
         int known = 0;
+        uint8_t ident[8];
+        memcpy(ident, id, 4);
+        memcpy(ident + 4, payload + 11, 4);            /* the MIC */
         for (i = 0; i < RS_TABLE_SIZE; i++)
             if (p->table[i].used && memcmp(p->table[i].id, id, 4) == 0) { known = 1; break; }
-        if (sos_allowed(p, id, now, known)) {
+        if (sos_allowed(p, ident, now, known)) {
             uint8_t up[RS_FRAME_LEN + 1];
             memcpy(up, payload, RS_FRAME_LEN);
             up[RS_FRAME_LEN] = encode_rssi(rssi_dbm);

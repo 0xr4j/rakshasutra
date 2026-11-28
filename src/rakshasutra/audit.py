@@ -54,7 +54,8 @@ def entries(sim: dict | None = None) -> list[dict]:
                                   "pole under the roof, Coded PHY")):
         add("VI-A", f"BLE range at 98% delivery, {label}", paper, round(row["range_m"], 1), unit="m", rel=0.05,
             note="" if _close(paper, row["range_m"], 0.05) else
-            "Eq. 2 gives a longer range than the first draft's table. Either way it covers the pole spacing.")
+            "Eq. 2 gives a longer range than the first draft's table. What range is needed depends on the criterion: "
+            "half the pole spacing to reach one pole from anywhere, the full spacing to reach two.")
     add("VI-A", "LoRa range, whip above the roof", "5.4-8.8 km", f"{rows[4]['margin_8km_db']:.1f} dB margin at 8 km",
         OPEN, "The paper states no pole-to-gateway path-loss model, so a range cannot be recomputed. With "
         "free-space loss and one assumed 20 dB ridge the split antenna keeps a positive margin at 8 km.")
@@ -95,10 +96,12 @@ def entries(sim: dict | None = None) -> list[dict]:
         unit="m")
     add("V-C", "Time an EV passenger spends in a 25 m core zone", 4.5, round(kinematics.ev_pass_s(), 1), unit="s")
     cap = kinematics.capture_probability(1, frame_success=kinematics.ble_frame_success(10.0, 150))
-    add("V-C", "EV capture with one decoded frame required", 99.4, round(cap * 100, 1), unit="%",
-        note="The paper gives no per-frame success rate. With 150 other wearables in range of the pole the "
-        "model gives this figure; with 300 it falls to "
-        f"{kinematics.capture_probability(1, frame_success=kinematics.ble_frame_success(10.0, 300)) * 100:.1f}%.")
+    add("V-C", "EV capture with one decoded frame required", 99.4, f"{cap * 100:.1f}% with 150 in range",
+        OPEN, "The first draft gave no crowd size, so its figure cannot be checked: any value can be matched by "
+        "choosing the crowd. With the cost of following extended advertisements (third review) the model gives "
+        "this with 150 other wearables in range of the pole and "
+        f"{kinematics.capture_probability(1, frame_success=kinematics.ble_frame_success(10.0, 300)) * 100:.1f}% "
+        "with 300.")
     add("V-C", "Tether: chance one 5 ms scan hears the child's band", "assumed 1", round(
         kinematics.scan_hit_probability() * 100, 2), FIX,
         f"A 5 ms window every 5 s almost never coincides with an advertisement sent every 800 ms: four scans in "

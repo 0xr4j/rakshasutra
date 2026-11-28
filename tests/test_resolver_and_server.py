@@ -129,7 +129,7 @@ def test_family_walk_end_to_end():
     parent = room.trek.pole(room.registry.location["tag-0421"][0])
     assert child.segment == "sanjichhat" and parent.segment == "himkoti"
     assert not room.registry.forged_sos and not room.registry.stale_or_unknown
-    assert len(room.wakes) == 2 and all(len(tok) == 8 for *_x, tok in room.wakes)
+    assert len(room.wakes) == 2 and all(len(toks) == 2 and all(len(t) == 8 for t in toks) for *_x, toks in room.wakes)
 
 
 

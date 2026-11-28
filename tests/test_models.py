@@ -89,7 +89,7 @@ def test_ev_capture():
     assert k.capture_probability(3, adv_interval_s=5.0) == 0.0                # slow ping: three hits impossible
     assert k.capture_probability(3, adv_interval_s=2.0) < 0.26
     p = k.ble_frame_success(10.0, 150)
-    assert round(k.capture_probability(1, frame_success=p), 3) == 0.997
+    assert round(k.capture_probability(1, frame_success=p), 3) == 0.971        # with the cost of following AuxPtr
 
 
 def test_ev_simulation_agrees_with_the_formula():
