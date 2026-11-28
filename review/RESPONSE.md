@@ -15,7 +15,7 @@ because they need hardware, a terrain survey or new simulation work:
 - capture in the collision model;
 - per-frame freshness for SOS frames.
 
-The PDFs in `docs/` must be rebuilt (`make whitepaper book`) before anything is sent out; they still show revision 2.
+The PDFs in `docs/` were rebuilt with Tectonic 0.17 after these changes (white paper revision 3, 14 pages; book, 46 pages).
 
 | Commit | What it did |
 |---|---|
@@ -77,10 +77,10 @@ The PDFs in `docs/` must be rebuilt (`make whitepaper book`) before anything is 
 | I5, I6 | Table row naming; figure title says "Eq. 2" in the book | **Open**: needs figure regeneration with the project fonts |
 | — | Overlapping labels in the airtime figure | **Open** |
 
-## Not yet done because of this environment
+## Build notes
 
-- **PDFs.** No LaTeX was available where these changes were made. Both `.tex` files were checked for balanced braces
-  and environments and for unresolved references and citations, but they have not been compiled. Run
-  `make whitepaper book` and read both PDFs before sending them.
+- **PDFs.** Both were compiled with Tectonic 0.17 (a self-contained XeTeX engine) rather than the `latexmk` setup in
+  the Makefile. They compile with no errors and no undefined references, and were read through after the build. Fonts
+  may differ slightly from a TeX Live build; rebuilding with `make whitepaper book` reproduces them from source.
 - **Figures and icons** were not regenerated: rendering on Windows without the project's fonts changed their look. The
   figure data did not change.

@@ -478,7 +478,8 @@ Long frames are lost more often than short ones. In a 3,000-wearable surge a 25-
 the time while the short SOS frame is lost \SosFirstLoss\% of the time.
 
 Two real effects are left out, and both help: a strong frame can survive a weak one (capture), and different
-spreading factors interfere only partly. The losses in this book are therefore pessimistic.
+spreading factors interfere only partly. For one isolated cell the losses in this book are therefore pessimistic;
+traffic from neighbouring cells, discussed in Chapter~\ref{ch:edge}, works the other way.
 
 A note on rules. The first draft spoke of duty-cycle limits. The LoRaWAN regional parameters for IN865\rcite{rp002} set a maximum
 payload and transmit power but, unlike the European band, no duty cycle. The binding limits here are the 222-byte
@@ -491,8 +492,10 @@ payload and the collisions themselves.
 \begin{algo}{The edge filter (Algorithm 2 of the white paper)}
 \textbf{On each advertisement} with signal strength $r$:\par
 1.\ Ignore it unless it is 15 bytes with Company\_ID \code{0xFF5A} and protocol version 5.\par
-2.\ If the header's SOS bit is set, fewer than 10 SOS frames went out this minute, and this identifier was not forwarded in the
-last 90~s: send the frame now, confirmed, on port 10, with one byte of $r$ appended.\par
+2.\ If the header's SOS bit is set, fewer than 10 SOS frames went out this minute for identifiers of the same kind
+(already in the table, or not), and this identifier was not forwarded in the last 90~s: send the frame now, confirmed,
+on port 10, with one byte of $r$ appended. Two budgets, so that a flood of invented pseudonyms cannot use up the
+alarms of wristbands the pole already hears.\par
 3.\ If $r$ is below the gate, stop.\par
 4.\ Update the table entry: smoothed signal $\leftarrow0.75\cdot$old$+0.25\,r$; count the hit; note the time.\par
 5.\ When the hits reach $H$ (1 on tracks, 3 in hubs) and the arrival is unreported: queue 8 bytes (identifier,

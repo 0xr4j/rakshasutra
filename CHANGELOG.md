@@ -32,7 +32,7 @@ Changes made in response to a pre-submission review of WP-01 revision 2 ([review
   ethics committee, oversight and e-waste.
 - Book (first edition, revised): the same protocol and analysis changes; inline citations; an unsupported tether claim
   removed; the audit's verdict rule stated.
-- The PDFs in `docs/` are **not yet rebuilt**. Run `make whitepaper book`.
+- PDFs in `docs/` rebuilt with Tectonic 0.17: white paper revision 3 (14 pages), book (46 pages).
 
 ### Tests
 - 104 → 120 tests: the privacy properties of the frame, pairing, ambiguous pseudonyms, the SOS budget in Python and

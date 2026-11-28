@@ -118,6 +118,7 @@ the people who do that work, not replace them. Table~\ref{tab:compare} summarise
 \begin{table}[htb]\centering\footnotesize
 \caption{How the approaches compare on a covered mountain route. Entries for Rakshasutra are design targets and
 calculated values, not measurements.}\label{tab:compare}
+\setlength{\tabcolsep}{3pt}%
 \begin{tabular}{@{}p{0.15\linewidth}p{0.13\linewidth}p{0.13\linewidth}p{0.14\linewidth}p{0.15\linewidth}p{0.17\textwidth}@{}}\toprule
 & Passive RFID or QR & GPS and cellular tracker & Consumer BLE tag & BLE with raw LoRaWAN forwarding & Rakshasutra\\\midrule
 Tracking between gates & No & Open sky only & Needs nearby phones & At low density & Yes, to the nearest pole\\
@@ -267,10 +268,13 @@ band being searched for. Only the SOS bit is visible, because a pole must act on
 that some band nearby is calling for help, which the person pressing the button intends.
 
 \textbf{Unforgeable alarms against $\mathcal A_3$.} A forged SOS or a forged wake token passes with probability
-$2^{-32}$ or $2^{-24}$ per attempt. A pole forwards at most ten SOS frames a minute and a wearable accepts at most one
-command in 30~s. A recorded genuine SOS can still be replayed within its slot window and is accepted, and a flood of
-frames with the SOS bit set can use up a pole's budget of ten a minute, since the pole cannot check a MIC. Closing both
-needs a fresh value in each SOS frame and a per-identifier budget; they are left to the next revision.
+$2^{-32}$ or $2^{-24}$ per attempt, and a wearable accepts at most one command in 30~s. A pole cannot check a MIC, so a
+flood of frames with the SOS bit set could use up its budget for alarms. The budget is therefore split: ten a minute
+for pseudonyms the pole was already hearing before the alarm, and ten for pseudonyms it had not heard. Invented
+pseudonyms use up only the second, and a band standing near the pole still gets through. A recorded genuine SOS can
+still be replayed within its slot window and is accepted; the server flags it when it implies an impossible jump from
+the band's last sighting, and raises it anyway. Closing the replay needs a fresh value in each SOS frame and is left to
+the next revision.
 
 \textbf{A stated limit: replay of ordinary sightings.} Arrival reports are 8 bytes and carry no MIC, and a pole has no
 key with which to check one. A frame recorded at one pole and replayed at another inside its three-slot window, up to
@@ -286,7 +290,8 @@ frame is $13+B$ bytes and its time on air is \cite{semtech}
 At SF7 this gives \ToaSos~ms for an SOS (15 or 16 bytes), \ToaBloom~ms for a 64-byte heartbeat and \ToaChunk~ms for a
 200-byte chunk of 25 arrivals. Uplinks are unsynchronised, so they collide as in pure ALOHA: with offered load $G$ per
 channel a frame is lost with probability $1-e^{-2G}$. Capture and the partial orthogonality of spreading factors are
-ignored, which makes the figures pessimistic.
+ignored, which makes the figures pessimistic for one cell; traffic from neighbouring cells, discussed in
+Section~5.3, works the other way.
 
 \subsection{The pole's state machine}
 A raw list of 4-byte identifiers every minute would exceed 222 bytes as soon as more than 55 people shelter at one pole.
@@ -295,8 +300,8 @@ Each pole therefore runs Algorithm~2 over a table of 1,024 entries.
 \begin{algo}{Algorithm 2: edge filter at a pole}
 \textbf{On each advertisement} with signal strength $r$:\par
 1.\ Ignore it unless it is 15 bytes with Company\_ID \code{0xFF5A} and protocol version 5.\par
-2.\ If the header's SOS bit is set, fewer than 10 SOS were sent this minute, and this identifier was not forwarded in the last
-90~s: \textbf{send now}, confirmed, on port 10, the frame and one byte of $r$; repeat at SF9 if unacknowledged.\par
+2.\ If the header's SOS bit is set, fewer than 10 SOS were sent this minute for identifiers of the same kind (already in
+the table, or not), and this identifier was not forwarded in the last 90~s: \textbf{send now}, confirmed, on port 10, the frame and one byte of $r$; repeat at SF9 if unacknowledged.\par
 3.\ If $r$ is below the gate ($-75$~dBm on tracks, $-65$~dBm in hubs): stop.\par
 4.\ Update the entry: $\mathrm{RSSI}\leftarrow0.75\,\mathrm{RSSI}+0.25\,r$, count the hit, note the time.\par
 5.\ When the hits reach $H$ ($H=1$ on tracks, $3$ in hubs) and the arrival is not yet reported: queue the 8-byte tuple
