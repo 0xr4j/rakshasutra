@@ -102,3 +102,21 @@ def test_edge_filter_matches_over_a_busy_ten_minutes(host, hits, gate, seed):
     out = host(lines)
     assert len(expected) > 40
     assert out == expected
+
+
+def test_sos_budget_split_matches(host):
+    """Thirty invented SOS pseudonyms, then real bands the pole already hears: the same uplinks from C and Python."""
+    rng = random.Random(5)
+    real = [rng.randbytes(16) for _ in range(5)]
+    fake = [rng.randbytes(16) for _ in range(30)]
+    events = [(0.1 * i, pr.build_frame(k, 7)) for i, k in enumerate(real)]
+    events += [(1.0 + 0.01 * i, pr.build_frame(k, 7, flags=pr.F_SOS)) for i, k in enumerate(fake)]
+    events += [(2.0 + 0.1 * i, pr.build_frame(k, 7, flags=pr.F_SOS)) for i, k in enumerate(real)]
+    py, lines, expected = PoleEdgeFilter(1, -75.0), ["I 1 -75.0"], []
+    for t, frame in events:
+        lines.append(f"A {t!r} -60.0 {frame.hex()}")
+        up = py.on_advertisement(frame, -60.0, t)
+        if up is not None:
+            expected.append(f"U {up.fport} {int(up.confirmed)} {up.payload.hex()}")
+    assert len(expected) == 15                                # 10 of the flood, all 5 real bands
+    assert host(lines) == expected

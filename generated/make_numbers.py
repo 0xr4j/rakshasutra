@@ -84,6 +84,22 @@ def numbers():
         "LossSingleLow": pct(cap["single"][500]["loss"]),
         "LoadRakNdFrac": f'{cap["rakshasutra-nodep"][3000]["load"]:.3f}',
         "LossRakNdFrac": f'{cap["rakshasutra-nodep"][3000]["loss"]:.3f}',
+        # added for revision 3: sensitivity, interference, SOS diversity, confidence intervals
+        "McCi": pct(S["montecarlo"]["max_ci95"]),
+        "SosFourCi": pct(O["within_4s_ci95"], 1),
+        "SosFourThree": pct(S["sos_diversity"][2]["within_4s"], 0),
+        "SosFourSeven": pct(S["sos_diversity"][3]["within_4s"], 0),
+        "SosFirstLossThree": pct(S["sos_diversity"][2]["first_try_loss_all"], 1),
+        "RangeWorst": f'{S["sensitivity"]["worst_range_m"]:.0f}',
+        "RangeLowN": f'{next(t for t in S["sensitivity"]["tornado"] if t["parameter"] == "ble_exponent")["range_low_m"]:.0f}',
+        "RangeHighN": f'{next(t for t in S["sensitivity"]["tornado"] if t["parameter"] == "ble_exponent")["range_high_m"]:.0f}',
+        "GateLowBody": f'{S["sensitivity"]["gates"][0]["track_gate_m"]:.0f}',
+        "GateHighBody": f'{S["sensitivity"]["gates"][-1]["track_gate_m"]:.0f}',
+        "TetherGateLowBody": f'{S["sensitivity"]["gates"][0]["tether_gate_m"]:.0f}',
+        "TetherGateHighBody": f'{S["sensitivity"]["gates"][-1]["tether_gate_m"]:.0f}',
+        "InterfTwo": pct(S["sensitivity"]["interference"][1]["loss"]),
+        "InterfSix": pct(S["sensitivity"]["interference"][-1]["loss"]),
+        "InterfOne": pct(S["sensitivity"]["interference"][0]["loss"]),
     }
     with open(os.path.join(ROOT, "generated", "numbers.tex"), "w") as fh:
         fh.write("% Written by generated/make_numbers.py from results/summary.json. Do not edit.\n")

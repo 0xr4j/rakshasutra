@@ -80,8 +80,10 @@ typedef struct {
     int n_arrivals;
     uint8_t departures[RS_TABLE_SIZE][4];
     int n_departures;
-    double sos_times[RS_SOS_PER_MINUTE];
+    double sos_times[RS_SOS_PER_MINUTE];        /* SOS forwarded for pseudonyms not yet in the table */
     int n_sos;
+    double sos_known_times[RS_SOS_PER_MINUTE];  /* SOS forwarded for pseudonyms the pole was already hearing */
+    int n_sos_known;
     uint8_t sos_id[RS_SOS_CACHE][4];
     double sos_at[RS_SOS_CACHE];
     uint32_t dropped_full;

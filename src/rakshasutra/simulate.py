@@ -149,13 +149,18 @@ def simulate_ev(hits_required: int = 1, adv_interval_s: float | None = None, cro
 
 # ---------------------------------------------------------------- 4. how long an SOS takes
 def simulate_sos(tags: int = 3000, crowd: int = 50, trials: int = 20000, seed: int = 0,
-                 architecture: str = "rakshasutra", fiber: bool = False) -> dict:
+                 architecture: str = "rakshasutra", fiber: bool = False, forwarders: int = 1) -> dict:
     """Seconds from pressing the button to the control-room alarm.
 
     Button, next 200 ms advertisement, decode at the pole, confirmed LoRa uplink at SF7,
     and if no acknowledgement a repeat at SF9 after `lorawan_retry_s` (up to 7 repeats).
     Background traffic is the cell load for `tags` wearables; the repeat at SF9 is treated
     as colliding with SF7 traffic too, which is pessimistic. A fibre pole skips LoRa.
+
+    `forwarders` is the number of poles that hear the SOS and forward it, each on its own
+    random channel at its own moment. Their copies are treated as colliding independently,
+    so an attempt fails only if every copy is lost. The default of one pole is the
+    pessimistic case reported in the paper; the end-to-end walk saw seven.
     """
     rng = np.random.default_rng(seed)
     cell = capacity.cell_load(architecture, tags)
@@ -165,6 +170,7 @@ def simulate_sos(tags: int = 3000, crowd: int = 50, trials: int = 20000, seed: i
     toa7, toa9 = lora.time_on_air(15, sf=7), lora.time_on_air(15, sf=9)
     loss7 = 1 - math.exp(-(rate * toa7 + air) / m)
     loss9 = 1 - math.exp(-(rate * toa9 + air) / m)
+    loss7_all, loss9_all = loss7 ** forwarders, loss9 ** forwarders
     p_ble = kinematics.ble_frame_success(10.0, crowd, adv_interval_s=P["adv_interval_s"])
     t = rng.uniform(0, P["adv_interval_sos_s"], trials)
     t += (rng.geometric(p_ble, trials) - 1) * P["adv_interval_sos_s"]
@@ -174,14 +180,18 @@ def simulate_sos(tags: int = 3000, crowd: int = 50, trials: int = 20000, seed: i
     else:
         for attempt in range(8):
             todo = ~delivered
-            toa, loss = (toa7, loss7) if attempt == 0 else (toa9, loss9)
+            toa, loss = (toa7, loss7_all) if attempt == 0 else (toa9, loss9_all)
             t[todo] += toa
             ok = todo & (rng.random(trials) >= loss)
             delivered |= ok
             t[todo & ~ok] += P["lorawan_retry_s"]
     t += P["backhaul_s"]
     t = t[delivered]
-    return dict(tags=tags, crowd=crowd, fiber=fiber, first_try_loss=0.0 if fiber else loss7, retry_loss=loss9,
+    w4 = float((t <= 4.0).mean())
+    return dict(tags=tags, crowd=crowd, fiber=fiber, forwarders=forwarders,
+                first_try_loss=0.0 if fiber else loss7, retry_loss=loss9,
+                first_try_loss_all=0.0 if fiber else loss7_all,
+                within_4s_ci95=1.96 * math.sqrt(max(w4 * (1 - w4), 1e-12) / max(len(t), 1)),
                 delivered=float(delivered.mean()), median_s=float(np.median(t)), p95_s=float(np.percentile(t, 95)),
                 within_4s=float((t <= 4.0).mean()), within_5s=float((t <= 5.0).mean()),
                 toa_sf7_ms=toa7 * 1000, toa_sf9_ms=toa9 * 1000)

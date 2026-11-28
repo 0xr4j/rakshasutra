@@ -232,12 +232,16 @@ static uint8_t encode_rssi(double rssi) {
     return (uint8_t)(v < 0 ? 0 : v > 255 ? 255 : v);
 }
 
-static int sos_allowed(rs_pole *p, const uint8_t id[4], double now) {
+/* Two budgets of RS_SOS_PER_MINUTE: pseudonyms already in the table, and pseudonyms never heard here. A flood of
+ * invented SOS frames uses up only the second, so a real wearable standing near the pole is still forwarded. */
+static int sos_allowed(rs_pole *p, const uint8_t id[4], double now, int known) {
     int i, n = 0, slot = 0;
-    for (i = 0; i < p->n_sos; i++)                     /* keep only the last 60 s */
-        if (now - p->sos_times[i] < 60.0) p->sos_times[n++] = p->sos_times[i];
-    p->n_sos = n;
-    if (p->n_sos >= RS_SOS_PER_MINUTE) return 0;
+    double *times = known ? p->sos_known_times : p->sos_times;
+    int *count = known ? &p->n_sos_known : &p->n_sos;
+    for (i = 0; i < *count; i++)                       /* keep only the last 60 s */
+        if (now - times[i] < 60.0) times[n++] = times[i];
+    *count = n;
+    if (*count >= RS_SOS_PER_MINUTE) return 0;
     for (i = 0; i < RS_SOS_CACHE; i++) {
         if (p->sos_at[i] != 0.0 && memcmp(p->sos_id[i], id, 4) == 0 &&
             now - p->sos_at[i] < RS_DEPART_TIMEOUT_S) return 0;
@@ -245,7 +249,7 @@ static int sos_allowed(rs_pole *p, const uint8_t id[4], double now) {
     }
     memcpy(p->sos_id[slot], id, 4);
     p->sos_at[slot] = now;
-    p->sos_times[p->n_sos++] = now;
+    times[(*count)++] = now;
     return 1;
 }
 
@@ -258,12 +262,17 @@ int rs_pole_on_adv(rs_pole *p, const uint8_t *payload, size_t len, double rssi_d
         (payload[2] & 0x0f) != RS_VERSION)
         return 0;
     id = payload + 3;                                  /* the pole holds no key: it forwards the sealed bytes as heard */
-    if ((payload[2] & RS_HEADER_SOS) && sos_allowed(p, id, now)) {
-        uint8_t up[RS_FRAME_LEN + 1];
-        memcpy(up, payload, RS_FRAME_LEN);
-        up[RS_FRAME_LEN] = encode_rssi(rssi_dbm);
-        send(RS_FPORT_SOS, up, sizeof(up), 1, ctx);
-        sent = 1;
+    if (payload[2] & RS_HEADER_SOS) {
+        int known = 0;
+        for (i = 0; i < RS_TABLE_SIZE; i++)
+            if (p->table[i].used && memcmp(p->table[i].id, id, 4) == 0) { known = 1; break; }
+        if (sos_allowed(p, id, now, known)) {
+            uint8_t up[RS_FRAME_LEN + 1];
+            memcpy(up, payload, RS_FRAME_LEN);
+            up[RS_FRAME_LEN] = encode_rssi(rssi_dbm);
+            send(RS_FPORT_SOS, up, sizeof(up), 1, ctx);
+            sent = 1;
+        }
     }
     if (rssi_dbm < p->rssi_gate) return sent;
     for (i = 0; i < RS_TABLE_SIZE; i++) {

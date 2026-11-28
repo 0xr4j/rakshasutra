@@ -419,6 +419,8 @@
  "montecarlo": {
   "seconds": 3600,
   "frames": 695304,
+  "max_ci95": 0.0062,
+  "min_frames_per_case": 16258,
   "max_abs_loss_error": 0.0168,
   "max_abs_load_error": 0.001
  },
@@ -545,8 +547,11 @@
   "tags": 3000,
   "crowd": 50,
   "fiber": false,
+  "forwarders": 1,
   "first_try_loss": 0.2267,
   "retry_loss": 0.3538,
+  "first_try_loss_all": 0.2267,
+  "within_4s_ci95": 0.0012,
   "delivered": 0.9998,
   "median_s": 0.5163,
   "p95_s": 6.9524,
@@ -559,8 +564,11 @@
   "tags": 500,
   "crowd": 50,
   "fiber": false,
+  "forwarders": 1,
   "first_try_loss": 0.1356,
   "retry_loss": 0.2656,
+  "first_try_loss_all": 0.1356,
+  "within_4s_ci95": 0.0008,
   "delivered": 1.0,
   "median_s": 0.5005,
   "p95_s": 3.791,
@@ -573,8 +581,11 @@
   "tags": 3000,
   "crowd": 50,
   "fiber": true,
+  "forwarders": 1,
   "first_try_loss": 0.0,
   "retry_loss": 0.3538,
+  "first_try_loss_all": 0.0,
+  "within_4s_ci95": 0.0,
   "delivered": 1.0,
   "median_s": 0.4157,
   "p95_s": 0.6471,
@@ -582,6 +593,181 @@
   "within_5s": 1.0,
   "toa_sf7_ms": 66.816,
   "toa_sf9_ms": 226.304
+ },
+ "sos_diversity": [
+  {
+   "tags": 3000,
+   "crowd": 50,
+   "fiber": false,
+   "forwarders": 1,
+   "first_try_loss": 0.2267,
+   "retry_loss": 0.3538,
+   "first_try_loss_all": 0.2267,
+   "within_4s_ci95": 0.0012,
+   "delivered": 0.9998,
+   "median_s": 0.5163,
+   "p95_s": 6.9524,
+   "within_4s": 0.9178,
+   "within_5s": 0.9204,
+   "toa_sf7_ms": 66.816,
+   "toa_sf9_ms": 226.304
+  },
+  {
+   "tags": 3000,
+   "crowd": 50,
+   "fiber": false,
+   "forwarders": 2,
+   "first_try_loss": 0.2267,
+   "retry_loss": 0.3538,
+   "first_try_loss_all": 0.0514,
+   "within_4s_ci95": 0.0004,
+   "delivered": 1.0,
+   "median_s": 0.4888,
+   "p95_s": 3.5969,
+   "within_4s": 0.9928,
+   "within_5s": 0.9937,
+   "toa_sf7_ms": 66.816,
+   "toa_sf9_ms": 226.304
+  },
+  {
+   "tags": 3000,
+   "crowd": 50,
+   "fiber": false,
+   "forwarders": 3,
+   "first_try_loss": 0.2267,
+   "retry_loss": 0.3538,
+   "first_try_loss_all": 0.0117,
+   "within_4s_ci95": 0.0001,
+   "delivered": 1.0,
+   "median_s": 0.484,
+   "p95_s": 0.7327,
+   "within_4s": 0.9993,
+   "within_5s": 0.9995,
+   "toa_sf7_ms": 66.816,
+   "toa_sf9_ms": 226.304
+  },
+  {
+   "tags": 3000,
+   "crowd": 50,
+   "fiber": false,
+   "forwarders": 7,
+   "first_try_loss": 0.2267,
+   "retry_loss": 0.3538,
+   "first_try_loss_all": 0.0,
+   "within_4s_ci95": 0.0,
+   "delivered": 1.0,
+   "median_s": 0.4825,
+   "p95_s": 0.714,
+   "within_4s": 1.0,
+   "within_5s": 1.0,
+   "toa_sf7_ms": 66.816,
+   "toa_sf9_ms": 226.304
+  }
+ ],
+ "sensitivity": {
+  "spacing_m": 108.3,
+  "design_range_m": 174.0,
+  "worst_range_m": 23.1,
+  "tornado": [
+   {
+    "parameter": "ble_exponent",
+    "label": "path-loss exponent under the roof",
+    "design": 2.15,
+    "low": 1.8,
+    "high": 2.6,
+    "range_low_m": 474.62,
+    "range_high_m": 71.26
+   },
+   {
+    "parameter": "ble_body_db",
+    "label": "body loss, dB (the paper's own 8 to 16 dB)",
+    "design": 14.0,
+    "low": 8.0,
+    "high": 16.0,
+    "range_low_m": 330.93,
+    "range_high_m": 140.49
+   },
+   {
+    "parameter": "ble_sens_coded_dbm",
+    "label": "Coded PHY sensitivity, dBm",
+    "design": -103.0,
+    "low": -100.0,
+    "high": -106.0,
+    "range_low_m": 126.22,
+    "range_high_m": 239.99
+   },
+   {
+    "parameter": "ble_sigma_db",
+    "label": "shadowing standard deviation, dB",
+    "design": 4.2,
+    "low": 3.0,
+    "high": 6.0,
+    "range_low_m": 226.62,
+    "range_high_m": 117.14
+   },
+   {
+    "parameter": "ble_tx_dbm",
+    "label": "wearable transmit power, dBm (+4 if the nRF52811 is kept)",
+    "design": 8.0,
+    "low": 4.0,
+    "high": 8.0,
+    "range_low_m": 113.4,
+    "range_high_m": 174.05
+   }
+  ],
+  "gates": [
+   {
+    "body_db": 8.0,
+    "track_gate_m": 41.6,
+    "tether_gate_m": 57.3,
+    "tether_gate_dbm": -78
+   },
+   {
+    "body_db": 11.0,
+    "track_gate_m": 30.1,
+    "tether_gate_m": 41.6,
+    "tether_gate_dbm": -78
+   },
+   {
+    "body_db": 14.0,
+    "track_gate_m": 21.9,
+    "tether_gate_m": 30.1,
+    "tether_gate_dbm": -78
+   },
+   {
+    "body_db": 16.0,
+    "track_gate_m": 17.6,
+    "tether_gate_m": 24.3,
+    "tether_gate_dbm": -78
+   }
+  ],
+  "interference": [
+   {
+    "cells": 1,
+    "load": 0.0381,
+    "loss": 0.0733
+   },
+   {
+    "cells": 2,
+    "load": 0.0762,
+    "loss": 0.1413
+   },
+   {
+    "cells": 3,
+    "load": 0.1142,
+    "loss": 0.2043
+   },
+   {
+    "cells": 4,
+    "load": 0.1523,
+    "loss": 0.2626
+   },
+   {
+    "cells": 6,
+    "load": 0.2285,
+    "loss": 0.3668
+   }
+  ]
  },
  "bloom": {
   "fpr_50": 0.0164,

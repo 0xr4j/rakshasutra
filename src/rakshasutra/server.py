@@ -52,6 +52,7 @@ class ControlRoom:
                 first = self.last_sos.get(r.uid)
                 if first is None or time - first[0] > 60.0:
                     first = self.last_sos[r.uid] = [time, 1, self._log(time, "SOS", r.uid, r.location, ""), False]
+                    self._check_sos_jump(r.uid, time, r.location)
                 else:
                     first[1] += 1
                 e = first[2]                          # later poles refine where the alarm is shown
@@ -103,6 +104,17 @@ class ControlRoom:
             self._log(time, "ARRIVED", uid, pole, detail)
             if suspect:                               # nobody on this track moves that fast: likely a replayed frame
                 self._log(time, "SUSPECT", uid, pole, "faster than any vehicle on the track; possible replay")
+
+    def _check_sos_jump(self, uid, time, pole) -> None:
+        """A genuine SOS replayed far away passes the MIC. It is still raised (an alarm is never suppressed), but
+        flagged when it implies a speed no one on the track can reach since the band was last placed."""
+        tr = self.track.get(uid)
+        if not tr:
+            return
+        dt, d = time - tr[-1][0], self.trek.distance(tr[-1][1], pole)
+        if d > P["suspect_min_m"] and (dt <= 0 or d / dt > P["suspect_speed_mps"]):
+            self._log(time, "SUSPECT", uid, pole, f"SOS {d:.0f} m from the last sighting {max(dt, 0):.0f} s earlier; "
+                      "possible replay; alarm raised anyway")
 
     def separation_m(self, family: str) -> float | None:
         """Largest track distance between any band of a family and its parent tag."""

@@ -1,0 +1,6 @@
+parameter,design,low,high,range_low_m,range_high_m
+ble_exponent,2.15,1.8,2.6,474.6,71.3
+ble_body_db,14.0,8.0,16.0,330.9,140.5
+ble_sens_coded_dbm,-103.0,-100.0,-106.0,126.2,240.0
+ble_sigma_db,4.2,3.0,6.0,226.6,117.1
+ble_tx_dbm,8.0,4.0,8.0,113.4,174.0

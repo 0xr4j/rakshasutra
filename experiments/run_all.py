@@ -10,7 +10,8 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "src"))
-from rakshasutra import audit, bloom, capacity, kinematics, linkbudget, lora, power, resolver, simulate  # noqa: E402
+from rakshasutra import (audit, bloom, capacity, kinematics, linkbudget, lora, power, resolver,  # noqa: E402
+                         sensitivity, simulate)
 from rakshasutra.params import P  # noqa: E402
 from rakshasutra.trek import Trek  # noqa: E402
 
@@ -87,7 +88,10 @@ def main():
         mc.append(["rakshasutra-nodep", n, sim["frames"], r(sim["load"]), r(model.load), r(sim["loss"]), r(model.loss)])
     save_csv("montecarlo_cell.csv", ["architecture", "tags", "frames", "load_sim", "load_model", "loss_sim",
                                      "loss_model"], mc)
+    # binomial 95% half-width of each simulated loss, treating frames as independent trials (an approximation)
+    ci = [1.96 * (m[5] * (1 - m[5]) / max(m[2], 1)) ** 0.5 for m in mc]
     S["montecarlo"] = dict(seconds=secs, frames=sum(m[2] for m in mc),
+                           max_ci95=r(max(ci)), min_frames_per_case=min(m[2] for m in mc),
                            max_abs_loss_error=r(max(abs(m[5] - m[6]) for m in mc)),
                            max_abs_load_error=r(max(abs(m[3] - m[4]) for m in mc)))
 
@@ -159,6 +163,26 @@ def main():
                     for k, v in simulate.simulate_sos(tags=500, trials=trials, seed=6).items()}
     S["sos_fiber"] = {k: r(v) if isinstance(v, float) else v
                       for k, v in simulate.simulate_sos(trials=trials, seed=6, fiber=True).items()}
+
+    # 8b. SOS when several poles hear it and forward it (the walk below saw seven)
+    S["sos_diversity"] = [{k: r(v) if isinstance(v, float) else v for k, v in
+                           simulate.simulate_sos(trials=trials, seed=6, forwarders=k).items()} for k in (1, 2, 3, 7)]
+
+    # 8c. sensitivity to the unmeasured values, and traffic from neighbouring cells
+    sens = sensitivity.summary()
+    S["sensitivity"] = dict(spacing_m=r(sens["spacing_m"], 1), design_range_m=r(sens["design_range_m"], 1),
+                            worst_range_m=r(sens["worst_range_m"], 1),
+                            tornado=[{k: (r(v, 2) if isinstance(v, float) else v) for k, v in row.items()}
+                                     for row in sens["tornado"]],
+                            gates=[{k: (r(v, 1) if isinstance(v, float) else v) for k, v in row.items()}
+                                   for row in sens["gates"]],
+                            interference=[{k: (r(v) if isinstance(v, float) else v) for k, v in row.items()}
+                                          for row in sens["interference"]])
+    save_csv("sensitivity_range.csv", ["parameter", "design", "low", "high", "range_low_m", "range_high_m"],
+             [[t["parameter"], t["design"], t["low"], t["high"], r(t["range_low_m"], 1), r(t["range_high_m"], 1)]
+              for t in sens["tornado"]])
+    save_csv("interference.csv", ["cells_sharing_channels", "load", "loss"],
+             [[x["cells"], r(x["load"]), r(x["loss"])] for x in sens["interference"]])
 
     # 9. Bloom heartbeat and pseudonyms
     save_csv("bloom.csv", ["tags", "false_positive_rate"], [[n, r(bloom.false_positive_rate(n), 5)] for n in range(0, 401, 5)])

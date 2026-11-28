@@ -130,3 +130,14 @@ def test_family_walk_end_to_end():
     assert child.segment == "sanjichhat" and parent.segment == "himkoti"
     assert not room.registry.forged_sos and not room.registry.stale_or_unknown
     assert len(room.wakes) == 2 and all(len(tok) == 8 for *_x, tok in room.wakes)
+
+
+
+def test_sos_far_from_the_last_sighting_is_raised_and_flagged():
+    """A genuine SOS replayed at a distant pole passes the MIC; it must still alarm, but be marked suspect."""
+    room = ControlRoom(registry())
+    f = parse_frame(build_frame(KEY, 100))
+    room.on_uplink(1.0, 20, FPORT_ARRIVALS, f.rolling_id + f.nonce + bytes([f.sealed[0], 60]))
+    events = room.on_uplink(5.0, 200, FPORT_SOS, build_frame(KEY, 100, flags=F_SOS) + bytes([60]))
+    kinds = [e.kind for e in events]
+    assert "SOS" in kinds and "SUSPECT" in kinds

@@ -132,3 +132,14 @@ def test_table_is_bounded():
     for i in range(20):
         p.on_advertisement(frame(i), -60.0, 0.0)
     assert len(p.table) == 8 and p.dropped_full == 12
+
+
+def test_sos_flood_from_unheard_pseudonyms_cannot_block_a_wearable_the_pole_knows():
+    """Review finding: a pole cannot check a MIC, so invented SOS frames could use up its budget of ten a minute."""
+    p = PoleEdgeFilter()
+    p.on_advertisement(frame(0), -60.0, 0.0)                  # band 0 is standing near the pole
+    flood = [frame(i, flags=F_SOS) for i in range(10, 40)]    # thirty pseudonyms this pole has never heard
+    sent = [p.on_advertisement(f, -50.0, 1.0 + 0.01 * k) for k, f in enumerate(flood)]
+    assert sum(u is not None for u in sent) == 10             # the budget for unheard pseudonyms is spent
+    up = p.on_advertisement(frame(0, flags=F_SOS), -60.0, 2.0)
+    assert up is not None and up.fport == FPORT_SOS           # the real band still gets through
