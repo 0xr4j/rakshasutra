@@ -36,9 +36,12 @@ whose 32-bit identifier and radio address change every 15 minutes, which carries
 and battery sealed from anyone without the key, and whose 32-bit AES-CMAC lets the server reject forged alarms. Each pole reports an arrival once, in chunks of at most 25 wearables, and summarises who is still present as a
 fixed 64-byte Bloom filter, so no frame exceeds the 222-byte limit however dense the crowd. \textbf{Nothing in this paper
 has been built or measured.} Every result is calculated from the stated model or simulated, by open code that reproduces
-each number. For a surge of 3,000 wearables in one gateway cell the model gives \LossRak\% uplink frame loss for the
-design as specified and \LossRakNd\% once departure lists are dropped, against \LossSingle\% for one uplink per
-arrival; a simulated SOS reaches the control room in a median of \SosMedian~s, and within 4~s in \SosFour\% of cases.
+each number. For a stress case of 3,000 wearables in one 60-pole gateway cell the model gives \LossRak\% uplink frame loss for
+the design as specified and \LossRakNd\% once departure lists are dropped, against \LossSingle\% for one uplink per
+arrival; in the planned layout of 32-pole cells with 5,000 wearables on the route it gives \DepLossNd\%, rising to at
+most \InterfSix\% if a gateway also hears its neighbours' poles; a simulated SOS reaches the control room in a median of \SosMedian~s, and within 4~s in \SosFour\% of cases when one
+pole forwards it and \SosFourThree\% when three do. A sensitivity analysis shows that the Bluetooth range, and with it
+the pole spacing, depends most on the unmeasured path-loss exponent under the roof.
 The audit behind revision 2 found six mechanisms of the first draft that do not work as specified and states the fix
 for each. Revision 3 closes two privacy faults that an outside review found in revision 2: a slot counter sent in
 clear, which linked a band's pseudonyms across slots, and a ``tether lost'' flag sent in clear, which told any listener
@@ -98,9 +101,19 @@ or when someone scans the band. \textbf{Cellular and satellite trackers} give co
 suffer sky blockage and multipath under steel shelters, depend on base stations that saturate in a surge, cost over
 INR~2,500 with a SIM, and last a day or two. \textbf{Crowd-sourced tags} are cryptographically careful
 \cite{heinrich} but need dense, connected smartphones. \textbf{Camera-based recognition} struggles with shawls, caps
-and dim shelters. \textbf{Earlier BLE-to-LoRaWAN proposals} forward raw beacon addresses and signal strengths through
-Class~A nodes \cite{augustin,adelantado}; in a dense crowd this exceeds payload limits, collides heavily, exposes a fixed
-address to anyone listening, and cannot deliver a timely downlink. Table~\ref{tab:compare} summarises.
+and dim shelters. \textbf{Bluetooth over a long-range network} is not new: Amazon Sidewalk relays Bluetooth devices
+over a sub-gigahertz network \cite{sidewalk}, and gateways that forward every beacon they hear, with its address and
+signal strength, as a LoRaWAN uplink are a common pattern. LoRaWAN's capacity under such traffic is well studied
+\cite{augustin,centenaro,adelantado,bor,georgiou}: pure-ALOHA access saturates quickly, and capture and the imperfect
+orthogonality of spreading factors \cite{croce} decide how much survives. Forwarding raw beacons in a dense crowd
+exceeds payload limits, collides heavily, exposes a fixed address to anyone listening, and through Class~A nodes cannot
+deliver a timely downlink. \textbf{Rotating pseudonyms} derived from a per-device key were used at scale by the
+Exposure Notification system \cite{gaen,dp3t}, with rotation every 10 to 20 minutes; Rakshasutra borrows the idea. Its
+known weakness also applies here: a rotating address is only as unlinkable as the other fields sent beside it and the
+timing of its rotation \cite{becker}. \textbf{Presence digests} other than Bloom filters, such as cuckoo filters
+\cite{cuckoo}, give a lower false-positive rate per bit and are an option for the heartbeat. \textbf{Crowd management}
+at Indian mass gatherings follows the national disaster authority's guide \cite{ndma}; Rakshasutra is meant to support
+the people who do that work, not replace them. Table~\ref{tab:compare} summarises.
 
 \begin{table}[htb]\centering\footnotesize
 \caption{How the approaches compare on a covered mountain route. Entries for Rakshasutra are design targets and
@@ -140,13 +153,14 @@ down. The received power at distance $d$ follows a log-distance model:
 \begin{equation}P_{rx}(d)=P_{tx}+G_{tx}+G_{rx}-PL(d_0)-10\,n\log_{10}(d/d_0)-L_{body}-X_\sigma,\label{eq:ble}\end{equation}
 with $P_{tx}=+8$~dBm, $PL(d_0{=}1\,\mathrm{m})=40.2$~dB, exponent $n=2.15$ under the roof, $L_{body}=14$~dB in a heavy
 crowd, and shadowing $X_\sigma\sim\mathcal N(0,\sigma^2)$, $\sigma=4.2$~dB. Antenna gains are taken as 0~dB. With
-Coded PHY ($S=8$, sensitivity $-103$~dBm) \cite{btcore} the margin at 50~m is \MarginFifty~dB, and 98\% of frames clear
+Coded PHY ($S=8$ \cite{btcore}, sensitivity $-103$~dBm, a first-draft design value to be checked against the ESP32-S3
+datasheet \cite{esp32s3}) the margin at 50~m is \MarginFifty~dB, and 98\% of frames clear
 the sensitivity out to \RangeCoded~m (\RangeOneM~m on 1M PHY). A pole above the roof with a $+4$~dBm, 1M PHY wearable
 reaches \RangeAbove~m.
 
 \textbf{LoRa above the roof.} One metre of RG-316 (0.9~dB) carries the SX1262 output through a gland to a 3~dBi whip
 above the ridge. With $P_{tx}=+14$~dBm, a gateway antenna of 5.8~dBi and an SX1302 sensitivity of $-126.5$~dBm at SF7, the
-maximum allowable path loss is \Mapl~dB. The paper does not fix a path-loss model for the valley, so no range is
+maximum allowable path loss is \Mapl~dB; the 3~dBi gain of the whip is left out as margin. The paper does not fix a path-loss model for the valley, so no range is
 claimed. As an indication, free-space loss plus one ridge of an assumed 20~dB leaves a margin of \MarginEightOver~dB at
 8~km with the whip above the roof, and $-$\MarginEightUnder~dB with an internal antenna below it.
 
@@ -158,6 +172,13 @@ one assumed 20~dB ridge.}\label{tab:link}
 
 \begin{figure}[htb]\centering\includegraphics[width=0.72\linewidth]{link}
 \caption{Share of frames above sensitivity against distance, from Eq.~\ref{eq:ble}.}\label{fig:link}\end{figure}
+
+\textbf{If the design values are wrong.} Each unmeasured value was moved across a plausible range, one at a time
+(\code{results/sensitivity\_range.csv}; the ranges are assumptions). The path-loss exponent matters most: from 1.8 to
+2.6 the 98\% Coded PHY range goes from \RangeLowN~m to \RangeHighN~m, and at the high end it no longer covers poles
+\DepSpacing~m apart. With every value at its unfavourable end at once it is \RangeWorst~m. The core-zone gate moves
+with body loss: \GateLowBody~m at 8~dB, \GateTrackM~m at 14~dB and \GateHighBody~m at 16~dB, so the gates must be
+calibrated on site. Measuring $n$, $L_{GI}$ and $L_{body}$ under a real shelter is therefore the first task.
 
 \section{Pseudonymous protocol}
 \subsection{Threats}
@@ -294,10 +315,13 @@ reports as its own. The appended signal-strength byte on port 10 is new in this 
 tell which of several poles that hear an SOS is nearest.
 
 \subsection{Capacity of a gateway cell}
-Consider $N$ wearables in a cell of $K=60$ poles, each reaching a new pole every $\tau=55$~s. A pole then sees Poisson
+Consider $N$ wearables in a cell of $K=60$ poles, each reaching a new pole every $\tau=55$~s. Both are stress
+values from the first draft: the planned layout has about 32 LoRa poles per gateway, and at 108~m spacing a walker
+reaches a new pole about every 86~s, so these choices overstate the traffic. A pole then sees Poisson
 arrivals at $N/(\tau K)$ per second and holds $N/K$ wearables on average. Table~\ref{tab:cap} gives the offered load
 and loss for four designs, with every stream of each design counted. A Monte Carlo simulation that puts every frame of
-an hour on air, \McFrames{} frames in all, agrees with the loss formula to within \McErr{} percentage points.
+an hour on air, \McFrames{} frames in all, agrees with the loss formula to within \McErr{} percentage points; the 95\% sampling uncertainty of each simulated
+loss is at most $\pm$\McCi{} points, so part of that gap is a small systematic difference, not noise.
 
 \begin{table}[htb]\centering\footnotesize
 \caption{Offered load $G$ and frame loss, in percent, as ``$G$ / loss'', for one 8-channel cell of 60 poles at SF7
@@ -315,10 +339,18 @@ lists once a cell holds more than about \BloomPays{} wearables. Third, the depar
 heartbeat saves. As specified the design carries \AirVsBatch\% more airtime than plain batching and loses \LossRak\% of
 frames. Without departure lists, inferring departure from the next arrival and the heartbeat, it carries
 \AirVsBatchNd\% less and loses \LossRakNd\%. Against one uplink per arrival the airtime falls by \AirRed\% as specified
-and by \AirRedNd\% without departure lists.
+and by \AirRedNd\% without departure lists. (That the first of these equals the loss of single-event forwarding in
+Table~\ref{tab:cap} is a coincidence of the numbers, checked.) Two of the baselines, single-event arrivals and plain
+batching with a raw heartbeat, need frames longer than 222 bytes at high density and could not be deployed as they
+stand; they are kept because they isolate what batching and the Bloom heartbeat each contribute.
 
 In the deployed layout a gateway serves about \DepPoles{} LoRa poles. With 5,000 wearables spread evenly over the route
 a cell holds \DepTags{} of them and loses \DepLoss\% of frames, or \DepLossNd\% without departure lists.
+LoRaWAN has no cells, though: a hilltop gateway may also hear poles that another gateway serves, on the same eight
+channels. If it hears two cells' traffic the loss without departure lists rises to \InterfTwo\%, and if it hears all
+six to \InterfSix\% (\code{results/interference.csv}). Capture, which lets the stronger of two colliding frames
+survive, is left out of these figures, so they are an upper bound, and the single-cell figures are not guaranteed to be
+pessimistic. Which gateways hear which poles needs a terrain survey.
 
 A filter of 512 bits with three probes gives \BloomFifty\% false positives with 50 wearables at a pole,
 \BloomHundred\% with 100 and \BloomThree\% with 300; it holds about \BloomCapFive{} at a 5\% error rate. The server
@@ -326,10 +358,14 @@ therefore uses a heartbeat only to confirm wearables it already places at that p
 can send a larger filter.
 
 \section{Alerts and moving people}
-\subsection{Why Class A is too slow}
-A Class~A design needs 15~s to batch an arrival, 90~s to confirm a separation, up to 60~s for a downlink window and 8~s
-to connect to the band: 173~s in the worst case. At 1.25~m/s a parent walks \ClassAWalk~m in that time, past several
-poles. Rakshasutra uses two layers instead.
+\subsection{Class A, B and C}
+The first draft argued that a Class~A design needs 15~s to batch an arrival, 90~s to confirm a separation, up to 60~s
+for a downlink window and 8~s to connect to the band: 173~s, in which a parent walks \ClassAWalk~m. That comparison is
+not fair. The batch and the confirmation are paid by Rakshasutra too (the simulated walk flags a separation after
+\WalkSepDelay~s); a Class~A pole that sends an uplink every 15~s has a downlink window within 15~s, not 60; it could
+broadcast a token without a Bluetooth connection; and Class~B \cite{lorawan} offers scheduled receive slots. The real
+gain of Class~C is the wait for a downlink, about a second against up to about 15~s, bought with a receiver that is
+always on, which a mains-powered pole can afford. Rakshasutra uses two layers.
 
 \subsection{Layer 1: a direct tether}
 At pairing the pad writes the band's next 96 identifiers, 384 bytes covering 24 hours, into the parent tag. The tag
@@ -369,7 +405,11 @@ alarm (simulated). Right: capture of a passenger at 20~km/h against the crowd ar
 Pressing the button sets the SOS bit and the 200~ms interval. A pole forwards the frame at once. Under a 3,000-wearable
 surge the first LoRa attempt is lost \SosFirstLoss\% of the time; a repeat follows at SF9 after an assumed 3~s. In
 simulation the alarm reaches the control room in a median of \SosMedian~s, within 4~s in \SosFour\% of cases, and
-within \SosPninefive~s in 95\%. On fibre poles, where the densest crowds are, 95\% arrive within \SosFiberP~s.
+within \SosPninefive~s in 95\% ($\pm$\SosFourCi{} points, 95\% confidence). These figures assume one pole forwards
+the alarm. Coded PHY carries far, and in the simulated walk seven poles heard one SOS; each forwards it on its own
+channel at its own moment. If the copies collide independently, three forwarding poles bring the first-attempt loss to
+\SosFirstLossThree\% and the share within 4~s to \SosFourThree\%. On fibre poles, where the densest crowds are, 95\%
+arrive within \SosFiberP~s.
 
 \subsection{Backend}
 Gateways and fibre poles publish to an MQTT broker; identity resolution and the graph distance run in memory; a worker
@@ -397,9 +437,13 @@ from the average current. That does not hold: 100~\textmu F behind 42~$\Omega$ h
 shorter than a 100~ms pulse, so the supply still falls to \DroopCap~V. Either the capacitor must be at least
 \CapNeed~\textmu F, or the pulse current must stay below \PulseMax~mA.
 
-\textbf{Choice of chip.} The first draft named the nRF52811 with $+8$~dBm output. That part is specified to $+4$~dBm;
+\textbf{Choice of chip.} The first draft named the nRF52811 with $+8$~dBm output. That part is specified to $+4$~dBm
+\cite{nordic};
 $+8$~dBm needs a part such as the nRF52820 or nRF52833. This is to be confirmed against the datasheets before the
-bill of materials is fixed, and the currents in Table~\ref{tab:power} re-derived for the chosen part.
+bill of materials is fixed, and the currents in Table~\ref{tab:power} re-derived for the chosen part. At $+4$~dBm the
+Coded PHY range would fall from \RangeCoded~m to about \RangeTxLow~m. The battery figures also use the cell's nominal
+620~mAh; pulses of 14 to 32~mA, and the cold, reduce what a CR2450 delivers, so they are an upper estimate until a cell
+is tested under the real pulse pattern.
 
 \section{Law, ethics and physical safety}\label{sec:law}
 \textbf{Data protection.} Section~9 of India's Digital Personal Data Protection Act, 2023 \cite{dpdp} requires
@@ -412,7 +456,11 @@ this paper does not settle, and it must be settled with counsel before any pilot
 records a guardian's consent at registration, keeps only a first name, a band identifier, a guardian's phone number
 and the card number, sends no personal data and no readable status over the air, and deletes location trails within
 24 to 72 hours of the band's return. Whoever holds $\Kmaster$ and the pairing table can follow every band, so the server
-must stay under the operator's control with the key in hardware, and its queries must be logged.
+must stay under the operator's control with the key in hardware, and its queries must be logged. Because the route lies in a security-sensitive region, the operator should also
+state who may query the system, under what authority, and how requests from other agencies are handled, and have the
+logs reviewed by someone outside the control room. Any pilot with children needs the approval of an ethics committee
+under the national guidelines for research involving children. Welded-shut bands are retired when their cell is spent;
+at the scale of this route that is a stream of lithium cells that must go to an authorised e-waste handler.
 
 \textbf{Kiosks.} Lookup kiosks in the phone-free zones respond only to the family's own card or parent tag, show only
 the members bound to it, do not search by name, lock after three failed scans, log every query and blank after 30~s.
@@ -420,6 +468,22 @@ the members bound to it, do not search by name, lock after three failed scans, l
 \textbf{Button cells.} A swallowed coin cell can cause severe internal burns \cite{iec}. The band is welded shut or
 closed with captive tool-only screws, has no battery door, and uses a non-porous strap that is disinfected between
 uses.
+
+\section{Limitations}
+\begin{itemize}
+\item \textbf{Nothing is measured.} Roof loss, path-loss exponent, body loss, shadowing and currents are design values;
+the sensitivity analysis of Section~3.2 shows how much the range depends on them.
+\item \textbf{The capacity model} is pure ALOHA in one isolated cell, without capture or downlink traffic. Leaving out
+capture makes it pessimistic; leaving out neighbouring cells makes it optimistic.
+\item \textbf{Bluetooth scanning in a dense crowd} is barely modelled: one collision formula on one primary channel.
+\item \textbf{The tether and the wake token} need synchronised scanning, which is not yet specified or simulated.
+\item \textbf{A genuine SOS can be replayed} within its slot window; the server raises it and flags an impossible jump.
+\item \textbf{A listener at a quiet pole} may pair an identifier that vanishes with one that appears at the same moment.
+\item \textbf{Cost} is an estimate for the wristband only (INR 225--235); poles, gateways, the server, operation and lost
+bands are not costed.
+\item \textbf{The route is schematic,} not a survey, and has no edges for the ropeway or helicopter services, whose
+passengers the speed check would flag.
+\end{itemize}
 
 \section{What changed since the first draft}\label{sec:audit}
 The first draft of this paper (October 2026) called the system SurakshaNet in its text and described its results as
@@ -479,6 +543,22 @@ for the Internet of Things,'' \emph{Sensors} 16(9):1466, 2016.
 Apple's crowd-sourced Bluetooth location tracking system,'' \emph{Proc.\ Privacy Enhancing Technol.}\ 2021(3):227--245.
 \bibitem{nordic} Nordic Semiconductor, \emph{nRF52811 Product Specification}.
 \bibitem{iec} IEC 60086-4, \emph{Primary batteries, Part 4: Safety of lithium batteries}.
+\bibitem{bor} M.~Bor, U.~Roedig, T.~Voigt, J.~M.~Alonso, ``Do LoRa low-power wide-area networks scale?'' \emph{Proc.\
+ACM MSWiM}, 2016.
+\bibitem{georgiou} O.~Georgiou, U.~Raza, ``Low power wide area network analysis: can LoRa scale?'' \emph{IEEE Wireless
+Commun.\ Lett.}\ 6(2), 2017.
+\bibitem{croce} D.~Croce, M.~Gucciardo, S.~Mangione, G.~Santaromita, I.~Tinnirello, ``Impact of LoRa imperfect
+orthogonality: analysis of link-level performance,'' \emph{IEEE Commun.\ Lett.}\ 22(4), 2018.
+\bibitem{becker} J.~K.~Becker, D.~Li, D.~Starobinski, ``Tracking anonymized Bluetooth devices,'' \emph{Proc.\ Privacy
+Enhancing Technol.}\ 2019(3).
+\bibitem{dp3t} C.~Troncoso et al., ``Decentralized privacy-preserving proximity tracing,'' arXiv:2005.12273, 2020.
+\bibitem{gaen} Apple and Google, \emph{Exposure Notification: Cryptography Specification}, 2020.
+\bibitem{sidewalk} Amazon, \emph{Amazon Sidewalk Privacy and Security Whitepaper}, 2020.
+\bibitem{cuckoo} B.~Fan, D.~G.~Andersen, M.~Kaminsky, M.~Mitzenmacher, ``Cuckoo filter: practically better than
+Bloom,'' \emph{Proc.\ ACM CoNEXT}, 2014.
+\bibitem{ndma} National Disaster Management Authority, Government of India, \emph{Managing Crowds at Events and Venues
+of Mass Gathering}, 2014.
+\bibitem{lorawan} LoRa Alliance, \emph{TS001-1.0.4 LoRaWAN L2 1.0.4 Specification}.
+\bibitem{esp32s3} Espressif Systems, \emph{ESP32-S3 Series Datasheet}.
 \end{thebibliography}
-\nocite{centenaro,nordic}
 \end{document}

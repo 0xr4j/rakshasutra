@@ -87,8 +87,8 @@ def numbers():
         # added for revision 3: sensitivity, interference, SOS diversity, confidence intervals
         "McCi": pct(S["montecarlo"]["max_ci95"]),
         "SosFourCi": pct(O["within_4s_ci95"], 1),
-        "SosFourThree": pct(S["sos_diversity"][2]["within_4s"], 0),
-        "SosFourSeven": pct(S["sos_diversity"][3]["within_4s"], 0),
+        "SosFourThree": pct(S["sos_diversity"][2]["within_4s"], 1),
+        "SosFourSeven": pct(S["sos_diversity"][3]["within_4s"], 1),
         "SosFirstLossThree": pct(S["sos_diversity"][2]["first_try_loss_all"], 1),
         "RangeWorst": f'{S["sensitivity"]["worst_range_m"]:.0f}',
         "RangeLowN": f'{next(t for t in S["sensitivity"]["tornado"] if t["parameter"] == "ble_exponent")["range_low_m"]:.0f}',
@@ -100,6 +100,8 @@ def numbers():
         "InterfTwo": pct(S["sensitivity"]["interference"][1]["loss"]),
         "InterfSix": pct(S["sensitivity"]["interference"][-1]["loss"]),
         "InterfOne": pct(S["sensitivity"]["interference"][0]["loss"]),
+        "DepSpacing": f'{S["sensitivity"]["spacing_m"]:.0f}',
+        "RangeTxLow": f'{next(t for t in S["sensitivity"]["tornado"] if t["parameter"] == "ble_tx_dbm")["range_low_m"]:.0f}',
     }
     with open(os.path.join(ROOT, "generated", "numbers.tex"), "w") as fh:
         fh.write("% Written by generated/make_numbers.py from results/summary.json. Do not edit.\n")
@@ -173,6 +175,10 @@ def audit_md(n):
         "`rakshasutra audit --results results/summary.json` to print it.", "",
         f"**{n['AuditTotal']} claims: {n['AuditRep']} reproduced, {n['AuditDiff']} differ, {n['AuditFix']} need a design "
         f"fix, {n['AuditOpen']} are open.** Nothing here has been measured; every value is calculated or simulated.", "",
+        "**The rule for a verdict is fixed in code** (`src/rakshasutra/audit.py`): a number is *reproduced* if the model is",
+        "within 1% of the first draft's figure, or within 5% for the three Bluetooth ranges, which the first draft read",
+        "off a curve; otherwise it *differs*. The Section column gives the first draft's section numbers, since that is",
+        "the document audited; revision 3 of the paper is numbered differently.", "",
         "| | Section | Claim | First draft | This model | Verdict |", "|---|---|---|---|---|---|"]
     for e in AUDIT:
         lines.append(f"| {e['id']} | {e['section']} | {e['claim']} | {e['paper']} | {e['model']} {e['unit']} | "

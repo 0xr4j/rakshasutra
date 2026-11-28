@@ -7,6 +7,11 @@ numbers. This file is written by `generated/make_numbers.py` from `results/audit
 
 **42 claims: 16 reproduced, 16 differ, 6 need a design fix, 4 are open.** Nothing here has been measured; every value is calculated or simulated.
 
+**The rule for a verdict is fixed in code** (`src/rakshasutra/audit.py`): a number is *reproduced* if the model is
+within 1% of the first draft's figure, or within 5% for the three Bluetooth ranges, which the first draft read
+off a curve; otherwise it *differs*. The Section column gives the first draft's section numbers, since that is
+the document audited; revision 3 of the paper is numbered differently.
+
 | | Section | Claim | First draft | This model | Verdict |
 |---|---|---|---|---|---|
 | A01 | V-A | Time on air, SOS frame (15 B, SF7) | 66.82 | 66.82 ms | ✅ reproduced |

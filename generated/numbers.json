@@ -98,8 +98,8 @@
  "LossRakNdFrac": "0.213",
  "McCi": "0.6",
  "SosFourCi": "0.1",
- "SosFourThree": "100",
- "SosFourSeven": "100",
+ "SosFourThree": "99.9",
+ "SosFourSeven": "100.0",
  "SosFirstLossThree": "1.2",
  "RangeWorst": "23",
  "RangeLowN": "475",
@@ -110,5 +110,7 @@
  "TetherGateHighBody": "24",
  "InterfTwo": "14.1",
  "InterfSix": "36.7",
- "InterfOne": "7.3"
+ "InterfOne": "7.3",
+ "DepSpacing": "108",
+ "RangeTxLow": "113"
 }

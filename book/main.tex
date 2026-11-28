@@ -24,6 +24,7 @@
 \renewcommand{\floatpagefraction}{0.8}
 \newcommand{\hook}[1]{{\noindent\fontsize{13}{19}\selectfont\itshape\color{rsmuted}#1\par}\vspace{12pt}}
 \newcommand{\lbl}[1]{\textsf{\footnotesize\color{rsmuted}[#1]}}
+\newcommand{\rcite}[1]{~\ref{r:#1}}
 \begin{document}
 \frontmatter
 % ------------------------------------------------------------------ cover
@@ -149,7 +150,7 @@ answer one question quickly: \emph{where on the path is this person now?}
 
 \section{Four constraints}
 \textbf{No usable phone network.} Cellular networks on the route are congested during festivals and shadowed by ridges.
-A tracker that reports over a SIM cannot be relied on. Consumer Bluetooth tags do not report at all by themselves: they
+A tracker that reports over a SIM cannot be relied on. Consumer Bluetooth tags do not report at all by themselves\rcite{heinrich}: they
 are located when a stranger's phone hears them and uploads the sighting, which needs both the phone and its data
 connection.
 
@@ -179,12 +180,20 @@ Privacy & Static ID & SIM & Rotating key & None & Rotating pseudonym\\
 Battery & None & 1--2 days & About a year & Months & \LifeColdCoded--\LifeWarmCoded{} months\\
 \bottomrule\end{tabular}\end{table}
 
-The fifth column deserves a word. Combining Bluetooth beacons with LoRaWAN is not new. The usual scheme forwards each
-beacon a relay hears, with its address and signal strength, as a LoRaWAN uplink. With a few dozen beacons this works.
-With thousands it fails in three ways at once, and each failure shapes a chapter of this book: the beacon's fixed
+The fifth column deserves a word. Combining Bluetooth beacons with a long-range radio is not new: Amazon Sidewalk
+relays Bluetooth devices over a sub-gigahertz network\rcite{sidewalk}, and gateways that forward each beacon a relay
+hears, with its address and signal strength, as a LoRaWAN uplink are a common pattern. With a few dozen beacons this
+works. LoRaWAN's own capacity limits are well studied\rcite{augustin}\rcite{centenaro}\rcite{adelantado}\rcite{bor}%
+\rcite{georgiou}, and with thousands of beacons the forwarding scheme fails in three ways at once, and each failure shapes a chapter of this book: the beacon's fixed
 address lets anyone follow it (Chapter~\ref{ch:frame}); the uplinks collide and overflow the payload limit
 (Chapters~\ref{ch:air} and~\ref{ch:edge}); and the reply path is too slow to reach someone who is walking
 (Chapter~\ref{ch:move}).
+
+Rotating pseudonyms derived from a per-device key were used at scale by the Exposure Notification
+system\rcite{gaen}\rcite{dp3t}; Chapter~\ref{ch:frame} borrows the idea, and also its known weakness: a rotating
+address is only as unlinkable as the other fields sent beside it\rcite{becker}. Crowd management at Indian mass
+gatherings is guided by the national disaster authority's handbook\rcite{ndma}, which this design is meant to support,
+not replace.
 
 \section{Questions this book answers}
 \begin{enumerate}
@@ -310,7 +319,7 @@ everything after it is new. The command \code{rakshasutra frame --key 000102\ldo
 \subsection*{Encodings the first draft left open}
 The paper wrote $\operatorname{Trunc}_{32}$ and ``$\texttt{0x01}\,\|\,c$'' without saying which bytes. An
 implementation must choose, and two implementations must choose alike. The reference code fixes: truncation keeps the
-\emph{leading} bytes of the CMAC, as RFC~4493 does; the counter enters each CMAC as two little-endian bytes; and the
+\emph{leading} bytes of the CMAC, as RFC~4493 does\rcite{rfc4493}; the counter enters each CMAC as two little-endian bytes; and the
 address is the first six CMAC bytes with the two most significant bits cleared, which is what marks a non-resolvable
 private address in Bluetooth. These are listed as \textsc{defined} in the parameter table of
 Appendix~\ref{app:params}.
@@ -423,6 +432,18 @@ above a gate: $-75$~dBm on the tracks, $-65$~dBm in the hubs. By Eq.~\ref{eq:pl}
 866~MHz, and the exponent $n$ under the roof. All can be measured in an afternoon with two development boards and a
 tape measure under any GI shed. Until they are, treat every range here as a hypothesis.\end{finding}
 
+\section{If the design values are wrong}
+How much does that hypothesis carry? The repository moves each unmeasured value across a plausible range, one at a
+time, and records the Coded PHY range at 98\% delivery (\code{results/sensitivity\_range.csv}). The exponent $n$
+matters most: from 1.8 to 2.6 the range goes from \RangeLowN~m to \RangeHighN~m, and at the high end it no longer
+covers poles \DepSpacing~m apart. Body loss, shadowing, transmit power and sensitivity each move it less. With every
+value at its unfavourable end at once the range is \RangeWorst~m. \lbl{calculated, ranges assumed}
+
+The gate that defines ``here'' moves too. At the paper's 14~dB of body loss the $-75$~dBm gate sits at \GateTrackM~m;
+with 8~dB it is \GateLowBody~m and with 16~dB \GateHighBody~m. The tether's 30~m gate moves from \TetherGateLowBody~m
+to \TetherGateHighBody~m over the same range. A crowd that thins or thickens changes what a pole calls its own
+stretch by a factor of two. Both gates should be calibrated on site, not taken from Eq.~\ref{eq:pl}.
+
 % ====================================================================================================
 \chapter{Airtime}\label{ch:air}
 \hook{Every report costs milliseconds on a shared channel. Count them.}
@@ -443,7 +464,7 @@ own calculation agrees to a microsecond. At SF9 the SOS frame takes \ToaSosNine~
 
 \section{Collisions}
 Poles do not coordinate. Each transmits when it has something to send, on a channel picked at random. This is the
-\emph{pure ALOHA} scheme, and its arithmetic is short. Suppose frames of length $T$ start at random at rate $\lambda$
+\emph{pure ALOHA} scheme\rcite{abramson}, and its arithmetic is short. Suppose frames of length $T$ start at random at rate $\lambda$
 per second on one channel. A given frame is destroyed if another starts in the $T$ seconds before it or the $T$ seconds
 during it: a window of $2T$. The number of such starts is Poisson with mean $2\lambda T$, so the frame survives with
 probability $e^{-2\lambda T}$. Writing $G=\lambda T$ for the offered load,
@@ -459,7 +480,7 @@ the time while the short SOS frame is lost \SosFirstLoss\% of the time.
 Two real effects are left out, and both help: a strong frame can survive a weak one (capture), and different
 spreading factors interfere only partly. The losses in this book are therefore pessimistic.
 
-A note on rules. The first draft spoke of duty-cycle limits. The LoRaWAN regional parameters for IN865 set a maximum
+A note on rules. The first draft spoke of duty-cycle limits. The LoRaWAN regional parameters for IN865\rcite{rp002} set a maximum
 payload and transmit power but, unlike the European band, no duty cycle. The binding limits here are the 222-byte
 payload and the collisions themselves.
 
@@ -516,7 +537,9 @@ of each design at 3,000 wristbands, by stream.}\label{fig:capb}\end{figure}
 A formula for collisions deserves a check that does not use the formula. The simulator gives every pole its real
 timers, with random phases and jitter, draws its arrivals, puts every frame on a random channel, and marks as lost any
 two that overlap. Over one simulated hour per case, \McFrames{} frames in all, the simulated loss stays within
-\McErr{} percentage points of the formula in every case. \lbl{simulated}
+\McErr{} percentage points of the formula in every case. The sampling uncertainty
+of each simulated loss is at most $\pm$\McCi{} points (95\%), so part of that gap is a small systematic difference
+between the formula and the timers, not noise. \lbl{simulated}
 
 \section{What the table says}
 \begin{table}[htb]\centering\footnotesize\caption{Frame loss, first draft against this model, for 500 / 1,000 / 2,000 /
@@ -546,17 +569,25 @@ poles on six gateways a cell has about \DepPoles{} poles, and with 5,000 wristba
 \DepTags{}. The loss is then \DepLoss\%, or \DepLossNd\% without departure lists; the first draft said ``well below
 6\%''.
 
+\textbf{But a cell is not walled off.} LoRaWAN has no cells: a gateway on a hilltop may hear poles that another
+gateway serves, all on the same eight channels. If it hears the traffic of two cells, the loss without departure
+lists rises from \InterfOne\% to \InterfTwo\%; if it hears all six, to \InterfSix\% (\code{results/interference.csv}).
+These figures leave out capture, by which the stronger of two colliding frames usually survives, so they are an upper
+bound; the isolated-cell figures above are therefore not guaranteed to be pessimistic. Which gateway hears which pole
+is a matter for a terrain survey. \lbl{calculated}
+
 \textbf{What a lost frame costs.} Reports are unconfirmed. A lost chunk hides up to 25 arrivals at one pole; the
 wristbands are seen again at the next pole about 55~s later. The chance of missing someone at $k$ poles in a row falls
 as the $k$-th power of the chunk loss: with \LossChunk\% chunk loss, about one in nine is missed twice running.
 
 \section{The Bloom filter in detail}
-A Bloom filter is a row of bits, here 512. To add an item, hash it to $k=3$ positions and set those bits. To ask
+A Bloom filter\rcite{bloom} is a row of bits, here 512. To add an item, hash it to $k=3$ positions and set those bits. To ask
 whether an item is present, check its three bits. If any is clear the item is certainly absent. If all are set it is
 \emph{probably} present: other items may have set them. After $n$ items a given bit is still clear with probability
 $e^{-kn/m}$, so
 \begin{equation}P_{false}=\bigl(1-e^{-3n/512}\bigr)^3.\end{equation}
-The three positions come from two hashes, $h_1+j\,h_2$ for $j=0,1,2$, which is as good as three independent hashes for
+The three positions come from two hashes, $h_1+j\,h_2$ for $j=0,1,2$, which is as good as three independent
+hashes\rcite{kirsch} for
 this purpose. The reference fixes the variants the paper left open: CRC-16/CCITT-FALSE for $h_1$ and 32-bit FNV-1a
 for $h_2$.
 \begin{figure}[htb]\centering\includegraphics[width=0.74\linewidth]{bloom}\caption{False positives of the 64-byte
@@ -581,9 +612,17 @@ A LoRaWAN Class~A device listens only briefly after each of its own transmission
 Class~A pole the server must wait for the pole's next uplink. Add up the worst case: 15~s for the arrival batch, 90~s
 to be sure the separation is real, up to 60~s for the downlink window, and 8~s for the pole to open a Bluetooth
 connection to the wristband. That is 173~s. At 1.25~m/s a person walks \ClassAWalk~m in 173~s. By the time the pole
-tries to connect, the person is two poles further on. The alert fails every time.
+tries to connect, the person is two poles further on.
 
-\section{Layer 1: the tether}
+That sum, taken from the first draft, is not a fair comparison, and the review of revision~2 said so. The 15~s batch
+and the 90~s confirmation are paid by Rakshasutra too: the server here flags the separation in the walk of
+Chapter~\ref{ch:server} after \WalkSepDelay~s. A Class~A pole that sends an uplink every 15~s gets a downlink window
+within 15~s, not 60; it could broadcast a token without a Bluetooth connection just as a Class~C pole does; and
+LoRaWAN's Class~B\rcite{lorawan}, with scheduled receive slots, sits between the two. The real difference is the wait
+for a downlink: up to about 15~s for Class~A against about a second for Class~C, bought with a receiver that is always
+on, which a mains-powered pole can afford.
+
+\section{Layer 1: the tether}\label{sec:tether}
 The first layer needs no network. At pairing, the pad copies the child band's next 96 identifiers, 24 hours' worth and
 384 bytes, into the parent tag. The tag listens for them. Four misses in a row, and it sounds its own buzzer.
 
@@ -646,8 +685,8 @@ $e^{-2n\times1.17/800}$.
 \caption{Left: the tether, with the child beside the parent \lbl{simulated}. The dip to zero false alarms between 400
 and 800~ms is a beat between the 5~s and 800~ms periods and should not be relied on. Right: capture of a passenger
 \lbl{calculated, with a Monte Carlo check}.}\end{figure}
-The capture rate is \EvCap\% with 150 other wristbands in range of the pole, the figure closest to the first draft's
-99.4\%, and \EvCapDense\% with 300. It is not a single number: it falls as the crowd grows. This simple collision
+The first draft gave 99.4\% without saying for how many wristbands. The model gives \EvCap\% with 150 others in range
+of the pole and \EvCapDense\% with 300; the audit compares the first draft's figure with the 150 case. It is not a single number: it falls as the crowd grows. This simple collision
 model also ignores how an ESP32 scanner follows extended advertisements onto secondary channels, which will cost
 something more. Scanner capacity in a dense crowd is the second thing to measure.
 
@@ -663,6 +702,12 @@ is \SosMedian~s; \SosFour\% of alarms arrive within 4~s; 95\% within \SosPninefi
 The first draft promised ``sub-4-second'' latency in its abstract and ``sub-5-second'' in its conclusion. What the
 model supports is: usually half a second, and within four seconds about nine times in ten under the worst surge.
 Giving SOS its own channel, kept clear of routine traffic, would close most of the gap and is worth one of the eight.
+
+Those figures assume one pole forwards each alarm. Coded PHY carries far, and in the walk of Chapter~\ref{ch:server}
+seven poles heard the same SOS; each forwards it on its own channel at its own moment. If the copies collide
+independently, an alarm is lost only when all of them are. With three forwarding poles the first attempt fails
+\SosFirstLossThree\% of the time and \SosFourThree\% of alarms arrive within 4~s; with seven, \SosFourSeven\% of the simulated alarms. The
+uncertainty of these simulated shares is about $\pm$\SosFourCi{} points (95\%). \lbl{simulated}
 
 % ====================================================================================================
 \chapter{Power}\label{ch:power}
@@ -721,7 +766,8 @@ For the supply to stay above 1.70~V through a 100~ms pulse the time constant mus
 safe with no capacitor at all. A piezo buzzer and a more modest LED fit under that.
 
 \section{Which chip}
-The first draft specified the nRF52811 transmitting at $+8$~dBm. That chip's specified maximum is $+4$~dBm. Parts in
+The first draft specified the nRF52811 transmitting at $+8$~dBm. That chip's specified maximum is
+$+4$~dBm\rcite{nordic}. Parts in
 the same family that reach $+8$~dBm, such as the nRF52820 and nRF52833, draw about the 14~mA the table assumes. This
 must be confirmed against the datasheets, and it matters twice: 4~dB less power shortens the Coded PHY range from
 \RangeCoded~m to about 113~m, and a different chip changes every current in the table. It is listed as open in the
@@ -735,7 +781,7 @@ Number the poles along the path and it is tempting to measure separation by subt
 forks, that is wrong. The route is a graph: poles are vertices, adjacent poles are joined by edges weighted with their
 distance in metres, and the separation of two people is the shortest path between their poles,
 \begin{equation}d_G(p_a,p_b)=\min_{\pi}\sum_{e\in\pi}w(e),\end{equation}
-found by Dijkstra's algorithm. In the model the last pole of the Himkoti track is number 173 and the first pole of the
+found by Dijkstra's algorithm\rcite{dijkstra}. In the model the last pole of the Himkoti track is number 173 and the first pole of the
 Sanjichhat track is 174. They are \BranchExample~km apart. The graph has 255 vertices; all distances from one pole take
 a fraction of a millisecond.
 
@@ -756,7 +802,9 @@ replays it.
 
 The \WalkSepDelay~s deserve a comment. The server only alerts at 200~m of separation, and its picture of where
 people are is as coarse as the pole spacing, 108~m on the tracks. Two people must be two poles apart before the
-alert can fire. This is what Layer~1 is for: the tether would have noticed within 20~s.
+alert can fire. This is what Layer~1 is for: a working tether would notice sooner, but the tether as specified does
+not work (Section~\ref{sec:tether}), and the fix has not yet been specified or simulated, so no time is claimed for
+it here.
 
 \section{The backend}
 The white paper specifies an MQTT broker to absorb bursts, in-memory resolution, and batched writes to a time-series
@@ -766,14 +814,15 @@ deployed system would have Redis. It exists to pin down behaviour, not performan
 % ====================================================================================================
 \chapter{Privacy, law and physical safety}\label{ch:law}
 \hook{A system that follows children has to be harder on itself than the law requires.}
-\textbf{Consent and minimisation.} India's Digital Personal Data Protection Act, 2023 requires, in Section~9,
+\textbf{Consent and minimisation.} India's Digital Personal Data Protection Act, 2023\rcite{dpdp} requires, in Section~9,
 verifiable consent from a parent or guardian before a child's personal data are processed, and prohibits tracking or
 behavioural monitoring of children and advertising targeted at them. Rakshasutra's purpose is the narrow one of
 safety during a visit. Consent is recorded at registration. The server stores a first name, the band's identifier, a
 guardian's phone number and the card number. No personal data are broadcast: an advertisement contains a pseudonym, a
-nonce, the SOS bit, sealed status and battery bytes that only the server can read, and a signature. Location trails are deleted within 24 to 72 hours of the band's return. Whether
-this use falls within an exemption or needs explicit handling under the Act's rules is a legal question to settle
-with counsel before any pilot; this book does not settle it.
+nonce, the SOS bit, sealed status and battery bytes that only the server can read, and a signature. Location trails are deleted within 24 to 72 hours of the band's return. The Digital Personal Data Protection Rules, 2025\rcite{dpdprules} exempt certain classes of data fiduciary and
+certain purposes, child safety among them, from parts of Section~9. Whether a shrine authority running this system
+falls within an exemption is a legal question to settle with counsel before any pilot; this book does not settle it.
+Any pilot that involves children also needs the approval of an ethics committee.
 
 \textbf{Who can look someone up.} Kiosks in the phone-free zones answer only to the family's own card or parent tag,
 and show only the members bound to it. There is no search by name. A kiosk locks after three failed scans, logs every
@@ -785,12 +834,13 @@ pairing table can follow every wristband. The design assumes an on-premise serve
 control, with the key in hardware.
 
 \textbf{Button cells.} A coin cell swallowed by a small child can cause severe internal burns within hours. IEC
-60086-4 covers the safety of lithium cells. The band is ultrasonically welded or closed with captive tool-only screws,
+60086-4\rcite{iec} covers the safety of lithium cells. The band is ultrasonically welded or closed with captive tool-only screws,
 has no battery door, and is retired, not opened, when its cell is spent. The strap is non-porous and is disinfected
 between uses.
 
 \textbf{Radio rules.} The 865--867~MHz band is licence-exempt in India for low-power devices within the limits set by
-the Wireless Planning and Coordination Wing. Any deployment needs type-approved radios within those limits.
+the Wireless Planning and Coordination
+Wing\rcite{wpc}. Any deployment needs type-approved radios within those limits.
 
 % ====================================================================================================
 \chapter{The audit}\label{ch:audit}
@@ -798,7 +848,10 @@ the Wireless Planning and Coordination Wing. Any deployment needs type-approved 
 The first draft of White Paper WP-01 was written in October 2026. Its title called the system Rakshasutra and its text
 called it SurakshaNet; it described its results as ``empirical'' and spoke of ``field propagation measurements''.
 There were none. For the revised paper and this book, each number that can be checked by calculation was recomputed
-by the code in the repository, using the paper's own equations and parameters.
+by the code in the repository, using the paper's own equations and parameters. The rule for a verdict was fixed in
+the code before the comparison: \emph{reproduced} if the model is within 1\% of the first draft's figure, or within
+5\% for the three Bluetooth ranges, which the first draft read off a curve; otherwise \emph{differs}. Section
+labels in the table are the first draft's.
 
 \begin{center}\renewcommand{\arraystretch}{1.3}\begin{tabular}{@{}lrp{0.62\linewidth}@{}}\toprule
 Verdict & Count & Meaning\\\midrule
@@ -830,8 +883,13 @@ a saved result no longer matches the code.
 design values. Every range and every lifetime depends on them.
 \item \textbf{The route is schematic.} Zone lengths are the white paper's. Pole positions, altitudes within a zone and
 the split of zone~4 are assumed. It is not a survey.
-\item \textbf{The capacity model is simple.} Poisson movement, pure ALOHA, no capture, one spreading factor. It is
-pessimistic about collisions and silent about gateway limits and downlink traffic.
+\item \textbf{The capacity model is simple.} Poisson movement, pure ALOHA, no capture, one spreading factor, one
+isolated cell. Leaving out capture makes it pessimistic; leaving out neighbouring cells makes it optimistic
+(Chapter~\ref{ch:edge}). It is silent about gateway limits and downlink traffic.
+\item \textbf{The design values are unmeasured, and the conclusions depend on them.} With an exponent of 2.6 under the
+roof, Coded PHY no longer reaches the next pole.
+\item \textbf{A genuine SOS can be replayed} within its slot window. The server raises it and flags it when it implies
+an impossible jump. A fresh value in each SOS frame would close this; it is planned.
 \item \textbf{Bluetooth capacity is barely modelled.} One collision formula on one primary channel. A real scanner
 following extended advertisements in a crowd of hundreds will do worse.
 \item \textbf{Layer~2 latency is not modelled}, and the wearable's scan for wake tokens has the tether's problem.
@@ -867,7 +925,9 @@ repository's issue tracker has a form for offering data or field access.
 Every number the models use, with its status. \textsc{paper}: a design value from the white paper, not measured.
 \textsc{standard}: fixed by a specification. \textsc{defined}: an encoding this work had to fix. \textsc{assumed}: no
 source; chosen so that a calculation can run. There are \Nparams{} parameters, of which \Nassumed{} are assumed and
-\Ndefined{} defined here. The same table is \code{data/params.csv}.
+\Ndefined{} defined here. The same table is \code{data/params.csv}. Sources such as ``WP-01 Sec.~VI-C'' or
+``Table~V'' refer to the first draft of the white paper (October 2026), whose design values these are; revision~3 of
+the white paper is numbered differently.
 
 {\scriptsize\TableParams}
 
@@ -915,30 +975,48 @@ writes; the saved results and the audit match a fresh calculation.
 \chapter*{References}
 \addcontentsline{toc}{chapter}{References}
 \begin{enumerate}[leftmargin=2em,label={[\arabic*]},itemsep=3pt]\small
-\item LoRa Alliance. \emph{RP002-1.0.4 LoRaWAN Regional Parameters}. 2022.
-\item Semtech. \emph{LoRa Modem Designer's Guide}, AN1200.13.
-\item J.~Song, R.~Poovendran, J.~Lee, T.~Iwata. The AES-CMAC algorithm. RFC~4493, IETF, 2006.
-\item National Institute of Standards and Technology. \emph{Advanced Encryption Standard}, FIPS~197.
-\item Bluetooth SIG. \emph{Bluetooth Core Specification}, version 5.1, 2019.
-\item B.~H.~Bloom. Space/time trade-offs in hash coding with allowable errors. \emph{Communications of the ACM}
+\item\label{r:rp002} LoRa Alliance. \emph{RP002-1.0.4 LoRaWAN Regional Parameters}. 2022.
+\item\label{r:semtech} Semtech. \emph{LoRa Modem Designer's Guide}, AN1200.13.
+\item\label{r:rfc4493} J.~Song, R.~Poovendran, J.~Lee, T.~Iwata. The AES-CMAC algorithm. RFC~4493, IETF, 2006.
+\item\label{r:fips197} National Institute of Standards and Technology. \emph{Advanced Encryption Standard}, FIPS~197.
+\item\label{r:btcore} Bluetooth SIG. \emph{Bluetooth Core Specification}, version 5.1, 2019.
+\item\label{r:bloom} B.~H.~Bloom. Space/time trade-offs in hash coding with allowable errors. \emph{Communications of the ACM}
 13(7):422--426, 1970.
-\item A.~Kirsch, M.~Mitzenmacher. Less hashing, same performance: building a better Bloom filter. \emph{Random
+\item\label{r:kirsch} A.~Kirsch, M.~Mitzenmacher. Less hashing, same performance: building a better Bloom filter. \emph{Random
 Structures and Algorithms} 33(2):187--218, 2008.
-\item N.~Abramson. The ALOHA system: another alternative for computer communications. \emph{Proc.\ AFIPS Fall Joint
+\item\label{r:abramson} N.~Abramson. The ALOHA system: another alternative for computer communications. \emph{Proc.\ AFIPS Fall Joint
 Computer Conference}, 1970.
-\item Government of India. \emph{The Digital Personal Data Protection Act, 2023} (No.~22 of 2023).
-\item Wireless Planning and Coordination Wing, Government of India. Rules for low-power equipment in the 865--867~MHz
+\item\label{r:dpdp} Government of India. \emph{The Digital Personal Data Protection Act, 2023} (No.~22 of 2023).
+\item\label{r:wpc} Wireless Planning and Coordination Wing, Government of India. Rules for low-power equipment in the 865--867~MHz
 band.
-\item A.~Augustin, J.~Yi, T.~Clausen, W.~M.~Townsley. A study of LoRa: long range and low power networks for the
+\item\label{r:augustin} A.~Augustin, J.~Yi, T.~Clausen, W.~M.~Townsley. A study of LoRa: long range and low power networks for the
 Internet of Things. \emph{Sensors} 16(9):1466, 2016.
-\item M.~Centenaro, L.~Vangelista, A.~Zanella, M.~Zorzi. Long-range communications in unlicensed bands: the rising
+\item\label{r:centenaro} M.~Centenaro, L.~Vangelista, A.~Zanella, M.~Zorzi. Long-range communications in unlicensed bands: the rising
 stars in the IoT and smart city scenarios. \emph{IEEE Wireless Communications} 23(5):60--67, 2016.
-\item F.~Adelantado, X.~Vilajosana, P.~Tuset-Peiro, B.~Martinez, J.~Melia-Segui, T.~Watteyne. Understanding the
+\item\label{r:adelantado} F.~Adelantado, X.~Vilajosana, P.~Tuset-Peiro, B.~Martinez, J.~Melia-Segui, T.~Watteyne. Understanding the
 limits of LoRaWAN. \emph{IEEE Communications Magazine} 55(9):34--40, 2017.
-\item A.~Heinrich, M.~Stute, T.~Kornhuber, M.~Hollick. Who can find my devices? Security and privacy of Apple's
+\item\label{r:heinrich} A.~Heinrich, M.~Stute, T.~Kornhuber, M.~Hollick. Who can find my devices? Security and privacy of Apple's
 crowd-sourced Bluetooth location tracking system. \emph{Proceedings on Privacy Enhancing Technologies} 2021(3):227--245.
-\item E.~W.~Dijkstra. A note on two problems in connexion with graphs. \emph{Numerische Mathematik} 1:269--271, 1959.
-\item Nordic Semiconductor. \emph{nRF52811 Product Specification}.
-\item IEC 60086-4. \emph{Primary batteries, Part 4: Safety of lithium batteries}.
+\item\label{r:dijkstra} E.~W.~Dijkstra. A note on two problems in connexion with graphs. \emph{Numerische Mathematik} 1:269--271, 1959.
+\item\label{r:nordic} Nordic Semiconductor. \emph{nRF52811 Product Specification}.
+\item\label{r:iec} IEC 60086-4. \emph{Primary batteries, Part 4: Safety of lithium batteries}.
+\item\label{r:dpdprules} Ministry of Electronics and Information Technology, Government of India. \emph{The Digital
+Personal Data Protection Rules, 2025}, notified November 2025, Fourth Schedule.
+\item\label{r:bor} M.~Bor, U.~Roedig, T.~Voigt, J.~M.~Alonso. Do LoRa low-power wide-area networks scale?
+\emph{Proc.\ ACM MSWiM}, 2016.
+\item\label{r:georgiou} O.~Georgiou, U.~Raza. Low power wide area network analysis: can LoRa scale? \emph{IEEE
+Wireless Communications Letters} 6(2), 2017.
+\item\label{r:croce} D.~Croce, M.~Gucciardo, S.~Mangione, G.~Santaromita, I.~Tinnirello. Impact of LoRa imperfect
+orthogonality: analysis of link-level performance. \emph{IEEE Communications Letters} 22(4), 2018.
+\item\label{r:becker} J.~K.~Becker, D.~Li, D.~Starobinski. Tracking anonymized Bluetooth devices. \emph{Proceedings on
+Privacy Enhancing Technologies} 2019(3).
+\item\label{r:dp3t} C.~Troncoso et al. Decentralized privacy-preserving proximity tracing. arXiv:2005.12273, 2020.
+\item\label{r:gaen} Apple and Google. \emph{Exposure Notification: Cryptography Specification}, 2020.
+\item\label{r:sidewalk} Amazon. \emph{Amazon Sidewalk Privacy and Security Whitepaper}, 2020.
+\item\label{r:cuckoo} B.~Fan, D.~G.~Andersen, M.~Kaminsky, M.~Mitzenmacher. Cuckoo filter: practically better than
+Bloom. \emph{Proc.\ ACM CoNEXT}, 2014.
+\item\label{r:ndma} National Disaster Management Authority, Government of India. \emph{Managing Crowds at Events and
+Venues of Mass Gathering}, 2014.
+\item\label{r:lorawan} LoRa Alliance. \emph{TS001-1.0.4 LoRaWAN L2 1.0.4 Specification} (device classes A, B and C).
 \end{enumerate}
 \end{document}

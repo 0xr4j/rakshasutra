@@ -8,6 +8,11 @@ verdict:
   differs      the model gives a different number; the revised paper uses the model's
   design fix   the mechanism does not work as first specified; the fix is stated
   open         cannot be checked by calculation; needs a datasheet check or a measurement
+
+The rule for "reproduced" is fixed in advance and applied by code, not by judgement: a number is
+reproduced if the model is within 1% of the first draft's figure (relative), or within 5% for the
+three Bluetooth ranges, which the first draft read off a curve. Anything further away "differs".
+Section labels (III-B, VI-C, ...) are the section numbers of the first draft, which is what is audited.
 """
 from __future__ import annotations
 
