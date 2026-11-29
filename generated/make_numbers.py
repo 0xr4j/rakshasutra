@@ -65,6 +65,7 @@ def numbers():
     L, P_, T, E, O, B, W = S["link"], S["power"], S["tether"], S["ev"], S["sos"], S["bloom"], S["walk"]
     pct = lambda x, n=1: f"{100 * x:.{n}f}"   # noqa: E731
     EM = S["emergency"]
+    SY, SC, SG = S["sync"], S["sos_channel"], S["signed"]
     GS = {r["spacing_m"]: r for r in EM["guard_sweep"]}
     MS = {r["spacing_m"]: r for r in EM["medical_sweep"]}
     n = {
@@ -210,6 +211,24 @@ def numbers():
         "EmAckMean": f'{P["responder_ack_mean_s"]:.0f}', "EmSpeed": f'{P["responder_speed_mps"]:.1f}',
         "EmHold": f'{P["sos_hold_s"]:.0f}', "EmSecond": f'{P["sos_second_within_s"]:.0f}',
         "EmCancel": f'{P["fall_cancel_s"]:.0f}', "EmStill": f'{P["fall_still_s"]:.0f}',
+        # listening in step, the SOS channel, signed sightings (sync.py; results/sos_channel.csv)
+        "SyncInterval": f'{SY["interval_s"]:.0f}', "SyncWindow": f'{SY["window_ms"]:.1f}', "SyncTagUa": f'{SY["tag_ua"]:.1f}',
+        "SyncBandUa": f'{SY["band_extra_ua"]:.1f}', "SyncFaHour": f'{SY["false_alarms_per_hour_150"]:.3f}',
+        "SyncFaHourDense": f'{SY["false_alarms_per_hour_300"]:.2f}', "SyncMcAlarms": SY["mc_alarms"],
+        "SyncMcHours": f'{SY["mc_hours"]:,}'.replace(",", "{,}"), "SyncDelay": f'{SY["alarm_delay_s"]:.0f}',
+        "SyncSuccess": f'{SY["packet_success_150"] * 100:.1f}',
+        "CmdMedian": f'{SY["command_median_s"]:.1f}', "CmdPnf": f'{SY["command_p95_s"]:.1f}',
+        "CmdFive": f'{SY["command_within_5s"] * 100:.1f}', "ListenUa": f'{SY["listen_ua"]:.1f}', "BlindUa": f'{SY["blind_ua"]:.1f}',
+        "SyncLifeWarm": f'{SY["warm_after"]:.1f}', "SyncLifeCold": f'{SY["cold_after"]:.1f}',
+        "ResOneLone": f'{SC[1]["within_4s_1"] * 100:.0f}', "ResOneSeven": f'{SC[1]["within_4s_7"] * 100:.0f}',
+        "ResOneThree": f'{SC[1]["within_4s_3"] * 100:.0f}',
+        "ResTwoLone": f'{SC[2]["within_4s_1"] * 100:.0f}', "ResTwoThree": f'{SC[2]["within_4s_3"] * 100:.1f}',
+        "ResTwoSeven": f'{SC[2]["within_4s_7"] * 100:.1f}', "ResTwoLoss": f'{SC[2]["routine_loss_3000"] * 100:.1f}',
+        "ResTwoLossPlanned": f'{SC[2]["routine_loss_planned"] * 100:.1f}',
+        "ResThreeLoss": f'{SC[3]["routine_loss_3000"] * 100:.1f}', "ResThreeSeven": f'{SC[3]["within_4s_7"] * 100:.1f}',
+        "SignedLoss": f'{SG["loss_3000"] * 100:.1f}', "SignedLossPlanned": f'{SG["loss_planned"] * 100:.1f}',
+        "SignedChunk": SG["per_chunk"], "SignedBytes": SG["tuple_bytes"],
+        "RetentionH": f'{P["retention_s"] / 3600:.0f}',
         "EmImpact": f'{P["fall_impact_g"]:.1f}', "EmSpacing": f'{P["guard_post_spacing_m"]:,.0f}'.replace(",", "{,}"),
     }
     with open(os.path.join(ROOT, "generated", "numbers.tex"), "w") as fh:

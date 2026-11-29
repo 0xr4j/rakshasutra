@@ -41,6 +41,8 @@ raw_ping_bytes,7,bytes,ASSUMED,6-byte MAC and 1-byte RSSI per forwarded ping
 arrival_tuple_bytes,8,bytes,PAPER,"WP-01 Algorithm 2, line 12"
 departure_bytes,4,bytes,PAPER,"WP-01 Algorithm 2, line 17"
 chunk_tags,25,tags,PAPER,"WP-01 Algorithm 2, line 16"
+signed_tuple_bytes,14,bytes,DEFINED,a signed sighting: frame bytes 2-14 (header to MIC) and one RSSI byte
+signed_chunk_tags,14,tags,DEFINED,"signed sightings per uplink: 14 x 14 = 196 bytes, inside the 200-byte chunk"
 departure_ids_per_frame,50,ids,PAPER,"WP-01 Algorithm 2, line 17"
 flush_seconds,15.0,s,PAPER,WP-01 Algorithm 2
 heartbeat_seconds,60.0,s,PAPER,WP-01 Algorithm 2
@@ -69,6 +71,15 @@ suspect_speed_mps,8.0,m/s,ASSUMED,above the 5.56 m/s of an electric vehicle; fas
 suspect_min_m,300.0,m,ASSUMED,shorter hops are within radio range of two poles and are not flagged
 class_c_downlink_s,1.0,s,ASSUMED,"server decision, network server and one Class C downlink"
 lorawan_retry_s,3.0,s,ASSUMED,wait before a confirmed uplink is repeated (RX2 window plus back-off)
+sync_interval_s,4.0,s,DEFINED,interval of the band's periodic advertising train that the parent tag follows
+sync_jitter_us,16.0,us,ASSUMED,margin added to each side of a synchronised window beyond crystal drift
+conn_listen_ms,0.5,ms,ASSUMED,how long the band listens for a connection request after an advertising event when none comes
+conn_interval_ms,7.5,ms,STANDARD,shortest Bluetooth connection interval; the token is written within two
+conn_rate_limit_s,10.0,s,DEFINED,"a band accepts at most one connection in this time, and drops one without a valid token"
+command_downlink_s,1.0,s,ASSUMED,from the server's decision until the poles around the band hold the command (LoRaWAN Class C or fibre)
+retention_s,259200.0,s,PAPER,WP-01 Sec. VII: location trails deleted within 24 to 72 h of the band's return
+sos_reserved_channel,1,channels,DEFINED,LoRa channels kept for SOS uplinks only; routine traffic uses the rest
+sos_retry_jitter_s,1.0,s,DEFINED,"fresh random wait added to each SOS repeat on the reserved channel, as LoRaWAN's ACK_TIMEOUT is random"
 emergency_bits,status bits 5-6,,DEFINED,"0 help, 1 medical, 2 fall; sealed, so a listener sees only the SOS header bit"
 sos_hold_s,2.0,s,DEFINED,a hold this long raises HELP; shorter taps are ignored
 sos_second_within_s,3.0,s,DEFINED,a second long hold starting this soon after the first release upgrades HELP to MEDICAL

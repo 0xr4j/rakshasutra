@@ -129,6 +129,8 @@ Parameter & Value & Status & Source or note\\\midrule\endhead
 \texttt{arrival\_tuple\_bytes} & \raggedright 8 bytes & paper & WP-01 Algorithm 2, line 12 \\
 \texttt{departure\_bytes} & \raggedright 4 bytes & paper & WP-01 Algorithm 2, line 17 \\
 \texttt{chunk\_tags} & \raggedright 25 tags & paper & WP-01 Algorithm 2, line 16 \\
+\texttt{signed\_tuple\_bytes} & \raggedright 14 bytes & defined & a signed sighting: frame bytes 2-14 (header to MIC) and one RSSI byte \\
+\texttt{signed\_chunk\_tags} & \raggedright 14 tags & defined & signed sightings per uplink: 14 x 14 = 196 bytes, inside the 200-byte chunk \\
 \texttt{departure\_ids\_per\_frame} & \raggedright 50 ids & paper & WP-01 Algorithm 2, line 17 \\
 \texttt{flush\_seconds} & \raggedright 15.0 s & paper & WP-01 Algorithm 2 \\
 \texttt{heartbeat\_seconds} & \raggedright 60.0 s & paper & WP-01 Algorithm 2 \\
@@ -157,6 +159,15 @@ Parameter & Value & Status & Source or note\\\midrule\endhead
 \texttt{suspect\_min\_m} & \raggedright 300.0 m & assumed & shorter hops are within radio range of two poles and are not flagged \\
 \texttt{class\_c\_downlink\_s} & \raggedright 1.0 s & assumed & server decision, network server and one Class C downlink \\
 \texttt{lorawan\_retry\_s} & \raggedright 3.0 s & assumed & wait before a confirmed uplink is repeated (RX2 window plus back-off) \\
+\texttt{sync\_interval\_s} & \raggedright 4.0 s & defined & interval of the band's periodic advertising train that the parent tag follows \\
+\texttt{sync\_jitter\_us} & \raggedright 16.0 us & assumed & margin added to each side of a synchronised window beyond crystal drift \\
+\texttt{conn\_listen\_ms} & \raggedright 0.5 ms & assumed & how long the band listens for a connection request after an advertising event when none comes \\
+\texttt{conn\_interval\_ms} & \raggedright 7.5 ms & standard & shortest Bluetooth connection interval; the token is written within two \\
+\texttt{conn\_rate\_limit\_s} & \raggedright 10.0 s & defined & a band accepts at most one connection in this time, and drops one without a valid token \\
+\texttt{command\_downlink\_s} & \raggedright 1.0 s & assumed & from the server's decision until the poles around the band hold the command (LoRaWAN Class C or fibre) \\
+\texttt{retention\_s} & \raggedright 259200.0 s & paper & WP-01 Sec. VII: location trails deleted within 24 to 72 h of the band's return \\
+\texttt{sos\_reserved\_channel} & \raggedright 1 channels & defined & LoRa channels kept for SOS uplinks only; routine traffic uses the rest \\
+\texttt{sos\_retry\_jitter\_s} & \raggedright 1.0 s & defined & fresh random wait added to each SOS repeat on the reserved channel, as LoRaWAN's ACK\_TIMEOUT is random \\
 \texttt{emergency\_bits} & \raggedright status bits 5-6  & defined & 0 help, 1 medical, 2 fall; sealed, so a listener sees only the SOS header bit \\
 \texttt{sos\_hold\_s} & \raggedright 2.0 s & defined & a hold this long raises HELP; shorter taps are ignored \\
 \texttt{sos\_second\_within\_s} & \raggedright 3.0 s & defined & a second long hold starting this soon after the first release upgrades HELP to MEDICAL \\

@@ -30,6 +30,7 @@ from .params import P
 from .protocol import COMPANY_ID, FRAME_LEN, HEADER_SOS, PROTOCOL_VERSION
 
 FPORT_ARRIVALS, FPORT_DEPARTURES, FPORT_HEARTBEAT, FPORT_SOS = 1, 2, 3, 10
+FPORT_SIGNED = 4          # signed sightings: each carries the frame's own MIC, so the server can verify it
 
 
 @dataclass
@@ -47,6 +48,7 @@ class _Entry:
     nonce: bytes
     sealed: int
     reported: bool = False
+    body: bytes = b""
 
 
 def encode_rssi(rssi_dbm: float) -> int:
@@ -66,6 +68,10 @@ class PoleEdgeFilter:
     sos_times_known: list = field(default_factory=list)  # SOS forwarded for pseudonyms the pole was already hearing
     sos_seen: dict = field(default_factory=dict)       # rolling_id + MIC -> time forwarded (not repeated for 90 s)
     dropped_full: int = 0
+    # Signed sightings: report frame bytes 2-14 (header, pseudonym, nonce, both sealed bytes, MIC) and the RSSI, 14 at
+    # a time on FPort 4, instead of 8-byte unsigned tuples. The server then verifies every sighting, so a forged or
+    # bit-flipped one is dropped. A genuine frame replayed within its slot still verifies; the speed check remains.
+    signed: bool = False
 
     def on_advertisement(self, payload: bytes, rssi_dbm: float, now: float) -> Uplink | None:
         """Feed one received advertisement. Returns an SOS uplink if one must go out now."""
@@ -74,6 +80,7 @@ class PoleEdgeFilter:
             return None
         # A pole holds no key: it reads only the SOS bit, the pseudonym and the sealed bytes as they are.
         rid, nonce, sealed = bytes(payload[3:7]), bytes(payload[7:9]), payload[9]
+        body = bytes(payload[2:15])
         out = None
         if payload[2] & HEADER_SOS:
             known = rid in self.table
@@ -96,12 +103,14 @@ class PoleEdgeFilter:
                 self.dropped_full += 1
                 return out
             e = self.table[rid] = _Entry(rssi=rssi_dbm, hits=0, last_seen=now, nonce=nonce, sealed=sealed)
+            e.body = body
         else:
             e.rssi = 0.75 * e.rssi + 0.25 * rssi_dbm
         e.hits += 1
-        e.last_seen, e.nonce, e.sealed = now, nonce, sealed
+        e.last_seen, e.nonce, e.sealed, e.body = now, nonce, sealed, body
         if not e.reported and e.hits >= self.hits_required:
-            self.arrivals.append(rid + nonce + bytes([sealed, encode_rssi(e.rssi)]))
+            self.arrivals.append(body + bytes([encode_rssi(e.rssi)]) if self.signed
+                                 else rid + nonce + bytes([sealed, encode_rssi(e.rssi)]))
             e.reported = True
         return out
 
@@ -111,9 +120,9 @@ class PoleEdgeFilter:
             if self.table.pop(rid).reported:
                 self.departures.append(rid)                # departures go out in pseudonym order
         self.sos_seen = {r: t for r, t in self.sos_seen.items() if now - t < P["depart_timeout_s"]}
-        out, chunk, per = [], int(P["chunk_tags"]), int(P["departure_ids_per_frame"])
+        out, chunk, per = [], int(P["signed_chunk_tags" if self.signed else "chunk_tags"]), int(P["departure_ids_per_frame"])
         for i in range(0, len(self.arrivals), chunk):
-            out.append(Uplink(FPORT_ARRIVALS, b"".join(self.arrivals[i:i + chunk])))
+            out.append(Uplink(FPORT_SIGNED if self.signed else FPORT_ARRIVALS, b"".join(self.arrivals[i:i + chunk])))
         for i in range(0, len(self.departures), per):
             out.append(Uplink(FPORT_DEPARTURES, b"".join(self.departures[i:i + per])))
         self.arrivals, self.departures = [], []
@@ -127,6 +136,15 @@ class PoleEdgeFilter:
                 bloom.add(rid)
                 active += 1
         return Uplink(FPORT_HEARTBEAT, bytes(bloom)) if active else None
+
+
+def decode_signed(payload: bytes) -> list[dict]:
+    """Split an FPort 4 payload into whole frames (rebuilt with the company identifier) and their RSSI."""
+    n = int(P["signed_tuple_bytes"])
+    if len(payload) % n:
+        raise ValueError(f"a signed payload is a whole number of {n}-byte sightings")
+    return [dict(frame=COMPANY_ID.to_bytes(2, "little") + bytes(payload[i:i + 13]), rssi_dbm=-payload[i + 13])
+            for i in range(0, len(payload), n)]
 
 
 def decode_arrivals(payload: bytes) -> list[dict]:

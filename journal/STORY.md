@@ -119,8 +119,8 @@ The server uses it to notice when someone has walked away from a pole even if th
 When the separation alert came up, three things happened.
 
 1. **The guards were told where to look.** The server named the pole where Mini was last heard. In the practice runs, that pole was a median **46 metres** from where the walker really was *(simulated)*. Mostly that is because poles stand about 108 m apart on the tracks: you can only know someone is "near this pole".
-2. **The poles near Mini called her band.** The server sent a short, signed **wake message** to the poles around Mini, and they broadcast it. When Mini's band heard it, it buzzed and flashed, so a guard nearby would notice the child whose wrist was buzzing. To save battery, though, the band only listens for a tiny moment every 4 seconds, so today this is slow: a median of about **16 seconds** *(calculated)*. The designers have written down how to make it faster, by having band and poles agree on exactly when to listen. That is future work.
-3. **Dadi's tag knew too.** Dadi's tag also listens for Mini's band directly. If it misses the band several times in a row, it beeps by itself, without any network at all. (The designers found that the first version of this listened in windows that were too short and would have beeped by mistake almost all the time. They wrote that down honestly and are working on the fix.)
+2. **The poles near Mini called her band.** The server sent a short, signed **wake message** to the poles around Mini, and they broadcast it. When Mini's band heard it, it buzzed and flashed, so a guard nearby would notice the child whose wrist was buzzing. At first this was slow, because the band only listened for a tiny moment every 4 seconds without knowing when the message would come: about 16 seconds. So the designers changed it. Now, right after each time the band calls out, it listens for half a blink, and a pole with a message for it answers at that exact moment. The message arrives in a middle time of about **1.6 seconds** *(simulated)*, and the battery lasts just as long.
+3. **Dadi's tag knew too.** Dadi's tag also listens for Mini's band directly. If it misses the band several times in a row, it beeps by itself, without any network at all. (The first version listened at random moments and would have beeped by mistake almost all the time. The fix: Mini's band sends a tiny "I'm here" tick every 4 seconds, exactly on time, and Dadi's tag wakes up only for each tick. Now it would beep by mistake about once in a thousand hours, and it uses almost no battery.)
 
 ## Chapter 10. The red button
 
@@ -174,7 +174,7 @@ The battery is a coin cell about the size of a big button. In the model, with th
 
 This is the most important chapter.
 
-**Rakshasutra has not been built yet.** It is a careful plan, with a computer model, a lot of maths and 159 automatic tests that check the code does what the plan says. But nobody has yet tied a band on a real child on a real mountain.
+**Rakshasutra has not been built yet.** It is a careful plan, with a computer model, a lot of maths and 168 automatic tests that check the code does what the plan says. But nobody has yet tied a band on a real child on a real mountain.
 
 The designers also did something brave. They wrote a first version of their plan, then **checked their own numbers** with open computer code that anyone can run. They found that some of their first numbers were wrong. They counted **42** numbers that could be checked, and they lit a lamp for each one. After four rounds of strict review, **34** of them are settled: they stand, or they have been corrected, or the design has been fixed. **6** are still waiting for a real measurement.
 

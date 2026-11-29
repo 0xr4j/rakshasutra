@@ -18,6 +18,7 @@
 <a href="https://0xr4j.github.io/rakshasutra/explorer.html"><b>Open the explorer</b></a> ·
 <a href="journal/STORY.md"><b>The story</b></a> ·
 <a href="journal/GUIDE.md"><b>The guide</b></a> ·
+<a href="journal/STORYBOARD.md"><b>Video storyboard</b></a> ·
 <a href="docs/A-Thread-Through-the-Crowd-Rakshasutra.pdf"><b>The book</b></a> ·
 <a href="docs/Rakshasutra-White-Paper-WP01.pdf"><b>White Paper WP-01</b></a> ·
 <a href="AUDIT.md"><b>The audit</b></a>
@@ -225,7 +226,7 @@ The first draft of the white paper called its results empirical. Nothing had bee
 
 The three mechanisms that do not work as first specified:
 
-- **The tether's scan.** A 5 ms scan window every 5 s hears a band that advertises every 800 ms only {{TetherHit}}% of the time, so the parent tag would be in false alarm {{TetherAlarmSim}}% of the time. It needs {{TetherWindow}} ms, or synchronised scanning.
+- **The tether's scan.** A 5 ms scan window every 5 s hears a band that advertises every 800 ms only {{TetherHit}}% of the time, so the parent tag would be in false alarm {{TetherAlarmSim}}% of the time. Fixed on paper by listening in step: the band adds a periodic advertising train and the tag wakes only for each packet, {{SyncTagUa}} µA and about {{SyncFaHour}} false alarms an hour ([`sync.py`](src/rakshasutra/sync.py)).
 - **The cold buzzer.** A 100 µF capacitor behind a 42 Ω cold cell has a {{TauMs}} ms time constant against a 100 ms pulse. The supply falls to {{DroopCap}} V, below the chip's 1.70 V. It needs {{CapNeed}} µF, or a pulse under {{PulseMax}} mA.
 - **Departure lists.** They cost more airtime than the Bloom heartbeat saves. The first draft's 15.8% loss at 3,000 wristbands is {{LossRak}}% as specified and {{LossRakNd}}% without them.
 
@@ -366,7 +367,8 @@ Every result in the book, the white paper, this README and the website is writte
 - **Bluetooth scanning in a dense crowd is modelled only roughly**, including the time a Coded PHY scanner spends following extended advertisements.
 - **A pole cannot verify an SOS.** A sustained flood of forged frames that copy heard pseudonyms can use up its alarm budget.
 - **Separation alarms are noisy:** about {{SepFalseRateThirty}} false alarms per family per hour even with the recommended 30 s confirmation.
-- **The wake token is too slow as specified:** a 5 ms scan every 4 s gives a median wait of about {{WakeMedian}} s.
+- **Listening in step is modelled, not built:** with connectable advertising a command reaches a band in a median {{CmdMedian}} s instead of {{WakeMedian}} s, if the chosen chip supports it on the long-range PHY.
+- **A channel reserved for SOS is a trade-off:** one channel traps alarms from several poles ({{ResOneSeven}}% within 4 s with seven); two cost routine capacity ({{LossRakNd}}% → {{ResTwoLoss}}% loss in a surge). The shared channels stay.
 - **The pole sketch has never run on hardware** and there is no wristband firmware.
 - This is research software and a design study. It is not a safety system and must not be relied on as one.
 

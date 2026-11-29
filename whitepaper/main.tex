@@ -99,8 +99,8 @@ not by the network.
 (Section~\ref{sec:audit}).
 \end{itemize}
 The paper also describes two alert layers, a direct tether between a child's band and a parent's tag and a Class~C
-wake token sent through the poles. Neither is claimed as a contribution: the tether does not work as first specified,
-and the timing of both depends on synchronised scanning that is not yet specified or simulated (Section~6).
+wake token sent through the poles. Neither is claimed as a contribution: the tether does not work as first specified, and both depend on
+listening in step, which Section~\ref{sec:sync} specifies and models but which has not run on a chip.
 
 \begin{finding}
 \textbf{Status of the evidence.} This is a design. The propagation figures (roof loss, path-loss exponent, body loss) are
@@ -332,7 +332,7 @@ genuine frame carries a valid MIC; closing it needs a value the attacker cannot 
 the pole. Nor is the status in a tuple authenticated: it is opened by XOR with a keystream, so anyone can flip its bits
 on air. The server therefore treats a tuple's status as an unverified hint and acts only on the status of whole,
 verified frames. Sending both sealed bytes (9 bytes a tuple) would let the server recompute the synthetic nonce, a
-16-bit integrity check.
+16-bit integrity check. Signed sightings (Section~\ref{sec:sync}) close the second part, at a cost in airtime.
 
 \section{Edge filtering and capacity}
 \subsection{Time on air and collisions}
@@ -463,8 +463,55 @@ accepts a token only for its current slot, which can be one ahead of Eq.~6, so t
 the band's latest report resolved under and one for the next (revision~3 used Eq.~6 alone, and about half of all
 tokens would have been rejected). The design target is 2.5 to 5~s from decision to buzzer, and the short scan window
 misses it: if the poles repeat the token every 20~ms, the shortest advertising interval, a 5~ms window every 4~s
-catches it \WakeHit\% of the time, and the median wait is about \WakeMedian~s. Synchronised scanning would fix this
-as it would the tether.
+catches it \WakeHit\% of the time, and the median wait is about \WakeMedian~s. Listening in step fixes this as it
+fixes the tether.
+
+\subsection{Listening in step}\label{sec:sync}
+Both failures above have one cause: the receiver listens blind, for a few milliseconds, for a packet whose timing it
+does not know. Two Bluetooth~5 mechanisms remove the blindness (\code{sync.py}); neither needs a new standard.
+
+\textbf{The tether by periodic advertising.} The child's band adds a periodic advertising train: one short
+AUX\_SYNC\_IND every \SyncInterval~s, at a fixed interval with no random delay. At pairing, band and tag side by side,
+the tag synchronises to it once; afterwards it wakes only for each packet, for a window of the packet plus both
+crystals' possible drift since the last packet it heard, \SyncWindow~ms. That costs the tag \SyncTagUa~\textmu A
+against \TetherUa~\textmu A for a blind window that cannot miss, and the band \SyncBandUa~\textmu A for the train. With
+150 other wearables nearby the tag decodes \SyncSuccess\% of packets; four misses in a row, the alarm rule, then occur
+about \SyncFaHour{} times an hour with the child beside the parent (\SyncFaHourDense{} with 300), and \SyncMcAlarms{}
+times in \SyncMcHours{} simulated hours. A child who walks out of range is noticed after \SyncDelay~s (calculated and
+simulated).
+
+\textbf{Commands by connection.} The band's advertising becomes connectable: after each event it listens about
+0.5~ms (assumed) for a connection request, as every Bluetooth peripheral does. The server tells the poles around the
+band which Rolling\_ID to answer; a pole that holds a command connects as soon as it hears the band and writes the
+8-byte signed token. This replaces the blind scan: the listening costs \ListenUa~\textmu A against \BlindUa~\textmu A,
+so with the periodic train the band's battery life is unchanged (\SyncLifeWarm{} months at 25~\textdegree C). A command
+reaches the band a median \CmdMedian~s after the server decides, \CmdFive\% within 5~s (simulated, with an assumed
+1~s for the command to reach the poles), against about \WakeMedian~s with the blind scan; the separation buzz, the
+parent's notification and ``help is coming'' all ride on it. Two costs follow. A listener who sees a pole connect to a
+band learns that this band is being paged, so poles also connect to random bands at a low rate with dummy tokens,
+which the band rejects by their MIC. And anyone can connect to a band, so it drops a connection that does not deliver
+a valid token in its first event and accepts at most one connection every 10~s. Whether the chosen chip's stack offers
+periodic advertising and connectable extended advertising on the Coded PHY is to be confirmed.
+
+\textbf{A channel for SOS is a trade-off, not a fix.} Reserving one of the eight LoRa channels for alarms removes
+collisions with routine traffic: a lone forwarding pole then delivers \ResOneLone\% of alarms within 4~s. But every
+copy of an alarm is then on that channel, and copies from several poles collide with each other: with seven poles only
+\ResOneSeven\% arrive within 4~s, and if repeats keep the same spacing an alarm can be lost altogether, which a fresh
+random wait before each repeat prevents. Two reserved channels and a 0.5~s forwarding wait keep \ResTwoThree--\ResTwoSeven\%
+within 4~s for three to seven poles, at the price of routine loss in the surge rising from \LossRakNd\% to
+\ResTwoLoss\% (in the planned layout from \DepLossNd\% to \ResTwoLossPlanned\%). Because Coded PHY usually reaches
+several poles, the shared channels stay the design; the study is in \code{results/sos\_channel.csv}.
+
+\textbf{Signed sightings.} A pole can forward frame bytes 2--14, MIC included, with the signal byte: 14 bytes a
+sighting, \SignedChunk{} to a 196-byte uplink on its own port. The server then verifies every sighting, so a forged one
+or one with a flipped status bit is dropped, and a sighting never raises an alarm. A genuine frame replayed inside its
+slot still verifies, as the previous paragraph explains. The price is airtime: loss in the surge rises from
+\LossRakNd\% to \SignedLoss\%, in the planned layout from \DepLossNd\% to \SignedLossPlanned\%. The reference server
+accepts both formats; the pole firmware sends unsigned tuples until this is decided.
+
+\textbf{Deletion.} The server now forgets a band \RetentionH~h after it is handed back: its track, alarms and wake
+commands, and its identifier in the event log (\code{ControlRoom.purge}).
+
 
 \subsection{Passengers at 20 km/h}
 An electric vehicle at 5.56~m/s crosses a pole's 25~m core zone in 4.5~s. A band that slows its advertising to one
@@ -521,8 +568,8 @@ lost my child'': the guards go to the pole where the child was last heard, not t
 told to buzz. With the child beside the parent, the parent is helped like anyone else, and a second hold brings a
 medical team to the parent even after a lost-child call. An incident that no post acknowledges within \EmEscalate~s goes to the next posts, and after
 another \EmEscalate~s to the control-room supervisor. A post that acknowledges triggers a \emph{help is coming}
-command, which the caller's band shows as a light pattern; like every wake command it waits for the band's short
-listening window (median about \WakeMedian~s).
+command, which the caller's band shows as a light pattern; like every command to a band it arrives a median
+\CmdMedian~s later once bands listen in step (Section~\ref{sec:sync}), about \WakeMedian~s with the blind scan.
 
 \textbf{How long until someone is there.} For each simulated emergency the caller stands at a random pole, the alarm
 takes a time drawn from the SOS simulation (one forwarding pole, the 3,000-wearable surge), the post acknowledges after
@@ -645,7 +692,8 @@ spent following auxiliary packets, and their collisions on secondary channels.
 pole's alarm budget within the attacker's reach; the server raises an alert but cannot undo it.
 \item \textbf{Sighting status is not authenticated.} A tuple's status bits can be flipped on air; the server treats them
 as hints.
-\item \textbf{The tether and the wake token} need synchronised scanning, which is not yet specified or simulated.
+\item \textbf{The tether and commands to a band} rely on listening in step, modelled but not run on a chip; the
+time for a command to reach the poles is assumed.
 \item \textbf{Fall detection and response times} rest on assumed thresholds, acknowledgement times and walking speeds;
 the detector's false-alarm rate is unknown, and the posts are schematic.
 \item \textbf{A genuine SOS can be replayed} within its slot window; the server raises it and flags an impossible jump.
@@ -685,7 +733,9 @@ addressed to the wrong slot, a control-room crash, and false separations from st
 claims about replay, capture, multi-pole SOS delivery and scanning in a crowd, and the capacity model now counts the
 arrivals that rotation causes (\code{review/third-review-full-audit.md}). Revision~4 adds the kind of emergency,
 fall detection, a parent's lost-child alarm, dispatch with escalation, and the time until a responder arrives
-(Section~\ref{sec:emergency}).
+(Section~\ref{sec:emergency}); it also specifies listening in step for the tether and for commands to a band, studies a
+channel reserved for SOS, adds signed sightings as an option, and deletes a returned band's data
+(Section~\ref{sec:sync}).
 
 \section{Conclusion}
 Rakshasutra combines a signed, rotating Bluetooth advertisement with poles that filter at the edge and forward over
@@ -693,7 +743,7 @@ LoRaWAN, to follow vulnerable pilgrims between the gates of a covered mountain r
 coverage. The calculations support the core of the design: frames stay within the payload limit at any density,
 batching and a Bloom heartbeat cut airtime by well over half, most passengers in vehicles are captured, and forged
 alarms are rejected by the server. They also show where it must change before hardware is built: the tether's and the
-wake token's scanning, the departure lists, the buzzer's power supply, the choice of radio chip and of PHY, and a
+wake token's scanning (now specified, Section~\ref{sec:sync}), the departure lists, the buzzer's power supply, the choice of radio chip and of PHY, and a
 separation alarm that is still too noisy to be trusted alone. The next step is measurement: roof loss and range under
 a real shelter, then a pilot on one zone. Later work may extend the approach to tunnel construction sites and to
 temporary gatherings such as the Kumbh Mela.

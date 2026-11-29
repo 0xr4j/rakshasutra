@@ -75,6 +75,7 @@ article pre{background:#16071C;color:#F3DDD0;padding:18px 22px;border-radius:16p
 article pre code{background:none;padding:0;color:inherit}
 article hr{border:0;height:30px;margin:2.4em 0;background:radial-gradient(circle at 50% 50%,var(--marigold) 5px,transparent 6px),radial-gradient(circle at 46% 50%,var(--saffron) 3px,transparent 4px),radial-gradient(circle at 54% 50%,var(--saffron) 3px,transparent 4px)}
 article em{color:#5A4038}
+.storyboard article{max-width:1180px}.storyboard article table{font-size:14.5px;display:block;overflow-x:auto}.storyboard article td:nth-child(2){white-space:nowrap;font-family:var(--mono);font-size:13px}
 .story article>h2+p::first-letter{float:left;font:500 4.2em/.8 var(--serif);color:var(--sindoor);margin:.08em .1em 0 0}
 footer{background:#12061A;color:#B89C90;border:0}footer a{color:#E3CBC0}footer strong{color:var(--cream2)}
 figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:auto;border-radius:20px;box-shadow:0 26px 50px -30px rgba(74,14,27,.8)}
@@ -97,11 +98,11 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 <radialGradient id="haloG"><stop offset="0" stop-color="#FFB627" stop-opacity=".75"/><stop offset="1" stop-color="#FFB627" stop-opacity="0"/></radialGradient>
 <radialGradient id="flameg" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#FFFBEA"/><stop offset=".35" stop-color="#FFD27A"/><stop offset=".75" stop-color="#FF8A1F"/><stop offset="1" stop-color="#D7263D" stop-opacity=".2"/></radialGradient></defs></svg>
 <nav><div class="wrap"><a class="brand" href="./"><span class="knot"></span>Rakshasutra</a>
-<div class="links"><a href="./">Home</a><a href="story.html">Story</a><a href="guide.html" aria-current="page">Guide</a><a href="explorer.html">Explorer</a><a href="audit.html">Audit</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div></div></nav>
+<div class="links"><a href="./">Home</a><a href="story.html">Story</a><a href="guide.html" aria-current="page">Guide</a><a href="storyboard.html">Storyboard</a><a href="explorer.html">Explorer</a><a href="audit.html">Audit</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div></div></nav>
 <header class="jhero"><span class="deva" aria-hidden="true">रक्षासूत्र</span>
 <svg viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path fill="#3A1230" d="M0 110 L160 70 L300 96 L460 40 L560 78 L700 18 L760 50 L840 34 L980 84 L1120 52 L1260 90 L1440 64 L1440 150 L0 150Z"/><path fill="#FFF3DC" d="M0 132 C 240 112, 480 140, 720 124 S 1200 112, 1440 130 L1440 150 L0 150Z"/><g fill="#FFD27A"><circle cx="700" cy="18" r="3.4"/><circle cx="560" cy="78" r="1.8"/><circle cx="840" cy="34" r="1.8"/><circle cx="460" cy="40" r="1.8"/><circle cx="1120" cy="52" r="1.8"/></g></svg>
 <div class="wrap"><span class="eyebrow">The guide</span><h1>Rakshasutra, explained</h1><p>A plain-language technical guide: what each part is, how it works, what the numbers say and how sure we are.</p>
-<div class="sw"><a href="story.html">The story · for everyone</a><a href="guide.html" aria-current="page">The guide · formal</a></div></div></header>
+<div class="sw"><a href="story.html">The story · for everyone</a><a href="guide.html" aria-current="page">The guide · formal</a><a href="storyboard.html">The storyboard · video</a></div></div></header>
 <article>
 <h1 id="rakshasutra-a-plain-language-technical-guide">Rakshasutra: a plain-language technical guide</h1>
 <p><em>What the system is, how each part works, what the numbers say and how sure we are of them.</em></p>
@@ -318,8 +319,8 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 <li><strong>Defend.</strong> Five forged SOS frames at one pole within 60 s raise an <strong>SOS_FLOOD</strong> event for that pole (at most one per pole per 5 minutes). Replays cannot move a band's recorded slot backwards.</li>
 </ul>
 <h2 id="8-alerts-tether-wake-up-sos-and-dispatch">8. Alerts: tether, wake-up, SOS and dispatch</h2>
-<p><strong>Layer 1: the direct tether.</strong> At pairing the parent tag receives the band's next 96 identifiers (24 hours). It scans periodically and sounds its own buzzer if it misses the band four times in a row, with no network involved. The audit found the first draft's scan (5 ms every 5 s) catches a whole advertisement only 0.48% of the time, so the tag would be in false alarm 98% of the time with the child beside it. A long enough window costs too much battery; synchronised scanning (BLE periodic advertising) is the planned fix and is future work.</p>
-<p><strong>Layer 2: wake tokens.</strong> On a separation or a guard's request, the server sends an 8-byte signed wake token to the poles within two hops of the band, which broadcast it. The band opens a 5 ms listening window every 4 s, so it catches a repeated token only about 19% of the time per window and the median wait is about <strong>16 s</strong> (calculated). The server sends tokens for both the band's last resolved slot and the next, because the band can be one slot ahead of the server's prediction.</p>
+<p><strong>Layer 1: the direct tether.</strong> At pairing the parent tag receives the band's next 96 identifiers (24 hours). It scans periodically and sounds its own buzzer if it misses the band four times in a row, with no network involved. The audit found the first draft's scan (5 ms every 5 s) catches a whole advertisement only 0.48% of the time, so the tag would be in false alarm 98% of the time with the child beside it. A long enough window costs too much battery. <strong>The fix, now specified and modelled (<code>sync.py</code>):</strong> the child's band adds a Bluetooth <em>periodic advertising</em> train, one tiny packet every 4 s at a fixed interval; the tag locks on at pairing and wakes only for each packet (1.2 ms). That costs the tag 1.4 µA instead of 746 µA, gives about 0.001 false alarms an hour with 150 bands nearby, and notices a child out of range after 16 s.</p>
+<p><strong>Layer 2: wake tokens.</strong> On a separation or a guard's request, the server sends an 8-byte signed wake token to the poles within two hops of the band, which broadcast it. The band opens a 5 ms listening window every 4 s, so it catches a repeated token only about 19% of the time per window and the median wait is about 16 s (calculated). <strong>The fix:</strong> the band's advertising becomes <em>connectable</em>; after each advertisement it listens about half a millisecond, and a pole holding a command connects at once and writes the token. A command then arrives a median <strong>1.6 s</strong> after the server decides, 99.8% within 5 s (simulated, assuming 1 s for the command to reach the poles), and the band's battery life is unchanged because this replaces the blind scan. Poles also connect to random bands with dummy tokens so a listener cannot tell who is being paged, and a band accepts at most one connection every 10 s. The server sends tokens for both the band's last resolved slot and the next, because the band can be one slot ahead of the server's prediction.</p>
 <p><strong>SOS.</strong> Holding the button sets the SOS bit and speeds advertising to every 0.2 s. A pole forwards the whole signed frame ahead of all other traffic, after a random 0–200 ms wait so that several poles' copies do not collide. The server verifies the MIC before raising the alarm. In simulation an SOS reaches the control room in a median <strong>0.7 s</strong>; within 4 s in <strong>89%</strong> of cases with one forwarding pole and <strong>98.3%</strong> with three (simulated). In the simulated walk, 7 poles heard one SOS.</p>
 <p><strong>Emergencies: what kind, and who is sent.</strong> An alarm on a screen is not help; a person beside the caller is. Revision 4 adds what happens around the button (<code>src/rakshasutra/emergency.py</code>):</p>
 <ul>
@@ -397,8 +398,13 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 <td>calculated</td>
 </tr>
 <tr>
-<td>Wake token, median wait</td>
-<td>16 s</td>
+<td>Command to a band (buzz, "help is coming"), median: blind scan / listening in step</td>
+<td>16 s / 1.6 s</td>
+<td>calculated / simulated</td>
+</tr>
+<tr>
+<td>Tether false alarms per hour, 150 bands nearby, listening in step</td>
+<td>0.001</td>
 <td>calculated</td>
 </tr>
 <tr>
@@ -418,7 +424,9 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 <li><strong>The radio under a real steel shed.</strong> Roof loss, the path-loss exponent and body loss in a crowd are design values. Range, and with it the pole spacing, depend most on the exponent. A single afternoon of measurement under one shelter would settle the biggest uncertainty.</li>
 <li><strong>The radio chip.</strong> The paper's chosen chip is specified to +4 dBm, not the +8 dBm the link budget assumes.</li>
 <li><strong>LoRa ranges</strong> to the hilltop gateways across the real terrain.</li>
-<li><strong>The tether's scan</strong>, which needs synchronised scanning to work without false alarms.</li>
+<li><strong>Listening in step on real chips.</strong> The tether and commands to a band now rely on Bluetooth periodic advertising and connectable extended advertising; whether the chosen chip supports them on the long-range PHY is unconfirmed.</li>
+<li><strong>A channel for SOS.</strong> Reserving one LoRa channel helps a lone pole (100% within 4 s) but makes copies from seven poles collide (23%); two channels work but raise routine loss in a surge from 22.0% to 28.2%. The shared channels stay.</li>
+<li><strong>Replay inside a slot.</strong> Signed sightings (an option: loss in a surge 32.9% instead of 22.0%) stop forged and altered sightings, but a recorded genuine frame still verifies within its slot.</li>
 <li><strong>Replay of ordinary sightings</strong>, which are not individually signed.</li>
 <li><strong>Fall detection and response times.</strong> The fall thresholds, how fast posts acknowledge and how fast responders walk are assumed; the fall detector's false-alarm rate is unknown.</li>
 <li><strong>The false-separation rate</strong> in a real crowd, which decides how a control room should treat an alert.</li>
@@ -455,7 +463,7 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 </tr>
 </tbody>
 </table>
-<p>The full list is in <a href="audit.html">AUDIT.md</a>. The reviews are AI-assisted pre-submission reviews, not journal peer review. 159 automated tests check the Python model, the C firmware core and the browser code against each other.</p>
+<p>The full list is in <a href="audit.html">AUDIT.md</a>. The reviews are AI-assisted pre-submission reviews, not journal peer review. 168 automated tests check the Python model, the C firmware core and the browser code against each other.</p>
 <h2 id="14-the-repository-and-how-to-reproduce-it">14. The repository and how to reproduce it</h2>
 <table>
 <thead>

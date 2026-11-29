@@ -127,7 +127,7 @@ class Registry:
         return sum(len(v) for v in self._table.values())
 
     def resolve(self, pole: int, rid: bytes, rssi_dbm: float, t: float, frame: bytes | None = None,
-                nonce: bytes | None = None, sealed: int | None = None) -> Result:
+                nonce: bytes | None = None, sealed: int | None = None, alarm: bool = True) -> Result:
         """Algorithm 1 for one uplink event.
 
         An arrival tuple carries no MIC, so it is accepted on its pseudonym alone; its sealed
@@ -143,13 +143,15 @@ class Registry:
             opened = next(((uid, o) for uid, k in candidates
                            if (o := open_frame(self.tags[uid].key, frame, k)) is not None), None)
             if opened is None:
-                if frame[2] & 0x10:                   # the header claims an SOS that no key signed
+                if frame[2] & 0x10 and alarm:         # the header claims an SOS that no key signed
                     self.forged_sos[pole] = self.forged_sos.get(pole, 0) + 1
                     return Result(DROP_FORGED_SOS, candidates[0][0])
                 self.stale_or_unknown[pole] = self.stale_or_unknown.get(pole, 0) + 1
                 return Result(DROP_FRAME)
             uid, flags, k, verified = opened[0], opened[1].flags, opened[1].counter, True
             emergency = opened[1].emergency
+            if not alarm:                             # a signed sighting: verified, but never an alarm
+                flags &= ~F_SOS
         else:
             if len(candidates) > 1:                   # two bands share this pseudonym now; a tuple cannot tell them apart
                 self.ambiguous[pole] = self.ambiguous.get(pole, 0) + 1
@@ -170,14 +172,14 @@ class Registry:
         self.stale.discard(tag.uid)
         return Result(OK, tag.uid, bool(flags & F_SOS), best.pole, flags, emergency, verified)
 
-    def resolve_frame(self, pole: int, frame: bytes, rssi_dbm: float, t: float) -> Result:
-        """Resolve a complete 15-byte frame (the SOS path, FPort 10)."""
+    def resolve_frame(self, pole: int, frame: bytes, rssi_dbm: float, t: float, alarm: bool = True) -> Result:
+        """Resolve a complete 15-byte frame: an SOS (FPort 10), or with `alarm` False a signed sighting (FPort 4)."""
         try:
             f = parse_frame(frame)
         except ValueError:
             self.stale_or_unknown[pole] = self.stale_or_unknown.get(pole, 0) + 1
             return Result(DROP_FRAME)
-        return self.resolve(pole, f.rolling_id, rssi_dbm, t, frame=frame)
+        return self.resolve(pole, f.rolling_id, rssi_dbm, t, frame=frame, alarm=alarm)
 
 
 def collision_probability(tags: int, window: int | None = None) -> float:

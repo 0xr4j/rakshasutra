@@ -143,10 +143,12 @@ def cell_load(architecture: str, tags: int, poles: int | None = None, pass_s: fl
         hb, oversize = raw_heartbeat()
         streams.append(hb)
         max_frame = limit
-    elif architecture == "rakshasutra":
-        chunk = int(P["chunk_tags"])
-        s = _periodic_stream("arrival chunk", poles, P["flush_seconds"], arrivals,
-                                lambda k: _split(k, chunk, tuple_b))
+    elif architecture in ("rakshasutra", "rakshasutra-signed"):
+        signed = architecture == "rakshasutra-signed"
+        chunk = int(P["signed_chunk_tags" if signed else "chunk_tags"])
+        tb = int(P["signed_tuple_bytes"]) if signed else tuple_b
+        s = _periodic_stream("signed sighting chunk" if signed else "arrival chunk", poles, P["flush_seconds"],
+                             arrivals, lambda k: _split(k, chunk, tb))
         streams.append(s)
         if departures:
             per = int(P["departure_ids_per_frame"])
@@ -156,7 +158,7 @@ def cell_load(architecture: str, tags: int, poles: int | None = None, pass_s: fl
         active = 1.0 - math.exp(-present)
         rate = poles * active / P["heartbeat_seconds"]
         streams.append(Stream("Bloom heartbeat", rate, rate * lora.time_on_air(64), 64))
-        max_frame = chunk * tuple_b
+        max_frame = chunk * tb
     else:
         raise ValueError(f"unknown architecture {architecture!r}; choose from {list(ARCHITECTURES)}")
 

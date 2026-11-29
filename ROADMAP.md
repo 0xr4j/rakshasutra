@@ -9,7 +9,8 @@ Each stop ends in something finished and public. A peer-reviewed paper comes las
 | November 2026 | Reference model | Python package and command line, C firmware core, Monte Carlo simulations, browser explorer, the book, White Paper WP-01 revision 2, and the audit of the first draft | Done |
 | November 2026 | Protocol version 5 | No slot counter on air; status, role and battery sealed; wake tokens on their own pseudonym; a non-resolvable private address; WP-01 revision 3 | Done |
 | November 2026 | Emergencies | A sealed kind of SOS (help, medical, fall), fall detection, dispatch to the nearest guard and medical posts with escalation, a parent's lost-child alarm, and a response-time study; WP-01 revision 4 | Done |
-| Next | Protocol revision | A synchronised tether, signed sightings, no departure lists, a channel reserved for SOS, a fresh value in each SOS frame | Not started |
+| November 2026 | Weak points | Listening in step for the tether and commands (modelled), the SOS-channel trade-off studied, signed sightings as an option, deletion after 72 h | Done (model) |
+| Next | Protocol revision | Signed sightings or not, decided with measured capacity; no departure lists; a fresh value in each SOS frame | Not started |
 | Planned | Bench radio | Roof loss and range under a galvanised iron shed; scanner capacity with many beacons; currents of the chosen chip; a coin cell in the cold | Planned |
 | Planned | Prototype | Ten bands, three poles, one gateway; the pole sketch brought up on hardware; wristband firmware | Planned |
 | After that | Pilot | One zone of a real route, with the authority's permission and a legal review under the DPDP Act | Planned |
@@ -20,9 +21,9 @@ Each stop ends in something finished and public. A peer-reviewed paper comes las
 The audit of the first draft found mechanisms that do not work as specified. Building hardware around them would waste it.
 
 - **The tether cannot scan for 5 ms every 5 s.** It would almost never hear the band. A window long enough to be certain costs 25 times the band's whole power budget. Bluetooth periodic advertising lets the listener wake exactly when a packet is due; the same fix serves the band's scan for wake tokens.
-- **Ordinary sightings can be replayed.** Carrying the 4-byte MIC in each arrival tuple and verifying it at the server closes this, at 16 wristbands a chunk in place of 25.
+- **Ordinary sightings are unsigned.** Carrying the MIC in each sighting (14 bytes, 14 a chunk) lets the server drop forged or altered ones; it does not stop a recorded genuine frame being replayed inside its slot. Implemented as an option; it costs capacity.
 - **Departure lists cost more airtime than they are worth.** Departure is already implied by the next arrival and by the heartbeat.
-- **An SOS shares its channels with routine traffic.** One of the eight channels kept clear for alarms would bring nearly every SOS in on the first attempt.
+- **An SOS shares its channels with routine traffic.** Studied: one reserved channel helps a lone pole but traps copies from several poles; two work but cost routine capacity. The shared channels stay.
 - **The buzzer browns out in the cold.** The pulse current must come down, or the capacitor must grow tenfold.
 - **The radio chip named in the paper is specified to +4 dBm, not +8 dBm.** The part and its currents must be fixed from datasheets.
 
@@ -41,9 +42,10 @@ The audit of the first draft found mechanisms that do not work as specified. Bui
 - [x] Edge filter in C, compared byte for byte with Python
 - [x] Every checkable number of the first draft audited
 - [x] Browser explorer in step with the Python reference
-- [ ] Periodic-advertising tether: model, then firmware
-- [ ] Signed arrival tuples; capacity recomputed
-- [ ] Layer 2 wake-token latency modelled
+- [x] Periodic-advertising tether modelled (`sync.py`); firmware next
+- [x] Signed sightings implemented as an option; capacity recomputed
+- [x] Commands to a band by connection modelled (median about 1.6 s, simulated)
+- [x] A returned band's data deleted after 72 h (`ControlRoom.purge`)
 - [ ] Bluetooth scanner capacity in a dense crowd modelled, then measured
 - [ ] Roof loss and path-loss exponent measured under a GI shed
 - [ ] Pole sketch brought up on an ESP32-S3 with an SX1262

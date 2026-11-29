@@ -725,8 +725,40 @@ It now sends two: one for the slot the band's latest report resolved under, and 
 
 The first draft promised 2.5 to 5~s from decision to buzzer. The wristband hears the token through a 5~ms scan window
 every 4~s. If the poles repeat the token every 20~ms, the shortest advertising interval, a window catches it
-\WakeHit\% of the time and the median wait is about \WakeMedian~s: the same timing problem as the tether, to be solved
-the same way.
+\WakeHit\% of the time and the median wait is about \WakeMedian~s: the same timing problem as the tether, and solved
+the same way in the next section.
+
+\section{Listening in step}\label{sec:sync}
+The tether and the wake token fail for the same reason: something listens blind, for a few milliseconds, for a packet
+whose timing it does not know. Two ordinary Bluetooth~5 features fix both (\code{sync.py}).
+
+For the tether, the child's band adds a \emph{periodic advertising} train: one tiny packet every \SyncInterval~s, at a
+fixed interval with no random delay. The parent tag locks on to it at pairing, when the two lie side by side, and from
+then on wakes only for each packet, for \SyncWindow~ms. That costs the tag \SyncTagUa~\textmu A, against
+\TetherUa~\textmu A for a blind window that never misses, and costs the band \SyncBandUa~\textmu A. In a crowd of 150 the
+tag hears \SyncSuccess\% of the packets, so four misses in a row, the alarm, come about \SyncFaHour{} times an hour with
+the child beside the parent. A child who walks away is noticed after \SyncDelay~s. \lbl{calculated and simulated}
+
+For commands, the band's advertising becomes \emph{connectable}. After each advertisement it listens for half a
+millisecond (my assumption) in case someone wants to connect, as every Bluetooth gadget does. A pole holding a command
+for that band connects the moment it hears it and writes the 8 signed bytes. The half-millisecond replaces the blind
+scan and costs less (\ListenUa{} against \BlindUa~\textmu A), so battery life does not change. A command reaches the
+band a median \CmdMedian~s after the server decides, \CmdFive\% within five seconds, instead of about \WakeMedian~s.
+\lbl{simulated} Two things must be handled: anyone watching would see a pole connect to a band, so poles also connect
+to random bands with dummy tokens; and a stranger could connect too, so the band drops any connection that does not
+bring a valid token and accepts one at most every ten seconds. Whether the chosen chip supports all this on the
+long-range PHY still has to be checked.
+
+I also tried what the roadmap promised, a LoRa channel kept for alarms, and it is not the free win I expected. With one
+pole forwarding, \ResOneLone\% of alarms arrive within four seconds. But with seven poles forwarding on the one channel
+their copies collide with each other, and only \ResOneSeven\% do. Two reserved channels and a longer forwarding wait
+work for any number of poles, but routine loss in a surge rises from \LossRakNd\% to \ResTwoLoss\%. Since the
+long-range radio usually reaches several poles, the shared channels stay. \lbl{simulated}
+
+Two smaller changes. Poles can send \emph{signed sightings}, each with its MIC, so the server drops a forged or altered
+one; at \SignedBytes{} bytes each, loss in the surge rises from \LossRakNd\% to \SignedLoss\%, so it is an option, not
+yet the default. And the control room now actually forgets a band \RetentionH~h after it is handed back, as the
+privacy chapter promises.
 
 \section{Passengers at 20 km/h}
 Electric vehicles carry pilgrims along the Himkoti track at a steady 20~km/h, 5.56~m/s. A passenger crosses a pole's
@@ -804,7 +836,7 @@ the right wrist. A grandmother who feels faint with the child at her side is not
 is helped herself; and her second hold brings a medical team to her even after a lost-child call. If no post acknowledges
 within \EmEscalate~s, the next posts are sent; a minute later the control-room supervisor is alerted. When a post
 does acknowledge, the caller's band is told that help is coming and changes its light. That message, like every
-command to a band, waits for the band's short listening window: about \WakeMedian~s, median.
+command to a band, now arrives a median \CmdMedian~s later, once bands listen in step (Section~\ref{sec:sync}).
 
 \textbf{How long until someone is there.} I simulated it: the caller at a random pole; the alarm's delay drawn from the
 SOS simulation; the post acknowledging after a wait averaging \EmAckMean~s, or in \EmNoAck\% of cases not at all, so
@@ -1046,8 +1078,8 @@ following auxiliary packets, and their collisions. Only measurement with hundred
 \item \textbf{Fall detection and response times rest on guesses.} The detector's thresholds, how fast a post
 acknowledges and how fast a responder walks are assumed; the detector's false-alarm rate is unknown, and the posts are
 schematic (Section~\ref{sec:emergency}).
-\item \textbf{Layer~2 latency is estimated, not simulated}, and the wearable's scan for wake tokens has the tether's
-problem: a median wait of about \WakeMedian~s.
+\item \textbf{Listening in step is modelled, not built.} The tether and commands to a band depend on Bluetooth
+features the chosen chip must support, and the time for a command to reach the poles is assumed.
 \item \textbf{The pole sketch has not run on hardware}, and there is no wearable firmware. The C core is tested on a
 host computer only.
 \item \textbf{The cost figure} of INR~225--235 per band is an estimate from the first draft, not a quotation.

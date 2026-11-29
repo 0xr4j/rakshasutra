@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026.11-r4.2: the weak points, and a video storyboard
+
+- **Listening in step** (`sync.py`), the fix for the tether and for every command to a band, modelled with standard
+  Bluetooth 5 features: the child's band adds a periodic advertising train every 4 s and the parent tag wakes only for
+  each packet (1.4 µA, about 0.001 false alarms an hour with 150 bands nearby, against a blind scan in false alarm
+  almost all the time); the band's advertising becomes connectable and a pole holding a command connects and writes it
+  (median 1.6 s instead of about 16 s, battery life unchanged). Chip support and the downlink delay are assumptions.
+- **A channel reserved for SOS, studied** (`results/sos_channel.csv`): one channel helps a lone pole but traps copies
+  from several poles; two work but raise routine loss in a surge from 22.0% to 28.2%. The shared channels stay. The
+  study also found that repeats with a fixed spacing can lose an alarm on a single channel; `retry_jitter_s` models
+  LoRaWAN's random retry wait.
+- **Signed sightings** as an option: 14-byte sightings with the frame's MIC on FPort 4, verified by the server, which
+  drops forged or altered ones; loss in a surge 32.9% against 22.0%. Replay inside a slot is still possible.
+- **Deletion:** `ControlRoom.return_band` and `purge` forget a returned band after 72 h, as the papers promised.
+- **Video storyboard** (`journal/STORYBOARD.md`, `docs/storyboard.html`): fourteen scenes, about four minutes, with
+  narration, shots from the website and explorer, sound, and what the film must not claim.
+- Nine new tests; the papers, journals, site, README and roadmap updated.
+
 ## 2026.11-r4.1: fifth review, 3D, and a tidier repository
 
 - **Fifth review** ([review](review/fifth-review.md)) of the emergency layer, each fix with a regression test:

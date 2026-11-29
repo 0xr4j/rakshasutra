@@ -151,7 +151,8 @@ def simulate_ev(hits_required: int = 1, adv_interval_s: float | None = None, cro
 # ---------------------------------------------------------------- 4. how long an SOS takes
 def simulate_sos(tags: int = 3000, crowd: int = 50, trials: int = 20000, seed: int = 0,
                  architecture: str = "rakshasutra", fiber: bool = False, forwarders: int = 1,
-                 jitter_s: float | None = None, samples: bool = False) -> dict:
+                 jitter_s: float | None = None, samples: bool = False, reserved: bool = False,
+                 retry_jitter_s: float = 0.0) -> dict:
     """Seconds from pressing the button to the control-room alarm. With `samples`, also every delivered time.
 
     Button, next 200 ms advertisement, decode at the pole, confirmed LoRa uplink at SF7,
@@ -170,6 +171,12 @@ def simulate_sos(tags: int = 3000, crowd: int = 50, trials: int = 20000, seed: i
 
     Acknowledgements are not modelled: the server has the alarm as soon as one copy arrives,
     so a lost acknowledgement costs a redundant repeat, not delay.
+
+    With `reserved`, SOS uplinks have `sos_reserved_channel` channels to themselves: no routine traffic collides with
+    them (other alarms are rare enough to ignore), but every copy of one alarm is on that channel, so copies from
+    several poles rely on the forwarding wait to stay apart. Routine traffic keeps the other channels.
+    `retry_jitter_s` adds a fresh random wait to every repeat; without it, copies that collided once keep the same
+    spacing and collide again on every repeat, which on one channel can lose an alarm altogether.
     """
     rng = np.random.default_rng(seed)
     cell = capacity.cell_load(architecture, tags)
@@ -180,6 +187,9 @@ def simulate_sos(tags: int = 3000, crowd: int = 50, trials: int = 20000, seed: i
     toa7, toa9 = lora.time_on_air(15, sf=7), lora.time_on_air(15, sf=9)
     loss7 = 1 - math.exp(-(rate * toa7 + air) / m)
     loss9 = 1 - math.exp(-(rate * toa9 + air) / m)
+    if reserved:
+        loss7 = loss9 = 0.0
+        m = int(P["sos_reserved_channel"])
     p_ble = kinematics.ble_frame_success(10.0, crowd, adv_interval_s=P["adv_interval_s"])
     heard = rng.uniform(0, P["adv_interval_sos_s"], trials)
     heard += (rng.geometric(p_ble, trials) - 1) * P["adv_interval_sos_s"]
@@ -208,7 +218,7 @@ def simulate_sos(tags: int = 3000, crowd: int = 50, trials: int = 20000, seed: i
                 first_all = float(np.isinf(done).mean())
             pending &= ~ok
             pending &= np.isinf(arrival)[:, None]   # once the server has it, nobody needs to repeat
-            start = start + toa + P["lorawan_retry_s"]
+            start = start + toa + P["lorawan_retry_s"] + rng.uniform(0, retry_jitter_s, (trials, k))
         t = arrival
     delivered = np.isfinite(t)
     t = t[delivered] + P["backhaul_s"]

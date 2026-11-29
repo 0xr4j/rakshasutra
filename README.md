@@ -8,7 +8,7 @@
 <a href="https://github.com/0xr4j/rakshasutra/actions"><img src="https://github.com/0xr4j/rakshasutra/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
 <img src="https://img.shields.io/badge/python-3.10%2B-3776ab" alt="python">
 <img src="https://img.shields.io/badge/firmware-C99%20%C2%B7%20ESP32--S3-555" alt="firmware">
-<img src="https://img.shields.io/badge/tests-159%20passing-2ea44f" alt="159 tests">
+<img src="https://img.shields.io/badge/tests-168%20passing-2ea44f" alt="168 tests">
 <img src="https://img.shields.io/badge/status-design%20%C2%B7%20nothing%20measured-C0271D" alt="status: design, nothing measured">
 <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
 </p>
@@ -18,6 +18,7 @@
 <a href="https://0xr4j.github.io/rakshasutra/explorer.html"><b>Open the explorer</b></a> ·
 <a href="journal/STORY.md"><b>The story</b></a> ·
 <a href="journal/GUIDE.md"><b>The guide</b></a> ·
+<a href="journal/STORYBOARD.md"><b>Video storyboard</b></a> ·
 <a href="docs/A-Thread-Through-the-Crowd-Rakshasutra.pdf"><b>The book</b></a> ·
 <a href="docs/Rakshasutra-White-Paper-WP01.pdf"><b>White Paper WP-01</b></a> ·
 <a href="AUDIT.md"><b>The audit</b></a>
@@ -152,10 +153,10 @@ There is no measured data yet. Every input is listed in [`data/params.csv`](data
 
 | Status | Count | Meaning |
 |---|---|---|
-| `PAPER` | 78 | a design value from White Paper WP-01; not measured |
-| `STANDARD` | 6 | fixed by a specification (LoRaWAN regional parameters, Bluetooth Core) |
-| `DEFINED` | 11 | an encoding the paper left open and this repository had to fix |
-| `ASSUMED` | 21 | no source; chosen so that a calculation can run, and flagged where used |
+| `PAPER` | 79 | a design value from White Paper WP-01; not measured |
+| `STANDARD` | 7 | fixed by a specification (LoRaWAN regional parameters, Bluetooth Core) |
+| `DEFINED` | 17 | an encoding the paper left open and this repository had to fix |
+| `ASSUMED` | 24 | no source; chosen so that a calculation can run, and flagged where used |
 
 The route follows the white paper's model of the Shri Mata Vaishno Devi trek: 22.5 km in six zones, 255 poles, 762 m to 2,017 m. Pole positions within a zone are schematic ([`data/poles.csv`](data/poles.csv)); it is not a survey.
 
@@ -186,7 +187,7 @@ Nothing can be checked in the field yet, so every formula is checked against som
 | Browser explorer | its JavaScript kernel against Python, under Node | `tests/test_demo_parity.py` |
 | The whole chain | a simulated family walk through 48 poles | `simulate.family_walk` |
 
-**159 automated tests** also pin the headline numbers, keep `data/params.csv` in step with the package, and fail if a saved result no longer matches the code. All seeds are fixed, so a rerun reproduces every saved result exactly.
+**168 automated tests** also pin the headline numbers, keep `data/params.csv` in step with the package, and fail if a saved result no longer matches the code. All seeds are fixed, so a rerun reproduces every saved result exactly.
 
 ## Results
 
@@ -258,7 +259,7 @@ The first draft of the white paper called its results empirical. Nothing had bee
 
 The three mechanisms that do not work as first specified:
 
-- **The tether's scan.** A 5 ms scan window every 5 s hears a band that advertises every 800 ms only 0.48% of the time, so the parent tag would be in false alarm 98% of the time. It needs 811 ms, or synchronised scanning.
+- **The tether's scan.** A 5 ms scan window every 5 s hears a band that advertises every 800 ms only 0.48% of the time, so the parent tag would be in false alarm 98% of the time. Fixed on paper by listening in step: the band adds a periodic advertising train and the tag wakes only for each packet, 1.4 µA and about 0.001 false alarms an hour ([`sync.py`](src/rakshasutra/sync.py)).
 - **The cold buzzer.** A 100 µF capacitor behind a 42 Ω cold cell has a 4.2 ms time constant against a 100 ms pulse. The supply falls to 1.61 V, below the chip's 1.70 V. It needs 895 µF, or a pulse under 29.8 mA.
 - **Departure lists.** They cost more airtime than the Bloom heartbeat saves. The first draft's 15.8% loss at 3,000 wristbands is 31.5% as specified and 22.0% without them.
 
@@ -363,7 +364,7 @@ rakshasutra/
 │   └── cli.py                  the `rakshasutra` command
 ├── firmware/              C core, host test, ESP32-S3 pole sketch
 ├── experiments/           one script per study, figures, README assets
-├── tests/                 159 automated tests
+├── tests/                 168 automated tests
 ├── data/                  parameters, zones and poles
 ├── results/               saved output of every study
 ├── generated/             numbers, tables and figures written from the results
@@ -379,7 +380,7 @@ rakshasutra/
 
 ```bash
 pip install -r requirements.txt && pip install --no-deps -e .
-make test         # 159 tests, about two minutes; compiles the firmware core and runs the browser kernel
+make test         # 168 tests, about two minutes; compiles the firmware core and runs the browser kernel
 make results      # every study, a few seconds, all seeds fixed
 make examples generated assets
 make book whitepaper site
@@ -399,7 +400,8 @@ Every result in the book, the white paper, this README and the website is writte
 - **Bluetooth scanning in a dense crowd is modelled only roughly**, including the time a Coded PHY scanner spends following extended advertisements.
 - **A pole cannot verify an SOS.** A sustained flood of forged frames that copy heard pseudonyms can use up its alarm budget.
 - **Separation alarms are noisy:** about 0.05 false alarms per family per hour even with the recommended 30 s confirmation.
-- **The wake token is too slow as specified:** a 5 ms scan every 4 s gives a median wait of about 16 s.
+- **Listening in step is modelled, not built:** with connectable advertising a command reaches a band in a median 1.6 s instead of 16 s, if the chosen chip supports it on the long-range PHY.
+- **A channel reserved for SOS is a trade-off:** one channel traps alarms from several poles (23% within 4 s with seven); two cost routine capacity (22.0% → 28.2% loss in a surge). The shared channels stay.
 - **The pole sketch has never run on hardware** and there is no wristband firmware.
 - This is research software and a design study. It is not a safety system and must not be relied on as one.
 

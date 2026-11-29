@@ -14,7 +14,7 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "src"))
 from rakshasutra import (audit, bloom, capacity, capture, emergency, kinematics, linkbudget, locate,  # noqa: E402
-                         lora, power, protocol, resolver, sensitivity, simulate)
+                         lora, power, protocol, resolver, sensitivity, simulate, sync)
 from rakshasutra.params import P  # noqa: E402
 from rakshasutra.trek import Trek  # noqa: E402
 
@@ -257,6 +257,7 @@ def main():
                      branch_example_m=r(t.distance(t.last["himkoti"], t.first["sanjichhat"]), 0))
 
     walk_and_emergency(S)
+    weak_points(S)
     finish(S)
 
 
@@ -299,6 +300,51 @@ def walk_and_emergency(S):
                E["medical"]["within_5min"], E["medical"]["within_10min"]]])
 
 
+def weak_points(S):
+    """11c. The weak points: listening in step, the SOS channel, signed sightings."""
+    trials = 4000 if QUICK else 20000
+    mc = sync.simulate_tether_sync(hours=200 if QUICK else 2000, crowd=150, seed=12)
+    cmd = sync.simulate_command(trials=trials, seed=12)
+    b = sync.band_active_ua()
+    S["sync"] = dict(packet_ms=r(sync.sync_packet_ms(), 3), window_ms=r(sync.sync_window_ms(), 3),
+                     tag_ua=r(sync.tether_tag_ua(), 2), band_extra_ua=r(sync.tether_band_ua(), 2),
+                     packet_success_150=r(sync.sync_packet_success(2.0, 150)),
+                     false_alarms_per_hour_150=sync.tether_false_alarm_per_hour(2.0, 150),
+                     false_alarms_per_hour_300=sync.tether_false_alarm_per_hour(2.0, 300),
+                     mc_alarms=mc["alarms"], mc_hours=mc["hours"], mc_tag_ua=r(mc["tag_ua"], 2),
+                     alarm_delay_s=sync.tether_alarm_delay_s(), interval_s=P["sync_interval_s"],
+                     command_p_event=r(cmd["p_event"]), command_median_s=r(cmd["median_s"], 2),
+                     command_p95_s=r(cmd["p95_s"], 2), command_within_5s=r(cmd["within_5s"]),
+                     listen_ua=r(sync.band_listen_ua(), 2), blind_ua=r(sync.blind_scan_ua(), 2),
+                     band_before_ua=r(b["before_ua"], 2), band_after_ua=r(b["after_ua"], 2),
+                     warm_before=r(b["warm_before"], 2), warm_after=r(b["warm_after"], 2),
+                     cold_before=r(b["cold_before"], 2), cold_after=r(b["cold_after"], 2))
+    rows = []
+    for name, m, wait, rj in (("shared", 0, None, 0.0), ("one reserved", 1, 0.2, 1.0),
+                              ("two reserved", 2, 0.5, 1.0), ("three reserved", 3, 0.5, 1.0)):
+        row = dict(setup=name, reserved=m, wait_s=wait if wait is not None else P["sos_forward_jitter_s"])
+        old = P["sos_reserved_channel"]
+        P["sos_reserved_channel"] = max(1, m)
+        for k in (1, 3, 7):
+            x = simulate.simulate_sos(trials=trials, seed=6, forwarders=k, reserved=m > 0, jitter_s=wait,
+                                      retry_jitter_s=rj, samples=True)
+            row[f"within_4s_{k}"] = r(float((x["samples"] <= 4.0).sum()) / trials)
+        P["sos_reserved_channel"] = old
+        row["routine_loss_3000"] = r(capacity.cell_load("rakshasutra", 3000, channels=8 - m, departures=False).loss)
+        row["routine_loss_planned"] = r(capacity.cell_load("rakshasutra", S["deployed"]["tags"], poles=S["deployed"]["poles"],
+                                                           channels=8 - m, departures=False).loss)
+        rows.append(row)
+    S["sos_channel"] = rows
+    save_csv("sos_channel.csv", list(rows[0]), [list(x.values()) for x in rows])
+    S["signed"] = dict(loss_3000=r(capacity.cell_load("rakshasutra-signed", 3000, departures=False).loss),
+                       loss_planned=r(capacity.cell_load("rakshasutra-signed", S["deployed"]["tags"], poles=S["deployed"]["poles"],
+                                                            departures=False).loss),
+                       unsigned_3000=r(capacity.cell_load("rakshasutra", 3000, departures=False).loss),
+                       unsigned_planned=r(capacity.cell_load("rakshasutra", S["deployed"]["tags"], poles=S["deployed"]["poles"],
+                                                                departures=False).loss),
+                       per_chunk=int(P["signed_chunk_tags"]), tuple_bytes=int(P["signed_tuple_bytes"]))
+
+
 def finish(S):
     # 12. the audit
     items = audit.with_status(audit.entries(S))
@@ -317,6 +363,7 @@ if __name__ == "__main__":
         with open(os.path.join(RES, "summary.json")) as fh:
             saved = json.load(fh)
         walk_and_emergency(saved)
+        weak_points(saved)
         finish(saved)
     else:
         main()

@@ -5,7 +5,8 @@ from dataclasses import dataclass, field
 
 from .bloom import BloomFilter
 from .emergency import FALL, HELP, MEDICAL, NAMES, Dispatcher
-from .edge import FPORT_ARRIVALS, FPORT_DEPARTURES, FPORT_HEARTBEAT, FPORT_SOS, decode_arrivals
+from .edge import (FPORT_ARRIVALS, FPORT_DEPARTURES, FPORT_HEARTBEAT, FPORT_SIGNED, FPORT_SOS, decode_arrivals,
+                   decode_signed)
 from .params import P
 from .protocol import CMD_HELP_COMING, CMD_NOTIFY_PARENT, CMD_SEPARATION, rolling_id, wake_token
 from .resolver import DROP_AMBIGUOUS, DROP_FORGED_SOS, DROP_FRAME, OK, Registry
@@ -38,6 +39,7 @@ class ControlRoom:
     forged_at: dict = field(default_factory=dict)    # pole -> times of forged SOS frames in the last minute
     flood_logged: dict = field(default_factory=dict)  # pole -> time an SOS_FLOOD event was last raised
     dispatcher: Dispatcher | None = None              # who is sent to an SOS; built from the route if not given
+    returned: dict = field(default_factory=dict)      # uid -> time the band was handed back (see purge)
 
     def __post_init__(self):
         if self.dispatcher is None:
@@ -58,6 +60,15 @@ class ControlRoom:
                 r = self.registry.resolve(pole, a["rolling_id"], a["rssi_dbm"], time, nonce=a["nonce"],
                                           sealed=a["sealed"])
                 self._after(r, time, pole)
+        elif fport == FPORT_SIGNED:
+            # signed sightings: each is verified like a whole frame; a forged or altered one is dropped, and a
+            # sighting never raises an alarm even if its header says SOS (the alarm travels on FPort 10)
+            for a in decode_signed(payload):
+                r = self.registry.resolve_frame(pole, a["frame"], a["rssi_dbm"], time, alarm=False)
+                if r.status == OK:
+                    self._moved(r.uid, time, r.location)
+                else:
+                    self._log(time, "DROPPED", None, pole, "signed sighting does not verify; dropped")
         elif fport == FPORT_SOS:
             # the whole signed frame, plus one byte of RSSI so that several poles can be arbitrated
             rssi = -float(payload[15]) if len(payload) > 15 else P["rssi_gate_hub_dbm"]
@@ -216,6 +227,35 @@ class ControlRoom:
         if inc.closed is None:
             inc.closed = (time, outcome)
             self._log(time, "CLOSED", inc.uid, inc.target_pole, f"incident {iid}: {outcome}")
+
+    # ------------------------------------------------------------ data retention
+    def return_band(self, uid: str, time: float) -> None:
+        """The band is handed back at the exit: it stops resolving at once, and its trail is kept only until purge."""
+        self.returned[uid] = time
+        self.registry.unregister(uid)
+
+    def purge(self, now: float, retention_s: float | None = None) -> int:
+        """Delete everything about bands returned at least `retention_s` ago (72 h by default): their track, alarms and
+        wake commands, and their identifier in the event log. Returns how many bands were forgotten."""
+        keep = P["retention_s"] if retention_s is None else retention_s
+        gone = {u for u, t in self.returned.items() if now - t >= keep}
+        for u in gone:
+            self.track.pop(u, None)
+            self.last_sos.pop(u, None)
+            self.returned.pop(u, None)
+        self.wakes = [w for w in self.wakes if w[1] not in gone]
+        for e in self.events:
+            if e.uid in gone:
+                e.uid = None
+            for u in gone:
+                if u in e.detail:
+                    e.detail = e.detail.replace(u, "a returned band")
+        for inc in self.dispatcher.incidents:
+            if inc.uid in gone:
+                inc.uid = "a returned band"
+            if inc.lost_child in gone:
+                inc.lost_child = "a returned band"
+        return len(gone)
 
     def _window_ids(self, uid, time) -> list[bytes]:
         """The pseudonyms a band can be using now: Eq. 6's window, one slot wider ahead (pairing phase)."""

@@ -127,7 +127,8 @@ def test_readme_python_examples_run_and_print_what_they_say(capsys):
 
 def test_readme_and_site_have_no_unfilled_placeholders():
     for name in ("README.md", "AUDIT.md", "docs/index.html", "docs/explorer.html", "docs/audit.html",
-                 "docs/story.html", "docs/guide.html", "journal/STORY.md", "journal/GUIDE.md"):
+                 "docs/story.html", "docs/guide.html", "docs/storyboard.html", "journal/STORY.md", "journal/GUIDE.md",
+                 "journal/STORYBOARD.md"):
         with open(os.path.join(ROOT, name), encoding="utf-8") as fh:
             assert "{{" not in fh.read(), name
 
@@ -135,7 +136,7 @@ def test_readme_and_site_have_no_unfilled_placeholders():
 def test_every_local_link_in_the_readme_exists():
     import re
     for name in ("README.md", "ROADMAP.md", "CONTRIBUTING.md", "SECURITY.md", "firmware/README.md", "data/README.md",
-                 "journal/STORY.md", "journal/GUIDE.md"):
+                 "journal/STORY.md", "journal/GUIDE.md", "journal/STORYBOARD.md"):
         with open(os.path.join(ROOT, name), encoding="utf-8") as fh:
             text = fh.read()
         base = os.path.dirname(os.path.join(ROOT, name))

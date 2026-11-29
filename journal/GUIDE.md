@@ -147,9 +147,9 @@ The reference server is `src/rakshasutra/server.py` (identity resolution in `res
 
 ## 8. Alerts: tether, wake-up, SOS and dispatch
 
-**Layer 1: the direct tether.** At pairing the parent tag receives the band's next 96 identifiers (24 hours). It scans periodically and sounds its own buzzer if it misses the band four times in a row, with no network involved. The audit found the first draft's scan (5 ms every 5 s) catches a whole advertisement only 0.48% of the time, so the tag would be in false alarm 98% of the time with the child beside it. A long enough window costs too much battery; synchronised scanning (BLE periodic advertising) is the planned fix and is future work.
+**Layer 1: the direct tether.** At pairing the parent tag receives the band's next 96 identifiers (24 hours). It scans periodically and sounds its own buzzer if it misses the band four times in a row, with no network involved. The audit found the first draft's scan (5 ms every 5 s) catches a whole advertisement only 0.48% of the time, so the tag would be in false alarm 98% of the time with the child beside it. A long enough window costs too much battery. **The fix, now specified and modelled (`sync.py`):** the child's band adds a Bluetooth *periodic advertising* train, one tiny packet every 4 s at a fixed interval; the tag locks on at pairing and wakes only for each packet (1.2 ms). That costs the tag 1.4 µA instead of 746 µA, gives about 0.001 false alarms an hour with 150 bands nearby, and notices a child out of range after 16 s.
 
-**Layer 2: wake tokens.** On a separation or a guard's request, the server sends an 8-byte signed wake token to the poles within two hops of the band, which broadcast it. The band opens a 5 ms listening window every 4 s, so it catches a repeated token only about 19% of the time per window and the median wait is about **16 s** (calculated). The server sends tokens for both the band's last resolved slot and the next, because the band can be one slot ahead of the server's prediction.
+**Layer 2: wake tokens.** On a separation or a guard's request, the server sends an 8-byte signed wake token to the poles within two hops of the band, which broadcast it. The band opens a 5 ms listening window every 4 s, so it catches a repeated token only about 19% of the time per window and the median wait is about 16 s (calculated). **The fix:** the band's advertising becomes *connectable*; after each advertisement it listens about half a millisecond, and a pole holding a command connects at once and writes the token. A command then arrives a median **1.6 s** after the server decides, 99.8% within 5 s (simulated, assuming 1 s for the command to reach the poles), and the band's battery life is unchanged because this replaces the blind scan. Poles also connect to random bands with dummy tokens so a listener cannot tell who is being paged, and a band accepts at most one connection every 10 s. The server sends tokens for both the band's last resolved slot and the next, because the band can be one slot ahead of the server's prediction.
 
 **SOS.** Holding the button sets the SOS bit and speeds advertising to every 0.2 s. A pole forwards the whole signed frame ahead of all other traffic, after a random 0–200 ms wait so that several poles' copies do not collide. The server verifies the MIC before raising the alarm. In simulation an SOS reaches the control room in a median **0.7 s**; within 4 s in **89%** of cases with one forwarding pole and **98.3%** with three (simulated). In the simulated walk, 7 poles heard one SOS.
 
@@ -189,7 +189,8 @@ Physical safety comes first: a separation alert sends a person to look. The syst
 | Passenger capture at 20 km/h, 150 / 300 bands nearby | 97.1% / 83.7% | calculated |
 | Battery life, Coded PHY, 25 °C / −5 °C | 12.8 / 9.0 months | calculated |
 | Bloom false positive, 50 / 100 bands | 1.6% / 8.7% | calculated |
-| Wake token, median wait | 16 s | calculated |
+| Command to a band (buzz, "help is coming"), median: blind scan / listening in step | 16 s / 1.6 s | calculated / simulated |
+| Tether false alarms per hour, 150 bands nearby, listening in step | 0.001 | calculated |
 | Button to a guard beside the caller, median (posts every 1 km / 500 m) | 4.1 / 2.3 min | simulated |
 | Button to a medical team, median (six posts / one every 1 km) | 14 / 4.2 min | simulated |
 
@@ -198,7 +199,9 @@ Physical safety comes first: a separation alert sends a person to look. The syst
 - **The radio under a real steel shed.** Roof loss, the path-loss exponent and body loss in a crowd are design values. Range, and with it the pole spacing, depend most on the exponent. A single afternoon of measurement under one shelter would settle the biggest uncertainty.
 - **The radio chip.** The paper's chosen chip is specified to +4 dBm, not the +8 dBm the link budget assumes.
 - **LoRa ranges** to the hilltop gateways across the real terrain.
-- **The tether's scan**, which needs synchronised scanning to work without false alarms.
+- **Listening in step on real chips.** The tether and commands to a band now rely on Bluetooth periodic advertising and connectable extended advertising; whether the chosen chip supports them on the long-range PHY is unconfirmed.
+- **A channel for SOS.** Reserving one LoRa channel helps a lone pole (100% within 4 s) but makes copies from seven poles collide (23%); two channels work but raise routine loss in a surge from 22.0% to 28.2%. The shared channels stay.
+- **Replay inside a slot.** Signed sightings (an option: loss in a surge 32.9% instead of 22.0%) stop forged and altered sightings, but a recorded genuine frame still verifies within its slot.
 - **Replay of ordinary sightings**, which are not individually signed.
 - **Fall detection and response times.** The fall thresholds, how fast posts acknowledge and how fast responders walk are assumed; the fall detector's false-alarm rate is unknown.
 - **The false-separation rate** in a real crowd, which decides how a control room should treat an alert.
@@ -215,7 +218,7 @@ The white paper's first draft made 42 checkable numerical claims. Each was recom
 | Fix specified but not built | 2 |
 | Still open | 6 |
 
-The full list is in [AUDIT.md](../AUDIT.md). The reviews are AI-assisted pre-submission reviews, not journal peer review. 159 automated tests check the Python model, the C firmware core and the browser code against each other.
+The full list is in [AUDIT.md](../AUDIT.md). The reviews are AI-assisted pre-submission reviews, not journal peer review. 168 automated tests check the Python model, the C firmware core and the browser code against each other.
 
 ## 14. The repository and how to reproduce it
 
