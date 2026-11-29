@@ -414,7 +414,7 @@
   "section": "Abstract",
   "claim": "SOS reaches the control room within 4 s (3,000-tag surge)",
   "paper": "all",
-  "model": "91% (median 0.5 s)",
+  "model": "89% (median 0.7 s)",
   "unit": "",
   "verdict": "differs",
   "note": "Simulation. The first LoRa attempt is lost 23% of the time under the surge, and a repeat waits an assumed 3 s. On fibre poles every SOS arrives in under a second."

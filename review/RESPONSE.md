@@ -134,6 +134,19 @@ below are the generated macros the papers use.
 | m15 | "uplink every 15 s" | **Corrected** | |
 | m16 | Wake-token latency | **Estimated** | With tokens repeated every 20 ms, a 5 ms window catches one 19% of the time; the median wait is about 16 s. |
 
+## Fourth review
+
+The fourth review ([fourth-review.md](fourth-review.md)) re-read the third round's changes, the papers and the website.
+It found no defect that changes a conclusion. Each code finding has a regression test in
+`tests/test_fourth_review.py`.
+
+| ID | Finding | Status | What changed |
+|---|---|---|---|
+| F1 | The SOS timing left out the pole's forwarding wait when only one pole forwards, and in the end-to-end walk | **Fixed** | Every simulated SOS copy waits, including a lone pole's. With the wait counted, 0–500 ms cut a lone pole's share within 4 s from about 90% to 84%, because a repeat after a lost first attempt then lands just past 4 s. So the wait is now 0–200 ms (`sos_forward_jitter_s`; sketch updated), which costs about a point with one pole and still separates copies from several. The walk draws the wait from its own random stream, so the separation study's draws are unchanged. The headline SOS figures now include the wait. |
+| F2 | A replayed older frame moved the server's idea of the band's slot backwards | **Fixed** | `last_slot` only moves forward, compared modulo 2^16 so that the counter's wrap still counts as forward. |
+| F3 | The papers said the server "shows the attack" when a pole is flooded with forged SOS frames; nothing did | **Fixed** | The server raises one `SOS_FLOOD` event for a pole that reports five forged frames within a minute, at most every five minutes. Both papers say so. |
+| F4 | Stale claims on the website | **Fixed** | The homepage was rebuilt. Pilgrim count as cited, the RFID card as described in the papers, the coverage criterion on an interactive range chart, and every result taken from the generated numbers. |
+
 ## Build notes
 
 - **PDFs.** Both were compiled with Tectonic 0.17 (a self-contained XeTeX engine) rather than the `latexmk` setup in

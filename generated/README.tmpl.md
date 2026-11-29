@@ -355,6 +355,8 @@ A second review of revision 3, written as a top-journal referee would, followed:
 
 A third review then read the code, the white paper and the book line by line: [review/third-review-full-audit.md](review/third-review-full-audit.md). It found three code defects, each reproduced by running the code. A forged SOS that copied a band's pseudonym could block the real one at a pole. About half of all wake tokens were addressed to the wrong slot. The control room crashed on a family member who had never been seen. It also found claims the models did not support. All are fixed or corrected, each code fix with a regression test (`tests/test_third_review.py`); the response is in [review/RESPONSE.md](review/RESPONSE.md#third-review).
 
+A fourth review ([review/fourth-review.md](review/fourth-review.md)) found three smaller inconsistencies, all fixed with regression tests (`tests/test_fourth_review.py`): the SOS timing left out the pole's forwarding wait; a replayed old frame could misdirect a wake token; and the papers said the server reports a forged-SOS flood, which it did not. It now does.
+
 ## Next
 
 <p align="center"><img src="docs/img/roadmap.svg" alt="Roadmap: reference model done in November 2026; protocol revision next; then bench radio, a prototype, a pilot and peer review." width="100%"></p>

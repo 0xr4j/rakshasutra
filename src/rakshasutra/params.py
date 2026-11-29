@@ -89,7 +89,7 @@ TABLE = [
     ("suspect_min_m", 300.0, "m", "ASSUMED", "shorter hops are within radio range of two poles and are not flagged"),
     ("class_c_downlink_s", 1.0, "s", "ASSUMED", "server decision, network server and one Class C downlink"),
     ("lorawan_retry_s", 3.0, "s", "ASSUMED", "wait before a confirmed uplink is repeated (RX2 window plus back-off)"),
-    ("sos_forward_jitter_s", 0.5, "s", "DEFINED", "random wait before a pole forwards an SOS, so copies from several poles do not start together"),
+    ("sos_forward_jitter_s", 0.2, "s", "DEFINED", "random wait before a pole forwards an SOS, so copies from several poles do not start together; 0.2 s balances one pole against several"),
     ("backhaul_s", 0.3, "s", "ASSUMED", "gateway to control-room alarm"),
     # --- wearable power
     ("battery_mah", 620.0, "mAh", "PAPER", "WP-01 Table V, CR2450"),

@@ -312,7 +312,8 @@ alone, and a forgery sent first blocked the genuine alarm at that pole for 90~s)
 pole's budget for alarms. The budget is split: ten a minute for pseudonyms the pole was already hearing, and ten for
 pseudonyms it had not heard. Invented pseudonyms use up only the second. An attacker who copies the pseudonyms they
 hear and sends more than ten forged frames a minute can still exhaust the first at the poles within their reach; the
-server counts forgeries per pole and shows the attack, and poles beyond his range are unaffected. A recorded genuine SOS can
+server raises an alert for a pole that reports five forged frames within a minute, so a guard can be sent, and
+poles beyond the attacker's range are unaffected. A recorded genuine SOS can
 still be replayed within its slot window and is accepted; the server flags it when it implies an impossible jump from
 the band's last sighting, and raises it anyway. Closing the replay needs a fresh value in each SOS frame and is left to
 the next revision.
@@ -478,8 +479,7 @@ alarm (simulated). Right: capture of a passenger at 20~km/h against the crowd ar
 Pressing the button sets the SOS bit and the 200~ms interval. A pole forwards the frame at once. Under a 3,000-wearable
 surge the first LoRa attempt is lost \SosFirstLoss\% of the time; a repeat follows at SF9 after an assumed 3~s. In
 simulation the alarm reaches the control room in a median of \SosMedian~s, within 4~s in \SosFour\% of cases, and
-within \SosPninefive~s in 95\% ($\pm$\SosFourCi{} points, 95\% confidence). These figures assume one pole forwards
-the alarm. Coded PHY carries far, and in the simulated walk \WalkSosPoles{} poles heard one SOS. Their copies are not
+within \SosPninefive~s in 95\% ($\pm$\SosFourCi{} points, 95\% confidence). These figures assume one pole forwards the alarm, after its random wait of up to \SosJitterMs~ms. Coded PHY carries far, and in the simulated walk \WalkSosPoles{} poles heard one SOS. Their copies are not
 independent: every pole hears the same advertisement at the same moment, and copies on one channel that overlap
 destroy each other. Each pole therefore waits a random 0 to \SosJitterMs~ms before forwarding. Simulated with that
 wait and with copies colliding with each other and with the background, three forwarding poles bring the first-attempt
@@ -587,7 +587,7 @@ recommended 30~s confirmation, too often to treat each as an emergency at the sc
 \item \textbf{Bluetooth scanning in a dense crowd} is modelled only roughly: collisions on one primary channel, the time
 spent following auxiliary packets, and their collisions on secondary channels.
 \item \textbf{A pole cannot verify an SOS.} A sustained flood of forged frames that copy heard pseudonyms can exhaust a
-pole's alarm budget within the attacker's reach; the server sees the attack but cannot undo it.
+pole's alarm budget within the attacker's reach; the server raises an alert but cannot undo it.
 \item \textbf{Sighting status is not authenticated.} A tuple's status bits can be flipped on air; the server treats them
 as hints.
 \item \textbf{The tether and the wake token} need synchronised scanning, which is not yet specified or simulated.

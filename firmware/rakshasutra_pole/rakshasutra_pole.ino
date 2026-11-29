@@ -43,7 +43,7 @@ static SemaphoreHandle_t poleLock;              // the scan callback and loop() 
 // sent per pass of loop(): an SOS that arrives while chunks are waiting goes out next, not
 // after them. It can still wait for the uplink already on air and its receive windows.
 //
-// Every pole in range hears the same SOS at the same moment. Each waits a random 0 to 500 ms
+// Every pole in range hears the same SOS at the same moment. Each waits a random 0 to 200 ms
 // before sending it, so that copies on the same channel do not all start together, and so
 // that their acknowledgement windows at the gateway do not coincide.
 struct Pending { uint8_t fport, len, confirmed; uint32_t notBefore; uint8_t data[222]; };
@@ -61,7 +61,7 @@ static void enqueue(uint8_t fport, const uint8_t *payload, size_t len, int confi
   if (count >= cap || len > sizeof(outbox[0].data)) return;
   Pending &p = box[count];
   p.fport = fport; p.len = (uint8_t)len; p.confirmed = (uint8_t)confirmed;
-  p.notBefore = millis() + (sos ? esp_random() % 501 : 0);
+  p.notBefore = millis() + (sos ? esp_random() % 201 : 0);
   memcpy(p.data, payload, len);
   count = count + 1;
 }

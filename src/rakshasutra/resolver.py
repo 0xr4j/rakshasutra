@@ -161,7 +161,9 @@ class Registry:
         self.sightings[tag.uid] = recent
         best = max(recent, key=lambda s: (s.rssi_dbm, s.time))
         self.location[tag.uid] = (best.pole, t)
-        self.last_slot[tag.uid] = (k, t)
+        prev = self.last_slot.get(tag.uid)
+        if prev is None or 0 <= (k - prev[0]) % 65536 < 32768:   # never backwards (a replay of an older slot)
+            self.last_slot[tag.uid] = (k, t)
         self.stale.discard(tag.uid)
         return Result(OK, tag.uid, bool(flags & F_SOS), best.pole, flags, verified)
 

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Rakshasutra</title>
+<title>Rakshasutra · A thread through the crowd</title>
 <meta name="description" content="Rakshasutra is an open design for finding separated children and elders on a mountain pilgrimage route without phones or cellular coverage: a signed Bluetooth wristband, poles that filter at the edge, and LoRaWAN. Design and calculation; nothing built or measured yet.">
-<meta name="theme-color" content="#F6F1E7">
+<meta name="theme-color" content="#0E1122">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rakshasutra">
 <meta property="og:title" content="Rakshasutra · A thread through the crowd">
@@ -17,7 +17,7 @@
 <link rel="icon" href="rs-icon.svg" type="image/svg+xml"><link rel="icon" href="rs-icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="rs-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#F6F1E7;--paper2:#EDE6D6;--ink:#171A2B;--muted:#626880;--red:#C0271D;--rule:#D9D2C2;--night:#14172A;--cream:#F6F1E7;
 --serif:"Fraunces",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
@@ -48,190 +48,500 @@ footer p{max-width:none}
 @media (max-width:640px){body{font-size:16px}section{padding:64px 0}nav .wrap{gap:14px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 
+/* ================================================================ home page */
+:root{--deep:#0B0E1D;--glow:#FF5A45;--amber:#F2B84B;--teal:#3FD0C1;--ice:#9FB4FF;--glass:rgba(255,255,255,.06);--edge:rgba(255,255,255,.12)}
+body.home{background:var(--paper)}
+body.home nav{background:rgba(11,14,29,.55);border-bottom-color:rgba(255,255,255,.08);transition:background .35s,border-color .35s}
+body.home nav a{color:#AEB3CC}body.home nav a:hover{color:#fff}body.home nav .brand{color:#F6F1E7}
+body.home.scrolled nav{background:color-mix(in srgb,var(--paper) 90%,transparent);border-bottom-color:var(--rule)}
+body.home.scrolled nav a{color:var(--muted)}body.home.scrolled nav a:hover{color:var(--ink)}body.home.scrolled nav .brand{color:var(--ink)}
+.progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--red),var(--amber));z-index:20}
+
 /* ---------- hero */
-.hero{padding:64px 0 0;overflow:hidden}
-.hero h1{font-size:clamp(46px,8.6vw,112px);letter-spacing:-.03em;max-width:11ch}
-.hero h1 em{font-style:italic;color:var(--red);font-weight:420}
-.hero .lede{font-size:clamp(18px,2.1vw,22px);max-width:54ch;margin:26px 0 30px;color:#33384F}
-.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
-.status{display:inline-flex;gap:10px;align-items:baseline;font:500 13px var(--mono);color:var(--muted);border-left:3px solid var(--red);padding:2px 0 2px 12px;max-width:60ch}
-.route{display:block;width:100%;height:auto;margin-top:28px}
-.route .track{fill:none;stroke:var(--red);stroke-width:2.4;stroke-linecap:round}
-.route .pole{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
-.route .pole.fib{stroke:var(--red)}
-.route text{font:500 11.5px var(--mono);fill:var(--muted);letter-spacing:.03em}
-.route .ping{fill:none;stroke:var(--red);stroke-width:1.5;opacity:0}
-@media (max-width:640px){.route text{display:none}}
-@keyframes ping{0%{r:4;opacity:.9}100%{r:26;opacity:0}}
-.route .walker{fill:var(--ink)}.route .walker.child{fill:var(--red)}
-/* ---------- thread down the page */
-.thread{position:absolute;left:max(24px,calc(50% - 540px + 24px));top:0;bottom:0;width:0;border-left:1.5px solid var(--red);opacity:.55}
-.threaded .wrap{padding-left:64px}.threaded .eyebrow{position:relative}
-.threaded .eyebrow::before{content:"";position:absolute;left:-47.5px;top:1px;width:13px;height:13px;border-radius:50%;background:var(--paper);border:2.5px solid var(--red)}
-section.alt.threaded .eyebrow::before{background:var(--paper2)}section.dark.threaded .eyebrow::before{background:var(--night)}
-@media (max-width:640px){.threaded .wrap{padding-left:46px}.thread{left:22px}.threaded .eyebrow::before{left:-31.5px}}
-/* ---------- content blocks */
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:34px 40px;margin-top:44px}
-.cols h3{margin-bottom:8px}.cols p{font-size:16px;color:#3A3F55;margin:0}
-.num{font:500 13px var(--mono);color:var(--red);display:block;margin-bottom:10px}
-.lead{font-size:19px;color:#33384F;margin-top:18px}
-.frame{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;margin:40px 0 10px;max-width:860px}
-.frame b{font:500 clamp(10px,1.6vw,15px) var(--mono);background:var(--paper);border:1px solid var(--ink);padding:10px 0;text-align:center;transition:background .4s,color .4s}
-.frame b.id,.frame b.mic{background:var(--ink);color:var(--paper)}.frame b.flip{background:var(--red);border-color:var(--red);color:#fff}
-.legend{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;max-width:860px;font:500 11px var(--mono);color:var(--muted)}
-.legend span{border-top:1.5px solid var(--ink);padding-top:6px;line-height:1.3}
-.slot{font:500 13px var(--mono);color:var(--muted);margin-top:18px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0;margin-top:48px;border-top:1px solid #3A3F5C}
-.stat{padding:26px 22px 26px 0;border-bottom:1px solid #3A3F5C}
-.stat .v{font:520 clamp(40px,5.4vw,60px)/1 var(--serif);letter-spacing:-.02em;color:var(--cream)}.stat .v small{font-size:.45em;font-weight:400;margin-left:3px}
-.stat p{font-size:15px;margin:10px 0 8px;color:#C9CBD8}
-figure{margin:44px 0 0}figure img{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--rule)}
-figcaption{font-size:14px;color:var(--muted);margin-top:10px;max-width:70ch}
-section.dark figcaption{color:#A9ADC4}
-.fixes{margin-top:40px;border-top:1.5px solid var(--ink)}
-.fix{display:grid;grid-template-columns:minmax(150px,220px) 1fr 1fr;gap:10px 30px;padding:22px 0;border-bottom:1px solid var(--rule)}
-.fix h3{font-size:19px}.fix p{font-size:15.5px;margin:0}.fix .was{color:var(--muted)}.fix .was::before,.fix .is::before{display:block;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
-.fix .was::before{content:"First draft";color:var(--muted)}.fix .is::before{content:"What the model says";color:var(--red)}
-@media (max-width:760px){.fix{grid-template-columns:1fr}}
-.tally{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:26px;font:500 14px var(--mono)}.tally b{font:560 28px var(--serif);margin-right:6px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:44px}
-.card{display:flex;flex-direction:column;gap:8px;padding:24px;border:1.5px solid var(--ink);text-decoration:none;background:var(--paper);transition:transform .2s,box-shadow .2s}
-.card:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--red);color:var(--ink)}
-.card p{font-size:15px;color:#3A3F55;margin:0}.card .go{margin-top:auto;padding-top:10px;font:500 13px var(--mono);color:var(--red)}
-pre{font:14px/1.6 var(--mono);background:var(--night);color:var(--cream);padding:20px 22px;overflow-x:auto;margin:32px 0 0;border-radius:2px}
-pre .c{color:#8D92AC}
-.road{margin-top:40px;border-left:1.5px solid var(--red);padding-left:0;list-style:none}
-.road li{position:relative;padding:0 0 26px 30px}.road li::before{content:"";position:absolute;left:-7.5px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--paper2);border:2.5px solid var(--red)}
-.road li.done::before{background:var(--red)}.road h3{font-size:19px;display:inline}.road p{font-size:15.5px;margin:4px 0 0;color:#3A3F55}
-.rv{opacity:0;transform:translateY(14px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
+.hero{position:relative;min-height:min(100svh,980px);background:radial-gradient(120% 90% at 70% 10%,#26214A 0%,#121531 42%,var(--deep) 78%);color:var(--cream);overflow:hidden;margin-top:-57px;padding-top:57px;isolation:isolate}
+.hero canvas.stars{position:absolute;inset:0;width:100%;height:100%;z-index:-3}
+.ridges{position:absolute;left:0;right:0;bottom:0;width:100%;height:62%;z-index:-2}
+.ridges path{will-change:transform}
+.hero .moon{position:absolute;right:9%;top:13%;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#FFF7E3,#F2D9A6 55%,#C99A57);box-shadow:0 0 80px 20px rgba(242,184,75,.18),0 0 220px 60px rgba(242,184,75,.08);z-index:-2;opacity:.9}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:40px;align-items:end;padding:44px 0 0}
+.hero h1{font:400 clamp(48px,6.2vw,94px)/.94 var(--serif);letter-spacing:-.035em;font-variation-settings:"opsz" 144;max-width:12ch}
+.hero h1 .it{font-style:italic;font-weight:340;background:linear-gradient(100deg,#FF8A6B 0%,var(--glow) 30%,var(--amber) 55%,var(--glow) 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s linear infinite}
+@keyframes sheen{to{background-position:-250% 0}}
+.hero .kicker{display:inline-flex;align-items:center;gap:10px;font:500 12.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#FFB4A5;padding:7px 14px;border:1px solid rgba(255,138,107,.35);border-radius:40px;background:rgba(255,90,69,.08);margin-bottom:20px}
+.hero .kicker i{width:7px;height:7px;border-radius:50%;background:var(--glow);box-shadow:0 0 0 0 rgba(255,90,69,.7);animation:beat 1.8s infinite}
+@keyframes beat{0%{box-shadow:0 0 0 0 rgba(255,90,69,.65)}80%,100%{box-shadow:0 0 0 12px rgba(255,90,69,0)}}
+.hero .lede{font-size:clamp(16px,1.5vw,19px);color:#C5C9DD;max-width:54ch;margin:20px 0 24px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px}
+.hero .btn{border-color:rgba(246,241,231,.35);color:#F6F1E7}.hero .btn:hover{background:#F6F1E7;color:var(--ink);border-color:#F6F1E7}
+.hero .btn.primary{background:linear-gradient(135deg,#E2432F,var(--red));border-color:transparent;box-shadow:0 10px 30px -8px rgba(226,67,47,.7)}
+.hero .btn.primary:hover{transform:translateY(-1px);box-shadow:0 16px 40px -8px rgba(226,67,47,.85);color:#fff;background:linear-gradient(135deg,#F0533E,#D02E22)}
+.hud{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid var(--edge);border-radius:16px;padding:18px 18px 14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 30px 80px -30px rgba(0,0,0,.8);font:13px/1.5 var(--mono);color:#C9CDE2}
+.hud header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8F95B5}
+.hud header b{color:#7CF2C4;font-weight:500;display:flex;align-items:center;gap:7px}.hud header b::before{content:"";width:7px;height:7px;border-radius:50%;background:#7CF2C4;box-shadow:0 0 10px #7CF2C4}
+.hud .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.hud .kpi{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:9px 10px}
+.hud .kpi span{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#7E84A6}
+.hud .kpi b{font:500 22px var(--serif);color:#F6F1E7}
+.hud ol{list-style:none;margin:0;padding:0;height:104px;overflow:hidden;mask-image:linear-gradient(to bottom,#000 70%,transparent)}
+.hud li{display:grid;grid-template-columns:68px 96px 1fr;gap:8px;padding:4px 0;border-top:1px dashed rgba(255,255,255,.07);animation:slidein .5s ease-out}
+.hud li .t{color:#6C7294}.hud li .k{font-weight:500}.hud li .k.ARRIVED{color:var(--ice)}.hud li .k.SEPARATION{color:var(--amber)}.hud li .k.SOS{color:var(--glow)}.hud li .k.REUNITED{color:#7CF2C4}
+@keyframes slidein{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.hud .note{margin-top:10px;font-size:11px;color:#767C9C}
+.route-wrap{position:relative;margin-top:6px}
+.route{display:block;width:100%;height:auto;overflow:visible}
+.route .track{fill:none;stroke:url(#thread);stroke-width:2.6;stroke-linecap:round}
+.route .trackglow{fill:none;stroke:#FF5A45;stroke-width:9;stroke-linecap:round;opacity:.16;filter:url(#blur)}
+.route .pole{fill:#0F1226;stroke:#8D93B8;stroke-width:1.3}
+.route .pole.fib{stroke:var(--amber)}
+.route .pole.lit{stroke:#fff;fill:#FF5A45}
+.route text{font:500 11px var(--mono);fill:#8A90B2;letter-spacing:.08em}
+.route .ring{fill:none;stroke:#FF8A6B;stroke-width:1.4}
+.route .band{fill:#9FB4FF;opacity:.85}
+.route .parent{fill:#F6F1E7;filter:url(#glow)}.route .child{fill:#FF5A45;filter:url(#glow)}
+.route .callout{font:600 11px var(--mono);fill:var(--amber);letter-spacing:.06em}
+.scrollcue{display:flex;justify-content:center;padding:26px 0 30px;color:#6E7499;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;gap:10px;align-items:center}
+.scrollcue span{width:1px;height:34px;background:linear-gradient(#FF5A45,transparent);animation:drip 2s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:28px;padding-top:58px}.hero .moon{width:80px;height:80px;top:9%}}
+@media (max-width:640px){.route text{display:none}.hud ol{height:96px}.hud li{grid-template-columns:58px 84px 1fr;font-size:11px}.hero .moon{width:58px;height:58px;top:78px;right:5%}.hero .kicker{font-size:11px}}
+
+/* ---------- marquee */
+.marquee{background:var(--ink);color:#F6F1E7;overflow:hidden;border-block:1px solid #2A2E48}
+.marquee .row{display:flex;gap:56px;width:max-content;padding:16px 0;animation:marq 48s linear infinite;font:500 13px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.marquee .row span{display:flex;align-items:center;gap:56px;white-space:nowrap}.marquee .row span::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--red)}
+.marquee b{color:var(--amber);font-weight:500}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* ---------- shared blocks */
+.section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 60px;align-items:end}
+.section-head p{color:#3A3F55;font-size:18px;margin:0}
+section.dark .section-head p{color:#B9BDD3}
+@media (max-width:860px){.section-head{grid-template-columns:1fr}}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
+section.night{background:radial-gradient(90% 70% at 15% 0%,#1E2246 0%,var(--night) 55%,var(--deep) 100%);color:var(--cream)}
+section.night .eyebrow{color:#FF8A6B}section.night p{color:#B9BDD3}section.night .tag{border-color:#3A3F5C;color:#A9ADC4}
+
+/* ---------- problem cards */
+.pcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:50px}
+@media (max-width:980px){.pcards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.pcards{grid-template-columns:1fr}}
+.pcard{position:relative;background:#FFFCF6;border:1px solid var(--rule);border-radius:18px;padding:22px 22px 24px;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s;transform-style:preserve-3d}
+.pcard:hover{box-shadow:0 26px 50px -26px rgba(23,26,43,.45);border-color:#CFC5AF}
+.pcard .ic{width:100%;height:120px;border-radius:12px;background:linear-gradient(160deg,#F3EBDB,#EADFC8);display:grid;place-items:center;margin-bottom:18px;overflow:hidden}
+.pcard .n{font:500 12px var(--mono);color:var(--red);letter-spacing:.08em}
+.pcard h3{margin:6px 0 8px}.pcard p{font-size:15px;color:#4A4F66;margin:0}
+.ic svg{width:78%;height:auto}
+
+/* ---------- data path */
+.pipeline{position:relative;margin-top:56px}
+.pipeline svg{width:100%;height:auto;display:block}
+.pipe-node rect{fill:#FFFCF6;stroke:var(--ink);stroke-width:1.4}
+.pipe-node text{font:600 15px var(--serif);fill:var(--ink)}.pipe-node .sub{font:500 11px var(--mono);fill:var(--muted);letter-spacing:.04em}
+.pipe-link{stroke:var(--ink);stroke-width:1.4;stroke-dasharray:4 6;fill:none;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-20}}
+.pipe-pkt{filter:drop-shadow(0 0 6px rgba(192,39,29,.6))}
+.pipe-label{font:500 11px var(--mono);fill:var(--red);letter-spacing:.06em}
+
+/* ---------- live frame */
+.framebox{margin-top:56px;background:var(--ink);border-radius:22px;padding:30px 28px 24px;color:#F6F1E7;position:relative;overflow:hidden;box-shadow:0 40px 80px -40px rgba(11,14,29,.8)}
+.framebox::before{content:"";position:absolute;inset:-40% -10% auto auto;width:60%;height:120%;background:radial-gradient(circle,rgba(255,90,69,.22),transparent 60%);pointer-events:none}
+.framebox h3{color:#F6F1E7;margin-bottom:6px}.framebox .sub{font:13px var(--mono);color:#8F95B5}
+.frame{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px;margin:22px 0 10px}
+.frame b{font:500 clamp(10px,1.5vw,16px) var(--mono);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:12px 0;text-align:center;transition:background .45s,color .45s,box-shadow .45s,transform .45s}
+.frame b.co{color:#8F95B5}.frame b.hd{color:var(--amber);border-color:rgba(242,184,75,.4)}
+.frame b.id{background:rgba(159,180,255,.14);border-color:rgba(159,180,255,.45);color:#DCE3FF}
+.frame b.nc{color:var(--teal);border-color:rgba(63,208,193,.4)}.frame b.se{color:#C8B6FF;border-color:rgba(200,182,255,.4)}
+.frame b.mic{background:rgba(255,90,69,.16);border-color:rgba(255,90,69,.5);color:#FFD5CC}
+.frame b.flip{background:var(--glow);color:#fff;box-shadow:0 0 22px rgba(255,90,69,.9);transform:translateY(-3px)}
+.legend{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px;font:500 11px var(--mono);color:#8F95B5}
+.legend span{border-top:2px solid currentColor;padding-top:7px;line-height:1.3}
+.legend .l-id{color:var(--ice)}.legend .l-nc{color:var(--teal)}.legend .l-se{color:#C8B6FF}.legend .l-mic{color:#FF8A6B}.legend .l-hd{color:var(--amber)}
+.slot{font:500 13px var(--mono);color:#8F95B5;margin-top:18px}
+@media (max-width:640px){.legend{font-size:9px}.frame b{padding:8px 0;border-radius:5px}}
+.fourup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px;margin-top:46px}
+@media (max-width:900px){.fourup{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:520px){.fourup{grid-template-columns:1fr}}
+.fourup .num{font:500 12px var(--mono);color:var(--red);display:block;margin-bottom:8px;letter-spacing:.08em;text-transform:uppercase}
+.fourup h3{margin-bottom:8px}.fourup p{font-size:15.5px;color:#3A3F55;margin:0}
+
+/* ---------- cutaway */
+.cutaway{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:40px;align-items:center;margin-top:30px}
+@media (max-width:900px){.cutaway{grid-template-columns:1fr}}
+.cutaway svg{width:100%;height:auto;display:block}
+.wave{fill:none;stroke-width:2;opacity:0;animation:wave 2.6s ease-out infinite}
+.wave.b{stroke:var(--ice)}.wave.l{stroke:#FF8A6B}
+@keyframes wave{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1)}}
+.callouts{display:grid;gap:16px}
+.callout-card{border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px 20px;background:rgba(255,255,255,.04)}
+.callout-card b{font:500 34px var(--serif);color:#F6F1E7;display:block;line-height:1}.callout-card b small{font-size:.5em;margin-left:3px}
+.callout-card p{margin:8px 0 0;font-size:15px}
+
+/* ---------- radio playground */
+.play{margin-top:50px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;align-items:start}
+@media (max-width:900px){.play{grid-template-columns:1fr}}
+.controls{background:#FFFCF6;border:1px solid var(--rule);border-radius:18px;padding:24px}
+.controls label{display:block;font:500 13px var(--mono);color:var(--muted);margin-bottom:22px}
+.controls label span{display:flex;justify-content:space-between;margin-bottom:10px}.controls output{color:var(--ink);font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--red) var(--p,50%),#E2D9C6 var(--p,50%));outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--red);box-shadow:0 4px 12px rgba(192,39,29,.35);cursor:grab}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--red);cursor:grab}
+.verdict{font:15px var(--sans);padding:14px 16px;border-radius:12px;background:#F3EBDB;color:#3A3F55}
+.verdict b{color:var(--ink)}
+.rangeviz{background:var(--ink);border-radius:18px;padding:22px 22px 16px;color:#C9CDE2}
+.rangeviz svg{width:100%;height:auto;display:block}
+.rangeviz .bar1{fill:url(#g1m)}.rangeviz .barc{fill:url(#gco)}
+.rangeviz text{font:500 12px var(--mono);fill:#A9AEC9}.rangeviz .big{font:500 22px var(--serif);fill:#F6F1E7}
+.rangeviz .mark{stroke:#F2B84B;stroke-dasharray:3 4;stroke-width:1.4}.rangeviz .mark2{stroke:#FF8A6B;stroke-dasharray:3 4;stroke-width:1.4}
+.rangeviz .foot{font-size:12px;color:#7E84A6;margin-top:6px}
+
+/* ---------- numbers */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:48px}
+@media (max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:540px){.stats{grid-template-columns:1fr}}
+.stat{position:relative;border-radius:18px;padding:24px 22px 20px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);overflow:hidden}
+.stat::after{content:"";position:absolute;inset:auto -30% -60% auto;width:70%;height:90%;background:radial-gradient(circle,rgba(255,90,69,.16),transparent 65%)}
+.stat .v{font:400 clamp(44px,5vw,64px)/1 var(--serif);letter-spacing:-.03em;color:#F6F1E7}.stat .v small{font-size:.42em;margin-left:4px;color:#FFB4A5}
+.stat p{font-size:15px;margin:12px 0 10px;color:#BFC3D8}
+.chart{margin-top:30px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:26px 26px 18px}
+.chart h3{color:#F6F1E7;font-size:20px}.chart .sub{font:13px var(--mono);color:#8F95B5;margin:4px 0 18px}
+.hbar{display:grid;grid-template-columns:200px minmax(0,1fr) 64px;gap:14px;align-items:center;margin:12px 0}
+@media (max-width:640px){.hbar{grid-template-columns:110px minmax(0,1fr) 54px;font-size:13px}}
+.hbar .lab{font-size:14px;color:#D5D8E8}.hbar .track{height:14px;background:rgba(255,255,255,.06);border-radius:10px;overflow:hidden}
+.hbar .fill{height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,#FF5A45,#F2B84B);transition:width 1.6s cubic-bezier(.2,.7,.2,1)}
+.hbar.good .fill{background:linear-gradient(90deg,#3FD0C1,#9FB4FF)}
+.hbar .val{font:500 15px var(--mono);color:#F6F1E7;text-align:right}
+.twochart{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:900px){.twochart{grid-template-columns:1fr}}
+figure{margin:30px 0 0}figure img{width:100%;height:auto;display:block;background:#fff;border-radius:14px}
+figcaption{font-size:14px;color:var(--muted);margin-top:10px;max-width:72ch}
+section.night figcaption{color:#A9ADC4}
+
+/* ---------- control room */
+.cr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:44px}
+@media (max-width:900px){.cr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.crk{border-top:2px solid var(--ink);padding-top:14px}
+.crk b{font:400 clamp(38px,4.4vw,54px)/1 var(--serif);letter-spacing:-.02em}.crk b small{font-size:.45em;margin-left:3px;color:var(--red)}
+.crk p{font-size:15px;color:#3A3F55;margin:10px 0 0}
+
+/* ---------- audit */
+.auditgrid{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:50px;align-items:center;margin-top:44px}
+@media (max-width:900px){.auditgrid{grid-template-columns:1fr}}
+.donut{position:relative;max-width:330px;margin:0 auto}
+.donut svg{width:100%;height:auto;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:22;stroke-linecap:butt;transition:stroke-dasharray 1.6s cubic-bezier(.2,.7,.2,1)}
+.donut .center{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.donut .center b{font:400 64px/1 var(--serif);display:block}.donut .center span{font:500 12px var(--mono);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.keys{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;margin-top:18px;font:500 13px var(--mono)}
+.keys i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fixes{border-top:1.5px solid var(--ink)}
+.fix{display:grid;grid-template-columns:minmax(120px,170px) 1fr 1fr;gap:8px 26px;padding:18px 0;border-bottom:1px solid var(--rule)}
+.fix h3{font-size:18px}.fix p{font-size:15px;margin:0}.fix .was{color:var(--muted)}
+.fix .was::before,.fix .is::before{display:block;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.fix .was::before{content:"First draft"}.fix .is::before{content:"What the model says";color:var(--red)}
+@media (max-width:760px){.fix{grid-template-columns:1fr}}
+
+/* ---------- review timeline */
+.timeline{position:relative;margin-top:50px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+@media (max-width:900px){.timeline{grid-template-columns:1fr}}
+.timeline::before{content:"";position:absolute;left:0;right:0;top:22px;height:2px;background:linear-gradient(90deg,var(--red),var(--amber),var(--teal))}
+@media (max-width:900px){.timeline::before{display:none}}
+.round{position:relative;padding-top:56px}
+.round::before{content:attr(data-n);position:absolute;top:0;left:0;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--night);color:#F6F1E7;font:500 16px var(--serif);border:3px solid var(--paper2);box-shadow:0 0 0 2px var(--red)}
+.round h3{font-size:19px;margin-bottom:8px}.round p{font-size:15px;color:#3A3F55;margin:0 0 8px}
+.round a{font:500 13px var(--mono);color:var(--red)}
+
+/* ---------- cards, road, code */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:44px}
+.card{position:relative;display:flex;flex-direction:column;gap:8px;padding:24px;border-radius:18px;text-decoration:none;background:#FFFCF6;border:1px solid var(--rule);overflow:hidden;transition:transform .3s,box-shadow .3s,border-color .3s}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(192,39,29,.1),transparent 40%);opacity:0;transition:opacity .3s}
+.card:hover{transform:translateY(-4px);box-shadow:0 24px 50px -28px rgba(23,26,43,.5);border-color:#CDBFA4;color:var(--ink)}.card:hover::before{opacity:1}
+.card .ico{width:42px;height:42px;border-radius:12px;background:var(--ink);display:grid;place-items:center;margin-bottom:6px}
+.card p{font-size:15px;color:#3A3F55;margin:0}.card .go{margin-top:auto;padding-top:10px;font:500 13px var(--mono);color:var(--red)}
+pre{font:14px/1.7 var(--mono);background:var(--deep);color:#E8E3D6;padding:22px 24px;overflow-x:auto;margin:30px 0 0;border-radius:16px;border:1px solid #23284A}
+pre .c{color:#7E84A6}pre .p{color:#FF8A6B}
+.road{margin-top:40px;list-style:none;padding:0;display:grid;gap:0}
+.road li{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:0 0 28px;position:relative}
+.road li::before{content:"";grid-row:1/3;width:16px;height:16px;border-radius:50%;margin:4px 0 0 14px;background:var(--paper2);border:3px solid var(--red);z-index:1}
+.road li::after{content:"";position:absolute;left:21px;top:22px;bottom:0;width:2px;background:var(--rule)}
+.road li:last-child::after{display:none}.road li.done::before{background:var(--red);box-shadow:0 0 0 5px rgba(192,39,29,.15)}
+.road h3{font-size:19px;display:inline}.road p{font-size:15.5px;margin:4px 0 0;color:#3A3F55;grid-column:2}
+.cta-band{margin-top:40px;border-radius:22px;padding:34px;background:linear-gradient(135deg,var(--night),#2A1D3A);color:#F6F1E7;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.cta-band p{margin:0;color:#C5C9DD;font-size:18px;max-width:52ch}
+.cta-band .btn{border-color:rgba(246,241,231,.4);color:#F6F1E7}.cta-band .btn:hover{background:#F6F1E7;color:var(--ink)}
+footer{background:var(--deep);color:#8F95B5;border:0}footer strong{color:#F6F1E7}footer a{color:#C9CDE2}
 </style>
 </head>
-<body>
+<body class="home">
+<div class="progress" id="progress"></div>
 <nav><div class="wrap">
   <a class="brand" href="./"><span class="knot"></span>Rakshasutra</a>
-  <div class="links"><a href="#how">How it works</a><a href="#numbers">Numbers</a><a href="#audit">Audit</a><a href="#read">Read</a>
+  <div class="links"><a href="#how">How it works</a><a href="#radio">Radio</a><a href="#numbers">Numbers</a><a href="#audit">Audit</a><a href="#reviews">Reviews</a>
   <a href="explorer.html">Explorer</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div>
 </div></nav>
 
-<header class="hero"><div class="wrap">
-  <span class="eyebrow">An open design · November 2026</span>
-  <h1>A thread through the <em>crowd.</em></h1>
-  <p class="lede">A child lets go of a hand on a mountain path with ten million pilgrims a year. Phones are in a locker, the network is down in the valley, and the path forks twice. Rakshasutra is a wristband that announces itself, and poles that listen.</p>
-  <div class="cta"><a class="btn primary" href="explorer.html">Open the explorer</a><a class="btn" href="A-Thread-Through-the-Crowd-Rakshasutra.pdf">Read the book</a><a class="btn" href="https://github.com/0xr4j/rakshasutra">Code on GitHub</a></div>
-  <p class="status">Design and calculation. Nothing has been built or measured yet, and every number on this page says whether it is calculated or simulated.</p>
-</div>
-<svg class="route" viewBox="0 0 1200 330" role="img" aria-label="The model route drawn as a thread: two tracks from Banganga meet at Adhkuwari, split again into the Himkoti and Sanjichhat tracks, meet at the Bhawan and climb to Bhairon Ghati. A parent and a child walk together, take different branches at the junction, and the poles near each light up as they pass.">
-  <path id="tA" class="track" d="M60 285 C 210 205, 330 170, 520 160"/>
-  <path id="tB" class="track" d="M60 285 C 250 300, 400 250, 520 160"/>
-  <path id="tH" class="track" d="M520 160 L 580 150"/>
-  <path id="tC" class="track" d="M580 150 C 660 70, 780 80, 880 105"/>
-  <path id="tD" class="track" d="M580 150 C 680 170, 790 160, 880 105"/>
-  <path id="tE" class="track" d="M880 105 L 950 95 C 1010 70, 1080 40, 1140 22"/>
-  <path id="parentPath" d="M60 285 C 210 205, 330 170, 520 160 L 580 150 C 680 170, 790 160, 880 105 L 950 95" fill="none"/>
-  <path id="childPath" d="M60 285 C 210 205, 330 170, 520 160 L 580 150 C 660 70, 780 80, 880 105 L 950 95" fill="none"/>
-  <g id="poles"></g>
-  <text x="60" y="312">BANGANGA · 762 m</text><text x="505" y="195">ADHKUWARI</text><text x="700" y="62">SANJICHHAT</text>
-  <text x="700" y="192">HIMKOTI · EV TRACK</text><text x="872" y="134">BHAWAN</text><text x="1010" y="24" text-anchor="end">BHAIRON GHATI · 2,017 m</text>
-  <circle class="walker" r="6"><animateMotion dur="26s" repeatCount="indefinite"><mpath href="#parentPath"/></animateMotion></circle>
-  <circle class="walker child" r="5"><animateMotion dur="26s" repeatCount="indefinite" begin="0.5s"><mpath href="#childPath"/></animateMotion></circle>
-</svg>
+<!-- ============================================================ HERO -->
+<header class="hero" id="top">
+  <canvas class="stars" id="stars" aria-hidden="true"></canvas>
+  <div class="moon" aria-hidden="true"></div>
+  <svg class="ridges" viewBox="0 0 1440 560" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="r1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2B55"/><stop offset="1" stop-color="#15173A"/></linearGradient>
+    <linearGradient id="r2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D1E43"/><stop offset="1" stop-color="#0F1129"/></linearGradient>
+    <linearGradient id="r3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#131532"/><stop offset="1" stop-color="#0B0E1D"/></linearGradient></defs>
+    <path data-depth=".12" fill="url(#r1)" d="M0 300 L120 210 L210 250 L330 140 L430 220 L560 120 L690 230 L790 170 L900 240 L1030 110 L1150 200 L1260 150 L1440 230 L1440 560 L0 560Z"/>
+    <path data-depth=".22" fill="url(#r2)" d="M0 380 L150 290 L260 340 L390 250 L520 330 L640 270 L760 350 L880 280 L1010 350 L1120 270 L1260 340 L1440 290 L1440 560 L0 560Z"/>
+    <path data-depth=".34" fill="url(#r3)" d="M0 460 L180 390 L320 440 L470 380 L620 450 L780 400 L930 460 L1090 400 L1250 455 L1440 410 L1440 560 L0 560Z"/>
+  </svg>
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="kicker rv"><i></i>Open design · Revision 3</span>
+        <h1 class="rv d1">A thread through the <span class="it">crowd.</span></h1>
+        <p class="lede rv d2">A child lets go of a hand on a mountain path that about 9.5 million pilgrims walk each year. Phones are in a locker, the network is down in the valley, and the path forks twice. Rakshasutra is a wristband that announces itself, and poles that listen.</p>
+        <div class="cta rv d3"><a class="btn primary" href="explorer.html">Open the explorer →</a><a class="btn" href="A-Thread-Through-the-Crowd-Rakshasutra.pdf">Read the book</a><a class="btn" href="https://github.com/0xr4j/rakshasutra">Code on GitHub</a></div>
+      </div>
+      <aside class="hud rv d2" aria-label="Illustration of the control room's event log">
+        <header><span>Control room</span><b>Illustration</b></header>
+        <div class="kpis"><div class="kpi"><span>Bands</span><b id="kBands">0</b></div><div class="kpi"><span>Uplinks</span><b id="kUp">0</b></div><div class="kpi"><span>Alerts</span><b id="kAl">0</b></div></div>
+        <ol id="log"></ol>
+        <p class="note">An animation of the design, not live data. Nothing has been built or measured yet.</p>
+      </aside>
+    </div>
+    <div class="route-wrap">
+      <svg class="route" id="route" viewBox="0 0 1200 360" role="img" aria-label="The model route drawn as a glowing thread: two tracks from Banganga meet at Adhkuwari, split again into the Himkoti and Sanjichhat tracks, meet at the Bhawan and climb to Bhairon Ghati. Wristbands flow along it, poles light up as they pass, and a parent and child who take different branches raise a separation alert.">
+        <defs>
+          <linearGradient id="thread" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF8A6B"/><stop offset=".5" stop-color="#FF5A45"/><stop offset="1" stop-color="#F2B84B"/></linearGradient>
+          <filter id="blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+          <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <g id="glows"></g>
+        <path id="tA" class="track" d="M50 320 C 210 235, 330 200, 520 185"/>
+        <path id="tB" class="track" d="M50 320 C 250 338, 400 285, 520 185"/>
+        <path id="tH" class="track" d="M520 185 L 585 172"/>
+        <path id="tC" class="track" d="M585 172 C 665 85, 785 92, 885 122"/>
+        <path id="tD" class="track" d="M585 172 C 685 196, 795 186, 885 122"/>
+        <path id="tE" class="track" d="M885 122 L 955 110 C 1015 86, 1085 52, 1150 26"/>
+        <g id="poles"></g><g id="rings"></g><g id="bands"></g>
+        <circle id="parent" class="parent" r="6.5"/><circle id="child" class="child" r="6"/>
+        <g id="sepCall" opacity="0"><circle id="sepRing" class="ring" r="10"/><text id="sepText" class="callout">SEPARATION · 200 m+</text></g>
+        <text x="50" y="350">BANGANGA · 762 m</text><text x="500" y="222">ADHKUWARI</text><text x="690" y="76">SANJICHHAT</text>
+        <text x="680" y="222">HIMKOTI · EV TRACK</text><text x="872" y="156">BHAWAN</text><text x="1150" y="18" text-anchor="end">BHAIRON GHATI · 2,017 m</text>
+      </svg>
+    </div>
+  </div>
+  <div class="scrollcue" aria-hidden="true"><span></span>Scroll</div>
 </header>
 
-<section class="threaded" id="problem"><div class="thread"></div><div class="wrap">
-  <span class="eyebrow rv">The problem</span>
-  <h2 class="rv">Four ordinary facts defeat every tracker you can buy.</h2>
-  <div class="cols">
-    <div class="rv"><span class="num">01</span><h3>No usable network</h3><p>Cellular coverage congests in festivals and hides behind ridges. Consumer Bluetooth tags need a stranger's phone and its data connection to report anything.</p></div>
-    <div class="rv"><span class="num">02</span><h3>Cards see only gates</h3><p>The passive RFID card issued at registration answers within 1 to 3 m of a turnstile. Between two gates, kilometres apart, it is silent.</p></div>
-    <div class="rv"><span class="num">03</span><h3>Steel rain shelters</h3><p>Long stretches of path run under galvanised iron sheds. A grounded steel roof shields satellites from below and wristbands from above.</p></div>
-    <div class="rv"><span class="num">04</span><h3>No phones at the sanctum</h3><p>Phones go into cloakrooms before the inner shrine. A found child cannot be reunited by calling a parent whose phone is in a locker.</p></div>
+<div class="marquee" aria-hidden="true"><div class="row">
+  <span>15-byte signed frame</span><span>AES-CMAC · rotating every 15 min</span><span><b>144</b> automated tests</span><span>BLE Coded PHY under the roof</span><span>LoRaWAN IN865 above it</span><span>64-byte Bloom heartbeat</span><span><b>42</b> claims audited</span><span>Four review rounds</span><span>Nothing measured yet</span>
+  <span>15-byte signed frame</span><span>AES-CMAC · rotating every 15 min</span><span><b>144</b> automated tests</span><span>BLE Coded PHY under the roof</span><span>LoRaWAN IN865 above it</span><span>64-byte Bloom heartbeat</span><span><b>42</b> claims audited</span><span>Four review rounds</span><span>Nothing measured yet</span>
+</div></div>
+
+<!-- ============================================================ PROBLEM -->
+<section id="problem"><div class="wrap">
+  <div class="section-head"><div><span class="eyebrow rv">The problem</span><h2 class="rv">Four ordinary facts defeat every tracker you can buy.</h2></div>
+  <p class="rv d1">A crowded, forked mountain path under steel roofs, where phones are banned near the sanctum. Each fact alone breaks a familiar tool.</p></div>
+  <div class="pcards">
+    <article class="pcard rv tilt"><div class="ic"><svg viewBox="0 0 120 80" aria-hidden="true"><g fill="none" stroke="#171A2B" stroke-width="3" stroke-linecap="round"><path d="M30 62 L30 50"/><path d="M45 62 L45 40"/><path d="M60 62 L60 30" opacity=".35"/><path d="M75 62 L75 20" opacity=".2"/></g><path d="M22 18 L88 66" stroke="#C0271D" stroke-width="4" stroke-linecap="round"/><path d="M10 72 L40 48 L58 60 L82 36 L110 72Z" fill="#171A2B" opacity=".12"/></svg></div>
+      <span class="n">01</span><h3>No usable network</h3><p>Cellular coverage congests in festivals and hides behind ridges. Consumer Bluetooth tags need a stranger's phone and its data connection to report anything.</p></article>
+    <article class="pcard rv d1 tilt"><div class="ic"><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="16" y="20" width="14" height="44" rx="2" fill="#171A2B"/><rect x="90" y="20" width="14" height="44" rx="2" fill="#171A2B"/><path d="M30 34 H52" stroke="#C0271D" stroke-width="3"/><g fill="none" stroke="#C0271D" stroke-width="2"><path d="M34 28 a10 10 0 0 1 0 12"/><path d="M38 24 a16 16 0 0 1 0 20"/></g><path d="M52 50 H90" stroke="#171A2B" stroke-width="2" stroke-dasharray="3 5"/><text x="60" y="72" font-family="IBM Plex Mono" font-size="9" fill="#626880">? ? ? km ? ? ?</text></svg></div>
+      <span class="n">02</span><h3>Cards see only gates</h3><p>The registration card is an RFID card read at gates. A passive card answers only within a few metres of its reader; between gates, kilometres apart, it says nothing.</p></article>
+    <article class="pcard rv d2 tilt"><div class="ic"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 30 L20 22 L32 30 L44 22 L56 30 L68 22 L80 30 L92 22 L104 30 L112 26" fill="none" stroke="#171A2B" stroke-width="3.5" stroke-linejoin="round"/><g fill="none" stroke="#9FB4FF" stroke-width="2"><path d="M46 60 a12 12 0 0 1 24 0"/><path d="M40 60 a18 18 0 0 1 36 0" opacity=".6"/></g><circle cx="58" cy="62" r="4" fill="#C0271D"/><g stroke="#C0271D" stroke-width="2.5" stroke-linecap="round"><path d="M88 6 L98 16"/><path d="M98 6 L88 16"/></g></svg></div>
+      <span class="n">03</span><h3>Steel rain shelters</h3><p>Long stretches of path run under galvanised iron sheds. A grounded steel roof shields satellites from below and wristbands from above.</p></article>
+    <article class="pcard rv d3 tilt"><div class="ic"><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="38" y="10" width="44" height="60" rx="5" fill="none" stroke="#171A2B" stroke-width="3"/><rect x="52" y="22" width="16" height="26" rx="3" fill="#171A2B" opacity=".85"/><circle cx="60" cy="58" r="4" fill="#C0271D"/><path d="M82 40 h18" stroke="#171A2B" stroke-width="3"/><circle cx="104" cy="40" r="5" fill="none" stroke="#171A2B" stroke-width="3"/></svg></div>
+      <span class="n">04</span><h3>No phones at the sanctum</h3><p>Phones go into cloakrooms before the inner shrine. A found child cannot be reunited by calling a parent whose phone is in a locker.</p></article>
   </div>
 </div></section>
 
-<section class="alt threaded" id="how"><div class="thread"></div><div class="wrap">
-  <span class="eyebrow rv">How it works</span>
-  <h2 class="rv">A band that speaks, poles that listen, a server that knows the map.</h2>
-  <p class="lead rv">The wristband does not know where it is. Every 800 ms it broadcasts fifteen bytes: who I am for this quarter of an hour, whether my button is pressed, my status and battery sealed so that only the control room can read them, and a signature.</p>
-  <div class="frame rv" id="frame" aria-label="The fifteen bytes of a signed advertisement"></div>
-  <div class="legend rv" aria-hidden="true"><span style="grid-column:span 2">company</span><span>ver</span><span style="grid-column:span 4">rolling ID</span><span style="grid-column:span 2">nonce</span><span style="grid-column:span 2">sealed</span><span style="grid-column:span 4">MIC · AES-CMAC</span></div>
-  <p class="slot rv" id="slot">slot 17 · the identifier and the radio address change every 15 minutes</p>
-  <div class="cols">
-    <div class="rv"><span class="num">Wristband</span><h3>Anonymous to a stranger</h3><p>The identifier and radio address are AES-CMAC outputs that rotate each slot. Without the key, one slot cannot be linked to the next.</p></div>
-    <div class="rv"><span class="num">Pole</span><h3>Says it once</h3><p>A pole under the roof hears a band a hundred times a minute and reports its arrival once, in chunks of 25, plus a 64-byte Bloom filter of who is still there. It holds no keys.</p></div>
-    <div class="rv"><span class="num">Radio</span><h3>Both sides of the roof</h3><p>Bluetooth listens below the steel; the LoRa antenna is led through it. The split pole avoids 24.1 dB of roof loss on one link and 18.4 dB on the other. <span class="tag">design values</span></p></div>
-    <div class="rv"><span class="num">Server</span><h3>Distance along the track</h3><p>Poles 173 and 174 are consecutive numbers and 3.0 km apart on foot. The server measures separation on the route graph and alerts at 200 m.</p></div>
+<!-- ============================================================ HOW -->
+<section class="alt" id="how"><div class="wrap">
+  <div class="section-head"><div><span class="eyebrow rv">How it works</span><h2 class="rv">A band that speaks, poles that listen, a server that knows the map.</h2></div>
+  <p class="rv d1">The wristband does not know where it is. It broadcasts, and poles along the shelters say once that it arrived. The control room turns those reports into "where is this child now?"</p></div>
+  <div class="pipeline rv">
+    <svg viewBox="0 0 1040 190" role="img" aria-label="The data path: wristband, Bluetooth to a pole under the roof, LoRaWAN to a hilltop gateway, IP to the control room.">
+      <path id="p1" class="pipe-link" d="M175 95 H 345"/><path id="p2" class="pipe-link" d="M455 95 H 605"/><path id="p3" class="pipe-link" d="M715 95 H 865"/>
+      <text class="pipe-label" x="210" y="80">BLE · 15 bytes</text><text class="pipe-label" x="470" y="80">LoRaWAN · chunks</text><text class="pipe-label" x="768" y="80">IP / MQTT</text>
+      <g class="pipe-node"><rect x="15" y="45" width="160" height="100" rx="16"/><text x="40" y="92">Wristband</text><text class="sub" x="40" y="114">signed · rotating</text></g>
+      <g class="pipe-node"><rect x="345" y="45" width="110" height="100" rx="16"/><text x="370" y="92">Pole</text><text class="sub" x="370" y="114">edge filter</text></g>
+      <g class="pipe-node"><rect x="605" y="45" width="110" height="100" rx="16"/><text x="623" y="92">Gateway</text><text class="sub" x="623" y="114">8 channels</text></g>
+      <g class="pipe-node"><rect x="865" y="45" width="160" height="100" rx="16" style="fill:#171A2B"/><text x="890" y="92" style="fill:#F6F1E7">Control room</text><text class="sub" x="890" y="114" style="fill:#A9AEC9">resolve · locate · alert</text></g>
+      <circle class="pipe-pkt" r="6" fill="#9FB4FF"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle>
+      <circle class="pipe-pkt" r="6" fill="#C0271D"><animateMotion dur="1.8s" begin=".6s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle>
+      <circle class="pipe-pkt" r="6" fill="#F2B84B"><animateMotion dur="1.8s" begin="1.2s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle>
+    </svg>
+  </div>
+  <div class="framebox rv">
+    <h3>The fifteen bytes, computed live in your browser</h3>
+    <p class="sub">Real AES-CMAC under a public demonstration key. Watch the identifier, nonce, sealed bytes and signature change every slot.</p>
+    <div class="frame" id="frame" aria-label="The fifteen bytes of a signed advertisement"></div>
+    <div class="legend" aria-hidden="true"><span style="grid-column:span 2">company</span><span class="l-hd">ver</span><span class="l-id" style="grid-column:span 4">rolling ID</span><span class="l-nc" style="grid-column:span 2">nonce</span><span class="l-se" style="grid-column:span 2">sealed</span><span class="l-mic" style="grid-column:span 4">MIC · AES-CMAC</span></div>
+    <p class="slot" id="slot">slot 17</p>
+  </div>
+  <div class="fourup">
+    <div class="rv"><span class="num">Wristband</span><h3>Anonymous to a stranger</h3><p>Identifier and radio address are AES-CMAC outputs that rotate each slot; status and battery are sealed. Only the SOS bit is in clear.</p></div>
+    <div class="rv d1"><span class="num">Pole</span><h3>Says it once</h3><p>Hears a band a hundred times a minute, reports its arrival once, in chunks of 25, plus a 64-byte Bloom filter of who is still there. Holds no keys.</p></div>
+    <div class="rv d2"><span class="num">Alarm</span><h3>Signed end to end</h3><p>An SOS travels as the whole signed frame and is verified at the server. A forgery is dropped, and a flood of them raises an alert for the pole.</p></div>
+    <div class="rv d3"><span class="num">Server</span><h3>Distance along the track</h3><p>Two consecutive pole numbers can be 3.0 km apart on foot. Separation is measured on the route graph and flagged at 200 m.</p></div>
   </div>
 </div></section>
 
-<section class="dark threaded" id="numbers"><div class="thread"></div><div class="wrap">
-  <span class="eyebrow rv">What the numbers say</span>
-  <h2 class="rv">Airtime is the limit. Batching does the work; the Bloom filter keeps it legal.</h2>
+<!-- ============================================================ RADIO / CUTAWAY -->
+<section class="night" id="radio"><div class="wrap">
+  <div class="section-head"><div><span class="eyebrow rv">Radio under a steel roof</span><h2 class="rv">Use both sides of the roof.</h2></div>
+  <p class="rv d1">Bluetooth listens below the steel, where the wristbands are. The LoRa antenna is led through it, where the hills are. Design values, not yet measured.</p></div>
+  <div class="cutaway">
+    <svg class="rv" viewBox="0 0 640 380" role="img" aria-label="Cutaway of a split-antenna pole: the electronics hang under a corrugated steel roof and listen for a pilgrim's wristband below; a short coaxial cable passes through the roof to a whip antenna that talks to a gateway on a distant hill.">
+      <defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D2147"/><stop offset="1" stop-color="#0F1129"/></linearGradient></defs>
+      <rect x="0" y="0" width="640" height="380" rx="18" fill="url(#sky2)"/>
+      <path d="M380 150 L450 95 L500 120 L560 70 L640 120 L640 160 L380 160Z" fill="#191B3C"/>
+      <rect x="566" y="58" width="6" height="22" fill="#8D93B8"/><circle cx="569" cy="54" r="5" fill="#F2B84B"/>
+      <text x="520" y="40" font-family="IBM Plex Mono" font-size="11" fill="#A9AEC9">GATEWAY · HILLTOP</text>
+      <g transform="translate(250 120)"><circle class="wave l" r="40" style="transform-origin:0 0"/><circle class="wave l" r="40" style="transform-origin:0 0;animation-delay:.9s"/><circle class="wave l" r="40" style="transform-origin:0 0;animation-delay:1.8s"/></g>
+      <path d="M250 120 L250 162" stroke="#F6F1E7" stroke-width="3"/><circle cx="250" cy="118" r="4" fill="#FF8A6B"/>
+      <path d="M30 175 L60 160 L90 175 L120 160 L150 175 L180 160 L210 175 L240 160 L270 175 L300 160 L330 175 L360 160 L390 175 L420 160 L450 175" fill="none" stroke="#B9BED6" stroke-width="5" stroke-linejoin="round"/>
+      <text x="40" y="150" font-family="IBM Plex Mono" font-size="11" fill="#A9AEC9">GALVANISED STEEL ROOF</text>
+      <rect x="238" y="186" width="34" height="30" rx="5" fill="#F6F1E7"/><path d="M250 162 L250 186" stroke="#FF8A6B" stroke-width="2" stroke-dasharray="3 3"/>
+      <text x="282" y="206" font-family="IBM Plex Mono" font-size="11" fill="#F6F1E7">POLE · ESP32-S3 + SX1262</text>
+      <g transform="translate(255 220)"><circle class="wave b" r="70" style="transform-origin:0 0"/><circle class="wave b" r="70" style="transform-origin:0 0;animation-delay:.9s"/><circle class="wave b" r="70" style="transform-origin:0 0;animation-delay:1.8s"/></g>
+      <g transform="translate(170 250)" fill="#F6F1E7"><circle cx="0" cy="0" r="11"/><path d="M-14 16 Q0 8 14 16 L18 70 L-18 70Z"/><circle cx="16" cy="44" r="4" fill="#FF5A45"/></g>
+      <g transform="translate(330 270)" fill="#C9CDE2"><circle cx="0" cy="0" r="8"/><path d="M-10 12 Q0 6 10 12 L13 50 L-13 50Z"/><circle cx="-12" cy="30" r="3.5" fill="#FF5A45"/></g>
+      <path d="M0 330 H640" stroke="#2A2E55" stroke-width="2"/>
+      <text x="40" y="360" font-family="IBM Plex Mono" font-size="11" fill="#9FB4FF">BLUETOOTH BELOW · LORA ABOVE</text>
+    </svg>
+    <div class="callouts">
+      <div class="callout-card rv d1"><b>24.1<small>dB</small></b><p>roof loss at 2.44 GHz avoided by listening for Bluetooth under the roof.</p></div>
+      <div class="callout-card rv d2"><b>18.4<small>dB</small></b><p>roof loss at 866 MHz avoided by putting the LoRa whip above it.</p></div>
+      <div class="callout-card rv d3"><b>174<small>m</small></b><p>Coded PHY range at 98% delivery under the roof, from the paper's model. <span class="tag">calculated</span></p></div>
+    </div>
+  </div>
+
+  <div class="play" id="playground">
+    <div class="controls rv">
+      <h3 style="color:var(--ink);margin-bottom:6px">How far does a wristband reach?</h3>
+      <p style="font-size:15px;color:#3A3F55">Move the two values nobody has measured yet. An SOS must reach one pole from anywhere (54 m), and ideally two (108 m).</p>
+      <label><span>Path-loss exponent under the roof <output id="nO"></output></span><input type="range" id="n" min="1.8" max="2.8" step="0.05" value="2.15"></label>
+      <label><span>Body loss in the crowd <output id="bO"></output></span><input type="range" id="b" min="6" max="18" step="1" value="14"></label>
+      <div class="verdict" id="verdict"></div>
+    </div>
+    <div class="rangeviz rv d1">
+      <svg viewBox="0 0 560 230" aria-hidden="true">
+        <defs><linearGradient id="g1m" x1="0" x2="1"><stop offset="0" stop-color="#9FB4FF"/><stop offset="1" stop-color="#3FD0C1"/></linearGradient>
+        <linearGradient id="gco" x1="0" x2="1"><stop offset="0" stop-color="#FF5A45"/><stop offset="1" stop-color="#F2B84B"/></linearGradient></defs>
+        <text x="0" y="22">1M PHY · longer battery life</text><rect class="bar1" id="bar1" x="0" y="34" height="34" rx="8" width="10"/><text class="big" id="v1" x="10" y="60">0 m</text>
+        <text x="0" y="112">Coded PHY · longer range</text><rect class="barc" id="barc" x="0" y="124" height="34" rx="8" width="10"/><text class="big" id="vc" x="10" y="150">0 m</text>
+        <line class="mark" id="m1" y1="26" y2="172"/><text id="m1t" y="190" text-anchor="middle">one pole</text>
+        <line class="mark2" id="m2" y1="26" y2="172"/><text id="m2t" y="190" text-anchor="middle">two poles</text>
+        <text x="0" y="222" style="fill:#6C7294">0 m</text><text id="axmax" x="560" y="222" text-anchor="end" style="fill:#6C7294">250 m</text>
+      </svg>
+      <p class="foot">Eq. 2 of the paper: +8 dBm, 98% delivery under 4.2 dB shadowing. Calculated in your browser; the inputs are design values.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============================================================ NUMBERS -->
+<section class="night" id="numbers" style="padding-top:0"><div class="wrap">
+  <div class="section-head"><div><span class="eyebrow rv">What the numbers say</span><h2 class="rv">Airtime is the limit. Batching does the work.</h2></div>
+  <p class="rv d1">Every figure on this page is written from the repository's result files by the same script that writes the papers.</p></div>
   <div class="stats">
-    <div class="stat rv"><div class="v">59.6<small>%</small></div><p>of uplink frames lost in a 3,000-wristband surge when every arrival is its own uplink.</p><span class="tag">calculated</span></div>
-    <div class="stat rv"><div class="v">22.0<small>%</small></div><p>lost with 25-tag chunks and a 64-byte heartbeat, once departure lists are dropped. 31.5% as first specified.</p><span class="tag">calculated</span></div>
-    <div class="stat rv"><div class="v">0.5<small>s</small></div><p>median time for an SOS to reach the control room. 91% arrive within 4 s under the surge.</p><span class="tag">simulated</span></div>
-    <div class="stat rv"><div class="v">97.1<small>%</small></div><p>of passengers at 20 km/h reported by a pole with 150 other wristbands in range; 83.7% with 300.</p><span class="tag">calculated</span></div>
-    <div class="stat rv"><div class="v">174<small>m</small></div><p>Bluetooth Coded PHY range under the roof at 98% delivery, from the paper's propagation model. Poles stand up to 108 m apart.</p><span class="tag">calculated</span></div>
-    <div class="stat rv"><div class="v">12.8<small>mo</small></div><p>on one coin cell at 25 °C on Coded PHY, 9.0 months at −5 °C.</p><span class="tag">calculated</span></div>
+    <div class="stat rv"><div class="v"><span class="count" data-to="22.0" data-dec="1">22.0</span><small>%</small></div><p>uplink frames lost in a 3,000-wristband surge with 25-tag chunks and a 64-byte heartbeat.</p><span class="tag">calculated</span></div>
+    <div class="stat rv d1"><div class="v"><span class="count" data-to="0.7" data-dec="1">0.7</span><small>s</small></div><p>median time for an SOS to reach the control room; 89% within 4 s under the surge.</p><span class="tag">simulated</span></div>
+    <div class="stat rv d2"><div class="v"><span class="count" data-to="97.1" data-dec="1">97.1</span><small>%</small></div><p>of passengers at 20 km/h reported with 150 other wristbands in range; 83.7% with 300.</p><span class="tag">calculated</span></div>
+    <div class="stat rv"><div class="v"><span class="count" data-to="46" data-dec="0">46</span><small>m</small></div><p>median distance between a walking person and the pole the control room names.</p><span class="tag">simulated</span></div>
+    <div class="stat rv d1"><div class="v"><span class="count" data-to="12.8" data-dec="1">12.8</span><small>mo</small></div><p>on one coin cell at 25 °C on Coded PHY; 9.0 months at −5 °C, 48.2 on 1M PHY.</p><span class="tag">calculated</span></div>
+    <div class="stat rv d2"><div class="v"><span class="count" data-to="151" data-dec="0">151</span><small>s</small></div><p>median time to flag a separation with the recommended 30 s confirmation.</p><span class="tag">simulated</span></div>
   </div>
-  <figure class="rv"><img src="img/capacity.png" alt="Left: uplink frame loss against the number of wristbands in one gateway cell for four forwarding designs, with Monte Carlo points on the curves. Right: channel load of each design at 3,000 wristbands, split into arrivals, departure lists and heartbeat.">
-  <figcaption>One 8-channel gateway cell of 60 poles. A Monte Carlo run of 721,680 frames agrees with the formula to within 0.8 percentage points.</figcaption></figure>
+  <div class="twochart">
+    <div class="chart rv">
+      <h3>Frame loss at 3,000 wristbands</h3><p class="sub">one 60-pole gateway cell, 8 channels · calculated</p>
+      <div class="hbar"><span class="lab">One uplink per arrival</span><div class="track"><div class="fill" data-w="59.6"></div></div><span class="val">59.6%</span></div>
+      <div class="hbar"><span class="lab">15 s batching</span><div class="track"><div class="fill" data-w="26.0"></div></div><span class="val">26.0%</span></div>
+      <div class="hbar"><span class="lab">Rakshasutra, first spec</span><div class="track"><div class="fill" data-w="31.5"></div></div><span class="val">31.5%</span></div>
+      <div class="hbar good"><span class="lab">Rakshasutra, revised</span><div class="track"><div class="fill" data-w="22.0"></div></div><span class="val">22.0%</span></div>
+    </div>
+    <div class="chart rv d1">
+      <h3>Planned layout, by how much a gateway hears</h3><p class="sub">5,000 wristbands on the route · calculated</p>
+      <div class="hbar good"><span class="lab">Own cell, with capture</span><div class="track"><div class="fill" data-w="6.4"></div></div><span class="val">6.4%</span></div>
+      <div class="hbar"><span class="lab">Own cell, no capture</span><div class="track"><div class="fill" data-w="7.5"></div></div><span class="val">7.5%</span></div>
+      <div class="hbar"><span class="lab">Six cells, with capture</span><div class="track"><div class="fill" data-w="28.2"></div></div><span class="val">28.2%</span></div>
+      <div class="hbar"><span class="lab">Six cells, no capture</span><div class="track"><div class="fill" data-w="37.5"></div></div><span class="val">37.5%</span></div>
+    </div>
+  </div>
+  <figure class="rv"><img src="img/capacity.png" alt="Left: uplink frame loss against the number of wristbands in one gateway cell for four forwarding designs, with Monte Carlo points on the curves. Right: channel load of each design at 3,000 wristbands, split into arrivals, departure lists and heartbeat." loading="lazy">
+  <figcaption>A Monte Carlo run of 721,680 frames agrees with the loss formula to within 0.8 percentage points.</figcaption></figure>
 </div></section>
 
-<section class="threaded" id="audit"><div class="thread"></div><div class="wrap">
-  <span class="eyebrow rv">The audit</span>
-  <h2 class="rv">We recomputed our own white paper. Not all of it survived.</h2>
-  <p class="lead rv">The first draft called its results empirical. Nothing had been measured. So every checkable number was recomputed by open code, and the paper was revised to match.</p>
-  <div class="tally rv"><span><b>15</b>reproduced</span><span><b>16</b>differ</span><span><b>6</b>need a design fix</span><span><b>5</b>open</span></div>
-  <div class="fixes">
-    <div class="fix rv"><h3>The tether's scan</h3><p class="was">The parent tag listens for 5 ms every 5 s and alarms after four misses.</p><p class="is">A 5 ms window hears the band 0.48% of the time. The tag would be in false alarm 98% of the time. It needs 811 ms, or synchronised scanning.</p></div>
-    <div class="fix rv"><h3>The cold buzzer</h3><p class="was">A 100 µF capacitor holds the supply at 2.68 V during a 32 mA pulse at −5 °C.</p><p class="is">Its time constant is 4.2 ms against a 100 ms pulse. The supply falls to 1.61 V and the chip resets. It needs 895 µF, or a pulse under 29.8 mA.</p></div>
-    <div class="fix rv"><h3>Departure lists</h3><p class="was">15.8% frame loss at 3,000 wristbands; airtime cut by 82.4%.</p><p class="is">31.5% as specified. Departure lists cost more airtime than the heartbeat saves; without them, 22.0% and a cut of 72.5%.</p></div>
-    <div class="fix rv"><h3>Replay</h3><p class="was">Replayed frames are rejected.</p><p class="is">Alarms are signed and verified. Ordinary sightings are not, and can be replayed inside their 45-minute slot window. The server flags impossible speeds.</p></div>
+<!-- ============================================================ CONTROL ROOM -->
+<section id="walk"><div class="wrap">
+  <div class="section-head"><div><span class="eyebrow rv">End to end</span><h2 class="rv">One simulated family, and what the control room saw.</h2></div>
+  <p class="rv d1">A parent and child reach the Adhkuwari junction and leave by different tracks. Every advertisement is a real signed frame; the poles run the real filter; one LoRa uplink in eight is lost.</p></div>
+  <div class="cr">
+    <div class="crk rv"><b>120<small>s</small></b><p>until the separation was flagged, 350 m apart along the track.</p></div>
+    <div class="crk rv d1"><b>0.5<small>s</small></b><p>from the SOS button to the alarm on the control room's screen.</p></div>
+    <div class="crk rv d2"><b>59<small>s</small></b><p>median age of the report behind "where is this child now?"</p></div>
+    <div class="crk rv d3"><b>0.05</b><p>false separations per family per hour: a prompt to look, not an emergency.</p></div>
   </div>
-  <p style="margin-top:28px" class="rv"><a class="btn" href="audit.html">All 42 claims, one by one</a></p>
-</div></section>
-
-<section class="alt threaded" id="walk"><div class="thread"></div><div class="wrap">
-  <span class="eyebrow rv">End to end</span>
-  <h2 class="rv">One simulated family, 151 uplinks, and what the control room saw.</h2>
-  <p class="lead rv">A parent and a child reach the Adhkuwari junction and leave by different tracks. Every advertisement is a real signed frame; the poles run the real filter; one LoRa uplink in eight is dropped.</p>
-  <figure class="rv"><img src="img/walk.png" alt="Track distance of the parent tag and the child's band over time as reconstructed by the server, with the moment they take different branches, the moment the separation is flagged, and the SOS.">
-  <figcaption>The server flags the separation 120 s after they part, 350 m apart along the track, and raises the SOS 0.3 s after the button is pressed. <span class="tag">simulated</span></figcaption></figure>
+  <figure class="rv"><img src="img/walk.png" alt="Track distance of the parent tag and the child's band over time as reconstructed by the server, with the moment they take different branches, the moment the separation is flagged, and the SOS." loading="lazy">
+  <figcaption>What the server reconstructed from 151 uplinks and nothing else. <span class="tag">simulated</span></figcaption></figure>
 <pre><span class="c"># replay the same log yourself</span>
-git clone https://github.com/0xr4j/rakshasutra && cd rakshasutra
-pip install -e .
-rakshasutra trace examples/adhkuwari_separation.csv --registry examples/registry.json</pre>
+<span class="p">$</span> git clone https://github.com/0xr4j/rakshasutra && cd rakshasutra
+<span class="p">$</span> pip install -e .
+<span class="p">$</span> rakshasutra trace examples/adhkuwari_separation.csv --registry examples/registry.json</pre>
 </div></section>
 
-<section class="threaded" id="read"><div class="thread"></div><div class="wrap">
-  <span class="eyebrow rv">Go as deep as you like</span>
-  <h2 class="rv">Play with it, read it, or run it.</h2>
-  <div class="cards">
-    <a class="card rv" href="explorer.html"><h3>The explorer</h3><p>Build a signed frame, crowd a gateway cell, fill a Bloom filter, drain a battery. Runs in your browser.</p><span class="go">Open →</span></a>
-    <a class="card rv" href="A-Thread-Through-the-Crowd-Rakshasutra.pdf"><h3>A Thread Through the Crowd</h3><p>The book: the design, every derivation worked through, and the audit. 48 pages.</p><span class="go">PDF →</span></a>
-    <a class="card rv" href="Rakshasutra-White-Paper-WP01.pdf"><h3>White Paper WP-01</h3><p>The architecture in 16 pages, revision 3, with the model's numbers.</p><span class="go">PDF →</span></a>
-    <a class="card rv" href="audit.html"><h3>The audit</h3><p>42 claims of the first draft, the recomputed value and the verdict for each.</p><span class="go">Read →</span></a>
-    <a class="card rv" href="https://github.com/0xr4j/rakshasutra"><h3>The code</h3><p>Python package and command line, C firmware core, 140 tests, every result and the script that wrote it.</p><span class="go">GitHub →</span></a>
+<!-- ============================================================ AUDIT -->
+<section class="alt" id="audit"><div class="wrap">
+  <div class="section-head"><div><span class="eyebrow rv">The audit</span><h2 class="rv">We recomputed our own white paper. Not all of it survived.</h2></div>
+  <p class="rv d1">The first draft called its results empirical. Nothing had been measured. So every checkable number was recomputed by open code, and the paper was revised to match.</p></div>
+  <div class="auditgrid">
+    <div class="rv"><div class="donut" id="donut" data-a="15" data-b="16" data-c="6" data-d="5">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="80" stroke="#E2D9C6"/><circle class="seg" cx="100" cy="100" r="80" stroke="#0B6B62"/><circle class="seg" cx="100" cy="100" r="80" stroke="#D9A21B"/><circle class="seg" cx="100" cy="100" r="80" stroke="#C0271D"/><circle class="seg" cx="100" cy="100" r="80" stroke="#8C90A6"/></svg>
+      <div class="center"><div><b>42</b><span>claims checked</span></div></div></div>
+      <div class="keys"><span><i style="background:#0B6B62"></i>15 reproduced</span><span><i style="background:#D9A21B"></i>16 differ</span><span><i style="background:#C0271D"></i>6 design fix</span><span><i style="background:#8C90A6"></i>5 open</span></div></div>
+    <div class="fixes rv d1">
+      <div class="fix"><h3>Tether scan</h3><p class="was">The parent tag listens 5 ms every 5 s and alarms after four misses.</p><p class="is">A 5 ms window hears the band 0.48% of the time: false alarm 98% of the time. It needs 811 ms, or synchronised scanning.</p></div>
+      <div class="fix"><h3>Cold buzzer</h3><p class="was">A 100 µF capacitor holds the supply at 2.68 V during a 32 mA pulse at −5 °C.</p><p class="is">Its time constant is 4.2 ms against a 100 ms pulse; the supply falls to 1.61 V. It needs 895 µF, or a pulse under 29.8 mA.</p></div>
+      <div class="fix"><h3>Departure lists</h3><p class="was">15.8% frame loss at 3,000 wristbands; airtime cut by 82.4%.</p><p class="is">31.5% as specified. Without departure lists, 22.0% and a cut of 72.5%.</p></div>
+      <div class="fix"><h3>Replay</h3><p class="was">Replayed frames are rejected.</p><p class="is">Alarms are signed and verified. Ordinary sightings are not, and can be replayed inside their slot window. The server flags impossible speeds.</p></div>
+    </div>
+  </div>
+  <p style="margin-top:30px" class="rv"><a class="btn" href="audit.html">All 42 claims, one by one →</a></p>
+</div></section>
+
+<!-- ============================================================ REVIEWS -->
+<section id="reviews"><div class="wrap">
+  <div class="section-head"><div><span class="eyebrow rv">Four review rounds</span><h2 class="rv">Reviewed in the open, mistakes included.</h2></div>
+  <p class="rv d1">Each round read the work as a strict referee would, reproduced what it could by running the code, and left a point-by-point response in the repository. These are AI-assisted pre-submission reviews, not journal peer review.</p></div>
+  <div class="timeline">
+    <div class="round rv" data-n="1"><h3>The protocol</h3><p>A slot counter and a "tether lost" flag sent in clear. Both are gone: protocol version 5 seals the status and keeps the counter off air.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/external-review-WP01-rev2.md">Read →</a></div>
+    <div class="round rv d1" data-n="2"><h3>The claims</h3><p>Contributions trimmed to what is shown to work; capture modelled; an operational metric added: how wrong and how stale the control room is.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/second-review-WP01-rev3.md">Read →</a></div>
+    <div class="round rv d2" data-n="3"><h3>The code</h3><p>A forged SOS that could block a real one, wake tokens sent to the wrong slot, a control-room crash. All fixed, each with a regression test.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/third-review-full-audit.md">Read →</a></div>
+    <div class="round rv d3" data-n="4"><h3>The details</h3><p>The pole's forwarding wait missing from the SOS timing, replay pulling a band's slot backwards, no alert for a forged-SOS flood. Fixed.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/fourth-review.md">Read →</a></div>
   </div>
 </div></section>
 
-<section class="alt threaded" id="next"><div class="thread"></div><div class="wrap">
-  <span class="eyebrow rv">What comes next</span>
-  <h2 class="rv">The next number should be a measurement.</h2>
+<!-- ============================================================ READ -->
+<section class="alt" id="read"><div class="wrap">
+  <div class="section-head"><div><span class="eyebrow rv">Go as deep as you like</span><h2 class="rv">Play with it, read it, or run it.</h2></div><p class="rv d1">Everything is open: code under MIT, text and figures under CC BY 4.0.</p></div>
+  <div class="cards">
+    <a class="card rv" href="explorer.html"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#F6F1E7" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M10 3v14M3 10h14"/></svg></span><h3>The explorer</h3><p>Build a signed frame, crowd a gateway cell, fill a Bloom filter, drain a battery. Runs in your browser.</p><span class="go">Open →</span></a>
+    <a class="card rv d1" href="A-Thread-Through-the-Crowd-Rakshasutra.pdf"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#F6F1E7" stroke-width="2"><path d="M3 4h6a2 2 0 0 1 2 2v11a2 2 0 0 0-2-2H3zM17 4h-6a2 2 0 0 0-2 2"/><path d="M17 4v11h-6"/></svg></span><h3>A Thread Through the Crowd</h3><p>The book: the design, every derivation worked through, and the audit. 48 pages.</p><span class="go">PDF →</span></a>
+    <a class="card rv d2" href="Rakshasutra-White-Paper-WP01.pdf"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#F6F1E7" stroke-width="2"><path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4M8 11h6M8 14h6"/></svg></span><h3>White Paper WP-01</h3><p>The architecture in 16 pages, revision 3, with the model's numbers.</p><span class="go">PDF →</span></a>
+    <a class="card rv d3" href="https://github.com/0xr4j/rakshasutra"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#F6F1E7" stroke-width="2"><path d="M7 6l-4 4 4 4M13 6l4 4-4 4"/></svg></span><h3>The code</h3><p>Python package and command line, C firmware core, 144 tests, every result and the script that wrote it.</p><span class="go">GitHub →</span></a>
+  </div>
+</div></section>
+
+<!-- ============================================================ NEXT -->
+<section id="next"><div class="wrap">
+  <div class="section-head"><div><span class="eyebrow rv">What comes next</span><h2 class="rv">The next number should be a measurement.</h2></div><p class="rv d1">Three values carry the radio design and nobody has measured them: roof loss at two frequencies, and the path-loss exponent under the roof.</p></div>
   <ol class="road">
-    <li class="done rv"><h3>Reference model</h3> <span class="tag">done</span><p>Package, firmware core, simulations, the book, the revised white paper and the audit.</p></li>
-    <li class="rv"><h3>Protocol revision</h3> <span class="tag">next</span><p>A synchronised tether, signed sightings, no departure lists, a channel reserved for SOS.</p></li>
+    <li class="done rv"><h3>Reference model</h3> <span class="tag">done</span><p>Package, firmware core, simulations, the book, the revised white paper, the audit and four review rounds.</p></li>
+    <li class="rv"><h3>Protocol revision</h3> <span class="tag">next</span><p>A synchronised tether and wake token, authenticated sightings, no departure lists, a channel reserved for SOS.</p></li>
     <li class="rv"><h3>Bench radio</h3> <span class="tag">planned</span><p>Roof loss and range under a real steel shed; scanner capacity with many beacons; currents of the chosen chip.</p></li>
     <li class="rv"><h3>Prototype, then a pilot</h3> <span class="tag">planned</span><p>Ten bands, three poles, one gateway. Then one zone, with the shrine authority's permission and a legal review.</p></li>
   </ol>
-  <p class="rv">Have a GI shelter and an afternoon, experience with dense Bluetooth scanning, or a role in crowd safety? <a href="https://github.com/0xr4j/rakshasutra/issues/new?template=offer-data.yml">Offer a measurement or field access.</a></p>
+  <div class="cta-band rv"><p>Have a steel shelter and an afternoon, experience with dense Bluetooth scanning, or a role in crowd safety?</p><a class="btn" href="https://github.com/0xr4j/rakshasutra/issues/new?template=offer-data.yml">Offer a measurement →</a></div>
 </div></section>
 
 <footer><div class="wrap">
-  <p><strong style="color:var(--ink)">Rakshasutra</strong> · Raj Jha, independent researcher · code under the MIT licence, text under CC BY 4.0.</p>
-  <p>A design study, not a safety system. Not peer reviewed. Place names follow the Shri Mata Vaishno Devi route as a model; the work is not commissioned or endorsed by the Shrine Board. Every number on this page is written from result files by script.</p>
+  <p><strong>Rakshasutra</strong> · Raj Jha, independent researcher · code under the MIT licence, text under CC BY 4.0.</p>
+  <p>A design study, not a safety system. Not peer reviewed. Place names follow the Shri Mata Vaishno Devi route as a model; the work is not commissioned or endorsed by the Shrine Board. Every result on this page is written from result files by script; the hero and the control-room log are illustrations.</p>
 </div></footer>
 <script>
 /* Rakshasutra browser kernel: the same formulas as the Python reference, in plain JavaScript.
@@ -380,34 +690,156 @@ rakshasutra trace examples/adhkuwari_separation.csv --registry examples/registry
 })(typeof window !== "undefined" ? window : globalThis);
 
 (function(){
-  // poles as knots on the thread
-  var g=document.getElementById('poles'),ns='http://www.w3.org/2000/svg',pts=[];
-  [['tA',9,0],['tB',10,0],['tH',3,1],['tC',6,0],['tD',6,0],['tE',6,0]].forEach(function(t){
-    var p=document.getElementById(t[0]),L=p.getTotalLength();
-    for(var i=0;i<=t[1];i++){var q=p.getPointAtLength(L*i/t[1]);
-      if(pts.some(function(o){return Math.hypot(o.x-q.x,o.y-q.y)<6}))continue;
-      var c=document.createElementNS(ns,'circle');c.setAttribute('cx',q.x);c.setAttribute('cy',q.y);c.setAttribute('r',4.2);
-      c.setAttribute('class','pole'+(t[2]?' fib':''));g.appendChild(c);
-      var r=document.createElementNS(ns,'circle');r.setAttribute('cx',q.x);r.setAttribute('cy',q.y);r.setAttribute('r',4);r.setAttribute('class','ping');g.appendChild(r);
-      pts.push({x:q.x,y:q.y,ring:r,last:0});}
+  "use strict";
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ns = "http://www.w3.org/2000/svg";
+
+  /* ---------- nav state and reading progress */
+  var bar = document.getElementById("progress"), hero = document.getElementById("top");
+  function onScroll(){
+    var h = document.documentElement, y = h.scrollTop || document.body.scrollTop;
+    bar.style.width = (100 * y / Math.max(1, h.scrollHeight - h.clientHeight)) + "%";
+    document.body.classList.toggle("scrolled", y > hero.offsetHeight - 70);
+    if (!still) document.querySelectorAll(".ridges path").forEach(function(p){ p.style.transform = "translateY(" + (y * parseFloat(p.dataset.depth)) + "px)"; });
+  }
+  window.addEventListener("scroll", onScroll, {passive:true}); onScroll();
+
+  /* ---------- stars */
+  var cv = document.getElementById("stars"), cx = cv.getContext("2d"), stars = [];
+  function sizeStars(){
+    var r = window.devicePixelRatio || 1; cv.width = cv.offsetWidth * r; cv.height = cv.offsetHeight * r;
+    stars = []; for (var i = 0; i < 170; i++) stars.push({x:Math.random()*cv.width, y:Math.random()*cv.height*0.7, s:Math.random()*1.4*r+0.3, p:Math.random()*6.3});
+  }
+  function drawStars(t){
+    cx.clearRect(0,0,cv.width,cv.height);
+    stars.forEach(function(s){ var a = 0.35 + 0.45*Math.sin(t/900 + s.p); cx.fillStyle = "rgba(246,241,231," + a.toFixed(3) + ")"; cx.beginPath(); cx.arc(s.x,s.y,s.s,0,6.283); cx.fill(); });
+  }
+  sizeStars(); window.addEventListener("resize", sizeStars);
+
+  /* ---------- the route: poles, flowing wristbands, a parent and child */
+  var svg = document.getElementById("route");
+  function samples(id, n){ var p = document.getElementById(id), L = p.getTotalLength(), out = []; for (var i = 0; i <= n; i++){ var q = p.getPointAtLength(L*i/n); out.push([q.x,q.y]); } return out; }
+  var S = {A:samples("tA",240), B:samples("tB",240), H:samples("tH",30), C:samples("tC",200), D:samples("tD",200), E:samples("tE",160)};
+  ["tA","tB","tH","tC","tD","tE"].forEach(function(id){ var g = document.getElementById(id).cloneNode(); g.removeAttribute("id"); g.setAttribute("class","trackglow"); document.getElementById("glows").appendChild(g); });
+  var poles = [], gp = document.getElementById("poles");
+  [["A",9,0],["B",10,0],["H",3,1],["C",6,0],["D",6,0],["E",6,0]].forEach(function(t){
+    var pts = S[t[0]];
+    for (var i = 0; i <= t[1]; i++){ var q = pts[Math.round(i*(pts.length-1)/t[1])];
+      if (poles.some(function(o){ return Math.hypot(o.x-q[0],o.y-q[1]) < 7; })) continue;
+      var c = document.createElementNS(ns,"circle"); c.setAttribute("cx",q[0]); c.setAttribute("cy",q[1]); c.setAttribute("r",4.4); c.setAttribute("class","pole"+(t[2]?" fib":"")); gp.appendChild(c);
+      poles.push({x:q[0], y:q[1], el:c, last:-1e9}); }
   });
-  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(still){document.querySelectorAll('.route animateMotion').forEach(function(a){a.parentNode.setAttribute('transform','translate(600,150)');a.remove()});}
-  else{var ws=document.querySelectorAll('.route .walker');
-    (function tick(now){ws.forEach(function(w){var m=w.getCTM(),s=w.ownerSVGElement.getScreenCTM();if(!m||!s)return;
-        var b=w.getBoundingClientRect(),x=(b.left+b.width/2-s.e)/s.a,y=(b.top+b.height/2-s.f)/s.d;
-        pts.forEach(function(p){if(Math.hypot(p.x-x,p.y-y)<16&&now-p.last>1500){p.last=now;p.ring.style.animation='none';p.ring.getBoundingClientRect();p.ring.style.animation='ping 1.1s ease-out'}});});
-      requestAnimationFrame(tick)})(0);}
-  // the live frame: real AES-CMAC, a new slot every few seconds
-  var key=RS.unhex('000102030405060708090a0b0c0d0e0f'),slot=17,el=document.getElementById('frame'),cap=document.getElementById('slot'),prev=null;
-  function draw(){var f=RS.buildFrame(key,slot,0,150,0);el.innerHTML='';
-    f.forEach(function(b,i){var c=document.createElement('b');c.textContent=b.toString(16).padStart(2,'0');
-      if(i>=3&&i<=6)c.className='id';if(i>=11)c.className='mic';if(prev&&prev[i]!==b){c.classList.add('flip');setTimeout(function(){c.classList.remove('flip')},700)}el.appendChild(c)});
-    prev=f;cap.textContent='slot '+slot+' · radio address '+Array.from(RS.macAddress(key,slot),function(x){return x.toString(16).padStart(2,'0')}).join(':')+' · both change every 15 minutes';}
-  draw();if(!still)setInterval(function(){slot=(slot+1)&0xffff;draw()},3200);
-  // reveal on scroll
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
-  document.querySelectorAll('.rv').forEach(function(n){io.observe(n)});
+  function pathOf(first, second){ return S[first].concat(S.H, S[second], S.E); }
+  var gb = document.getElementById("bands"), bands = [], rings = document.getElementById("rings");
+  var N = still ? 0 : (window.innerWidth < 640 ? 26 : 54);
+  for (var i = 0; i < N; i++){
+    var c = document.createElementNS(ns,"circle"); c.setAttribute("r", 2.4); c.setAttribute("class","band"); gb.appendChild(c);
+    bands.push({el:c, path:pathOf(Math.random()<.5?"A":"B", Math.random()<.5?"C":"D"), u:Math.random(), v:0.00025+Math.random()*0.00035});
+  }
+  var kB = document.getElementById("kBands"), kU = document.getElementById("kUp"), kA = document.getElementById("kAl"), log = document.getElementById("log");
+  var uplinks = 0, alerts = 0;
+  function ping(p, now){
+    if (now - p.last < 1400) return; p.last = now; uplinks++;
+    var r = document.createElementNS(ns,"circle"); r.setAttribute("cx",p.x); r.setAttribute("cy",p.y); r.setAttribute("r",4); r.setAttribute("class","ring"); rings.appendChild(r);
+    var t0 = now; (function grow(t){ var k = (t - t0)/1100; if (k >= 1){ r.remove(); return; } r.setAttribute("r", 4 + 22*k); r.setAttribute("opacity", 1-k); requestAnimationFrame(grow); })(now);
+    p.el.classList.add("lit"); setTimeout(function(){ p.el.classList.remove("lit"); }, 500);
+  }
+  function at(path, u){ var f = u*(path.length-1), i = Math.floor(f), k = f-i, a = path[i], b = path[Math.min(i+1,path.length-1)]; return [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k]; }
+  function addLog(kind, text){
+    var t = new Date(), li = document.createElement("li");
+    li.innerHTML = '<span class="t">' + t.toTimeString().slice(0,8) + '</span><span class="k ' + kind + '">' + kind + "</span><span>" + text + "</span>";
+    log.insertBefore(li, log.firstChild); while (log.children.length > 7) log.removeChild(log.lastChild);
+  }
+  var parentPath = pathOf("A","D"), childPath = pathOf("A","C"), pe = document.getElementById("parent"), ce = document.getElementById("child");
+  var sep = document.getElementById("sepCall"), sepR = document.getElementById("sepRing"), sepT = document.getElementById("sepText");
+  var famU = 0, phase = "together", lastArrive = 0, splitAt = (S.A.length + S.H.length) / parentPath.length;
+  if (still){ var pp = at(parentPath,.62), cc = at(childPath,.62); pe.setAttribute("cx",pp[0]); pe.setAttribute("cy",pp[1]); ce.setAttribute("cx",cc[0]); ce.setAttribute("cy",cc[1]); }
+  var lastT = 0;
+  function frame(t){
+    var dt = Math.min(64, t - lastT || 16); lastT = t;
+    drawStars(t);
+    bands.forEach(function(b){
+      b.u += b.v*dt; if (b.u >= 1){ b.u = 0; b.path = pathOf(Math.random()<.5?"A":"B", Math.random()<.5?"C":"D"); }
+      var q = at(b.path, b.u); b.el.setAttribute("cx",q[0]); b.el.setAttribute("cy",q[1]);
+      for (var j = 0; j < poles.length; j++){ var p = poles[j]; if (Math.abs(p.x-q[0]) < 6 && Math.abs(p.y-q[1]) < 6){ ping(p,t); break; } }
+    });
+    famU += 0.000055*dt; if (famU > 1.08){ famU = 0; phase = "together"; sep.setAttribute("opacity",0); }
+    var u = Math.min(famU,1), P = at(parentPath,u), C = at(childPath,u);
+    pe.setAttribute("cx",P[0]); pe.setAttribute("cy",P[1]); ce.setAttribute("cx",C[0]); ce.setAttribute("cy",C[1]);
+    if (t - lastArrive > 2600){ lastArrive = t; addLog("ARRIVED", "band → pole " + (120 + Math.floor(u*60))); }
+    var d = Math.hypot(P[0]-C[0], P[1]-C[1]);
+    if (phase === "together" && u > splitAt + 0.04 && d > 46){ phase = "split"; alerts++; addLog("SEPARATION", "family 0421 · wake tokens sent"); }
+    if (phase === "split"){ sep.setAttribute("opacity",1); sepR.setAttribute("cx",C[0]); sepR.setAttribute("cy",C[1]); sepR.setAttribute("r", 10 + 8*Math.abs(Math.sin(t/300))); sepT.setAttribute("x",C[0]+14); sepT.setAttribute("y",C[1]-12);
+      if (u > 0.82){ phase = "reunited"; sep.setAttribute("opacity",0); addLog("REUNITED", "family 0421 · together again"); } }
+    if (phase === "reunited" && Math.random() < 0.0008*dt && alerts < 99){ alerts++; addLog("SOS", "signed frame verified"); }
+    kB.textContent = N + 2; kU.textContent = uplinks.toLocaleString(); kA.textContent = alerts;
+    if (!still) requestAnimationFrame(frame);
+  }
+  if (still){ drawStars(0); kB.textContent = "—"; } else requestAnimationFrame(frame);
+  addLog("ARRIVED", "band → pole 131");
+
+  /* ---------- the live frame: real AES-CMAC */
+  var key = RS.unhex("000102030405060708090a0b0c0d0e0f"), slot = 17, el = document.getElementById("frame"), cap = document.getElementById("slot"), prev = null;
+  var cls = function(i){ return i < 2 ? "co" : i === 2 ? "hd" : i < 7 ? "id" : i < 9 ? "nc" : i < 11 ? "se" : "mic"; };
+  function drawFrame(){
+    var f = RS.buildFrame(key, slot, 0, 150, 0); el.innerHTML = "";
+    f.forEach(function(b, i){ var c = document.createElement("b"); c.textContent = b.toString(16).padStart(2,"0"); c.className = cls(i);
+      if (prev && prev[i] !== b){ c.classList.add("flip"); setTimeout(function(){ c.classList.remove("flip"); }, 650 + 40*i); }
+      el.appendChild(c); });
+    prev = f;
+    cap.textContent = "slot " + slot + " · radio address " + Array.from(RS.macAddress(key, slot), function(x){ return x.toString(16).padStart(2,"0"); }).join(":") + " · both change every 15 minutes";
+  }
+  drawFrame(); if (!still) setInterval(function(){ slot = (slot + 1) & 0xffff; drawFrame(); }, 3200);
+
+  /* ---------- range playground (Eq. 2) */
+  var nI = document.getElementById("n"), bI = document.getElementById("b"), HALF = 54, FULL = 108, MAX = 250, W = 560;
+  function range(n, body, sens){ var budget = 8 - 40.2 - body - sens - 2.0537489106318225*4.2; return Math.pow(10, budget/(10*n)); }
+  function x(m){ return Math.min(W, W*m/MAX); }
+  function fill(inp){ inp.style.setProperty("--p", (100*(inp.value-inp.min)/(inp.max-inp.min)) + "%"); }
+  function updateRange(){
+    var n = +nI.value, b = +bI.value, r1 = range(n,b,-96), rc = range(n,b,-103);
+    document.getElementById("nO").textContent = n.toFixed(2); document.getElementById("bO").textContent = b + " dB"; fill(nI); fill(bI);
+    document.getElementById("bar1").setAttribute("width", Math.max(8, x(r1))); document.getElementById("barc").setAttribute("width", Math.max(8, x(rc)));
+    var v1 = document.getElementById("v1"), vc = document.getElementById("vc");
+    v1.textContent = (r1 > MAX ? "> 250" : Math.round(r1)) + " m"; vc.textContent = (rc > MAX ? "> 250" : Math.round(rc)) + " m";
+    v1.setAttribute("x", Math.min(x(r1) + 10, W - 90)); vc.setAttribute("x", Math.min(x(rc) + 10, W - 90));
+    [["m1",HALF],["m2",FULL]].forEach(function(m){ var e = document.getElementById(m[0]), tx = document.getElementById(m[0]+"t"); e.setAttribute("x1", x(m[1])); e.setAttribute("x2", x(m[1])); tx.setAttribute("x", x(m[1])); });
+    function say(r){ return r >= FULL ? "reaches two poles" : r >= HALF ? "reaches one pole" : "<b>misses</b> some of the track"; }
+    document.getElementById("verdict").innerHTML = "1M PHY " + say(r1) + "; Coded PHY " + say(rc) + ". <span style='color:#626880'>Calculated, not measured.</span>";
+  }
+  nI.addEventListener("input", updateRange); bI.addEventListener("input", updateRange); updateRange();
+
+  /* ---------- the hero shows at once, on the first frame; the rest reveals on scroll */
+  requestAnimationFrame(function(){ document.querySelectorAll(".hero .rv").forEach(function(e){ e.classList.add("in"); }); });
+
+  /* ---------- reveal, counters, bars, donut */
+  function countUp(elm){
+    var to = parseFloat(elm.dataset.to), dec = +elm.dataset.dec, t0 = null;
+    if (still || !isFinite(to)) return;
+    (function step(t){ if (t0 === null) t0 = t; var k = Math.min(1, (t - t0)/1400), e = 1 - Math.pow(1-k, 3);
+      elm.textContent = (to*e).toFixed(dec); if (k < 1) requestAnimationFrame(step); })(performance.now());
+  }
+  function donut(d){
+    var vals = [+d.dataset.a, +d.dataset.b, +d.dataset.c, +d.dataset.d], tot = vals.reduce(function(a,b){ return a+b; }, 0), C = 2*Math.PI*80, off = 0;
+    d.querySelectorAll(".seg").forEach(function(s, i){ var len = C*vals[i]/tot; s.style.strokeDasharray = len + " " + (C-len); s.style.strokeDashoffset = -off; off += len; });
+  }
+  document.querySelectorAll(".donut .seg").forEach(function(s){ s.style.strokeDasharray = "0 " + (2*Math.PI*80); });
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (!e.isIntersecting) return; var t = e.target; t.classList.add("in");
+      t.querySelectorAll(".count").forEach(countUp);
+      t.querySelectorAll(".fill").forEach(function(f){ f.style.width = Math.min(100, parseFloat(f.dataset.w)*1.6) + "%"; });
+      if (t.querySelector(".donut")) donut(t.querySelector(".donut"));
+      io.unobserve(t); }); }, {threshold:.15});
+  document.querySelectorAll(".rv").forEach(function(n){ io.observe(n); });
+
+  /* ---------- tilt and spotlight */
+  if (!still && window.matchMedia("(hover: hover)").matches){
+    document.querySelectorAll(".tilt").forEach(function(c){
+      c.addEventListener("mousemove", function(e){ var r = c.getBoundingClientRect(), px = (e.clientX-r.left)/r.width-.5, py = (e.clientY-r.top)/r.height-.5;
+        c.style.transform = "perspective(800px) rotateX(" + (-py*7) + "deg) rotateY(" + (px*9) + "deg) translateY(-4px)"; });
+      c.addEventListener("mouseleave", function(){ c.style.transform = ""; });
+    });
+    document.querySelectorAll(".card").forEach(function(c){ c.addEventListener("mousemove", function(e){ var r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX-r.left)+"px"); c.style.setProperty("--my", (e.clientY-r.top)+"px"); }); });
+  }
 })();
 </script>
 </body>

@@ -160,8 +160,8 @@ def simulate_sos(tags: int = 3000, crowd: int = 50, trials: int = 20000, seed: i
     as colliding with SF7 traffic too, which is pessimistic. A fibre pole skips LoRa.
 
     `forwarders` is the number of poles that hear the SOS and forward it. They all hear the
-    same advertisement at the same moment, so their copies are not independent: each pole
-    waits a random 0 to `jitter_s` (the pole's forwarding delay) and picks a random channel,
+    same advertisement at the same moment, so their copies are not independent: each pole,
+    even a lone one, waits a random 0 to `jitter_s` (the pole's forwarding delay) and picks a random channel,
     and two copies on one channel that overlap in time destroy each other. Each copy must
     also survive the background traffic. The alarm is delivered by the first copy that
     survives; a pole whose copy is lost repeats it at SF9. With `jitter_s=0` all copies
@@ -189,7 +189,7 @@ def simulate_sos(tags: int = 3000, crowd: int = 50, trials: int = 20000, seed: i
         first_all = 0.0
     else:
         # per trial and per copy: when it starts and whether it got through, attempt by attempt
-        start = heard[:, None] + (rng.uniform(0, jitter, (trials, k)) if k > 1 else np.zeros((trials, 1)))
+        start = heard[:, None] + rng.uniform(0, jitter, (trials, k))   # every pole waits, also when it is alone
         arrival = np.full(trials, np.inf)
         pending = np.ones((trials, k), bool)
         first_all = None
@@ -282,6 +282,8 @@ def family_walk(seed: int = 7, uplink_loss: float = 0.12, crowd: int = 30, confi
     next_flush = {pid: rng.uniform(0, 15) for pid in nearby}
     next_beat = {pid: rng.uniform(0, 60) for pid in nearby}
 
+    wait = np.random.default_rng(seed + 1_000_003)          # the pole's SOS forwarding wait, its own stream
+
     def send(t, pid, up):
         if trek.pole(pid).fiber or up.confirmed or rng.random() >= uplink_loss:
             log.append(dict(time_s=round(t, 2), pole=pid, fport=up.fport, payload=up.payload.hex()))
@@ -314,7 +316,7 @@ def family_walk(seed: int = 7, uplink_loss: float = 0.12, crowd: int = 30, confi
                 continue
             up = filters[pid].on_advertisement(frame, rssi, t)
             if up is not None and up.fport == FPORT_SOS:
-                send(t + lora.time_on_air(15), pid, up)
+                send(t + wait.uniform(0, P["sos_forward_jitter_s"]) + lora.time_on_air(15), pid, up)
         next_adv[uid] = t + (0.2 if sos else 0.8) + rng.uniform(0, 0.01)
     return dict(log=log, room=room, registry=registry, keys=keys, trek=trek, split_s=split_m / v, sos_s=sos_at,
                 routes=routes, along=along, duration_s=duration)

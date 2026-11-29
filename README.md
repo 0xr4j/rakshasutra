@@ -8,7 +8,7 @@
 <a href="https://github.com/0xr4j/rakshasutra/actions"><img src="https://github.com/0xr4j/rakshasutra/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
 <img src="https://img.shields.io/badge/python-3.10%2B-3776ab" alt="python">
 <img src="https://img.shields.io/badge/firmware-C99%20%C2%B7%20ESP32--S3-555" alt="firmware">
-<img src="https://img.shields.io/badge/tests-140%20passing-2ea44f" alt="140 tests">
+<img src="https://img.shields.io/badge/tests-144%20passing-2ea44f" alt="144 tests">
 <img src="https://img.shields.io/badge/status-design%20%C2%B7%20nothing%20measured-C0271D" alt="status: design, nothing measured">
 <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
 </p>
@@ -23,7 +23,7 @@
 
 <p align="center"><img src="docs/img/walk.gif" alt="A simulated parent and child reach a junction and take different tracks. Poles flash as they send uplinks, rings show where the server places each of them, and the control room flags the separation and then an SOS." width="88%"></p>
 
-<p align="center"><sub>One simulated family at a junction. Every advertisement is a real signed frame, the poles run the real filter, and the server sees only 151 uplinks. It flags the separation 120 s after they part and raises the SOS 0.3 s after the button is pressed.</sub></p>
+<p align="center"><sub>One simulated family at a junction. Every advertisement is a real signed frame, the poles run the real filter, and the server sees only 151 uplinks. It flags the separation 120 s after they part and raises the SOS 0.5 s after the button is pressed.</sub></p>
 
 > [!IMPORTANT]
 > **This is a design. Nothing has been built or measured.** Every result here is *calculated* from a stated model or *simulated* with a fixed seed, and says which. It is a design study, not a safety system.
@@ -169,7 +169,7 @@ Nothing can be checked in the field yet, so every formula is checked against som
 | Browser explorer | its JavaScript kernel against Python, under Node | `tests/test_demo_parity.py` |
 | The whole chain | a simulated family walk through 48 poles | `simulate.family_walk` |
 
-**140 automated tests** also pin the headline numbers, keep `data/params.csv` in step with the package, and fail if a saved result no longer matches the code. All seeds are fixed, so a rerun reproduces every saved result exactly.
+**144 automated tests** also pin the headline numbers, keep `data/params.csv` in step with the package, and fail if a saved result no longer matches the code. All seeds are fixed, so a rerun reproduces every saved result exactly.
 
 ## Results
 
@@ -195,7 +195,7 @@ Nothing can be checked in the field yet, so every formula is checked against som
 
 | Check | Result |
 |---|---|
-| SOS, button to control room, under the 3,000-wristband surge <sub>(simulated)</sub> | median 0.5 s; 91% within 4 s; on fibre poles 95% within 0.8 s |
+| SOS, button to control room, under the 3,000-wristband surge <sub>(simulated)</sub> | median 0.7 s; 89% within 4 s; on fibre poles 95% within 0.8 s |
 | Passenger at 20 km/h reported by a pole <sub>(calculated)</sub> | 97.1% with 150 other wristbands in range, 83.7% with 300 |
 | Same passenger with accelerometer-gated slow advertising and a three-hit rule | at most 25% |
 | Class A downlink in place of the tether and Class C | 173 s worst case: the person has walked 216 m |
@@ -333,7 +333,7 @@ rakshasutra/
 │   └── cli.py                  the `rakshasutra` command
 ├── firmware/              C core, host test, ESP32-S3 pole sketch
 ├── experiments/           one script per study, figures, README assets
-├── tests/                 140 automated tests
+├── tests/                 144 automated tests
 ├── data/                  parameters, zones and poles
 ├── results/               saved output of every study
 ├── generated/             numbers, tables and figures written from the results
@@ -347,7 +347,7 @@ rakshasutra/
 
 ```bash
 pip install -r requirements.txt && pip install --no-deps -e .
-make test         # 140 tests, about two minutes; compiles the firmware core and runs the browser kernel
+make test         # 144 tests, about two minutes; compiles the firmware core and runs the browser kernel
 make results      # every study, a few seconds, all seeds fixed
 make examples generated assets
 make book whitepaper site
@@ -382,6 +382,8 @@ Revision 2 of the white paper and the first edition of the book went through an 
 A second review of revision 3, written as a top-journal referee would, followed: [review/second-review-WP01-rev3.md](review/second-review-WP01-rev3.md). In response, the contributions were trimmed, the title shortened, a funding and interests statement added, the sealing argued against SIV with a nonce-collision bound, LoRa capture modelled, and operational metrics added: location error, staleness, and how fast and how often wrongly a separation is flagged. Measurements (W1) are still the open item that decides the venue.
 
 A third review then read the code, the white paper and the book line by line: [review/third-review-full-audit.md](review/third-review-full-audit.md). It found three code defects, each reproduced by running the code. A forged SOS that copied a band's pseudonym could block the real one at a pole. About half of all wake tokens were addressed to the wrong slot. The control room crashed on a family member who had never been seen. It also found claims the models did not support. All are fixed or corrected, each code fix with a regression test (`tests/test_third_review.py`); the response is in [review/RESPONSE.md](review/RESPONSE.md#third-review).
+
+A fourth review ([review/fourth-review.md](review/fourth-review.md)) found three smaller inconsistencies, all fixed with regression tests (`tests/test_fourth_review.py`): the SOS timing left out the pole's forwarding wait; a replayed old frame could misdirect a wake token; and the papers said the server reports a forged-SOS flood, which it did not. It now does.
 
 ## Next
 

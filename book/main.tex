@@ -541,7 +541,8 @@ the server would pin the alarm on whichever uplink arrived first.
 identifier is public, so an attacker could send a forged frame with a band's identifier first, and the pole then
 ignored the band's genuine SOS for 90~s; the server dropped the forgery, and nothing reached it. Remembering the MIC
 as well closes this. What a pole without keys cannot prevent is a sustained flood of forgeries that copy heard
-identifiers and use up its budget of ten a minute; the server counts forgeries per pole and shows the attack.\end{finding}
+identifiers and use up its budget of ten a minute. The server raises an alert, once every five minutes, for a pole
+that reports five forged frames within a minute, so that a guard can be sent.\end{finding}
 
 \section{A model of one cell}
 Take $N$ wristbands in the area served by one gateway, with $K=60$ poles, each wristband reaching a new pole every
@@ -760,7 +761,7 @@ is \SosMedian~s; \SosFour\% of alarms arrive within 4~s; 95\% within \SosPninefi
 \SosFourLow\% arrive within 4~s. On the fibre poles of the hubs, 95\% arrive within \SosFiberP~s. \lbl{simulated}
 
 The first draft promised ``sub-4-second'' latency in its abstract and ``sub-5-second'' in its conclusion. What the
-model supports is: usually half a second, and within four seconds about nine times in ten under the worst surge.
+model supports is: a median of \SosMedian~s, and within four seconds \SosFour\% of the time under the worst surge.
 Giving SOS its own channel, kept clear of routine traffic, would close most of the gap and is worth one of the eight.
 
 Those figures assume one pole forwards each alarm. Coded PHY carries far, and in the walk of Chapter~\ref{ch:server}

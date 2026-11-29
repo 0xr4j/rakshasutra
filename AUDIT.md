@@ -55,7 +55,7 @@ the document audited; revision 3 of the paper is numbered differently.
 | A39 | V-B | Bloom heartbeat false-positive rate | not stated | 1.6% at 50 tags, 57% at 300  | ❓ open |
 | A40 | III-A | Pole spacing on the LoRa tracks | 25-100 m | 108 m  | ✏️ differs |
 | A41 | III-B | Wearable transmit power on the nRF52811 | +8 dBm | +4 dBm  | ❓ open |
-| A42 | Abstract | SOS reaches the control room within 4 s (3,000-tag surge) | all | 91% (median 0.5 s)  | ✏️ differs |
+| A42 | Abstract | SOS reaches the control room within 4 s (3,000-tag surge) | all | 89% (median 0.7 s)  | ✏️ differs |
 
 ## Notes
 

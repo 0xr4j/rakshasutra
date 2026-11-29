@@ -83,7 +83,7 @@ A38 & Replayed frames are rejected & all & outside the 3-slot window  & design f
 A39 & Bloom heartbeat false-positive rate & not stated & 1.6\% at 50 tags, 57\% at 300  & open \\
 A40 & Pole spacing on the LoRa tracks & 25-100 m & 108 m  & differs \\
 A41 & Wearable transmit power on the nRF52811 & +8 dBm & +4 dBm  & open \\
-A42 & SOS reaches the control room within 4 s (3,000-tag surge) & all & 91\% (median 0.5 s)  & differs \\
+A42 & SOS reaches the control room within 4 s (3,000-tag surge) & all & 89\% (median 0.7 s)  & differs \\
 \bottomrule\end{longtable}}
 \newcommand{\TableParams}{\begin{longtable}{@{}p{0.27\linewidth}p{0.13\linewidth}lp{0.30\linewidth}@{}}\toprule
 Parameter & Value & Status & Source or note\\\midrule\endhead
@@ -157,7 +157,7 @@ Parameter & Value & Status & Source or note\\\midrule\endhead
 \texttt{suspect\_min\_m} & \raggedright 300.0 m & assumed & shorter hops are within radio range of two poles and are not flagged \\
 \texttt{class\_c\_downlink\_s} & \raggedright 1.0 s & assumed & server decision, network server and one Class C downlink \\
 \texttt{lorawan\_retry\_s} & \raggedright 3.0 s & assumed & wait before a confirmed uplink is repeated (RX2 window plus back-off) \\
-\texttt{sos\_forward\_jitter\_s} & \raggedright 0.5 s & defined & random wait before a pole forwards an SOS, so copies from several poles do not start together \\
+\texttt{sos\_forward\_jitter\_s} & \raggedright 0.2 s & defined & random wait before a pole forwards an SOS, so copies from several poles do not start together; 0.2 s balances one pole against several \\
 \texttt{backhaul\_s} & \raggedright 0.3 s & assumed & gateway to control-room alarm \\
 \texttt{battery\_mah} & \raggedright 620.0 mAh & paper & WP-01 Table V, CR2450 \\
 \texttt{battery\_cold\_derate} & \raggedright 0.3  & paper & WP-01 Sec. VI-C, capacity lost at $-5$\,\textdegree C \\

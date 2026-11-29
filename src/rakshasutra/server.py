@@ -14,7 +14,7 @@ from .trek import Trek
 @dataclass
 class Event:
     time: float
-    kind: str            # ARRIVED, SUSPECT, SOS, SEPARATION, REUNITED, DROPPED, FORGED_SOS
+    kind: str            # ARRIVED, SUSPECT, SOS, SEPARATION, REUNITED, DROPPED, FORGED_SOS, SOS_FLOOD
     uid: str | None
     pole: int | None
     detail: str = ""
@@ -33,6 +33,8 @@ class ControlRoom:
     # false alarms caused by one family member's report being lost while the other's arrives (locate.py).
     separation_confirm_s: float = 0.0
     pending: dict = field(default_factory=dict)      # family -> time the separation was first seen
+    forged_at: dict = field(default_factory=dict)    # pole -> times of forged SOS frames in the last minute
+    flood_logged: dict = field(default_factory=dict)  # pole -> time an SOS_FLOOD event was last raised
 
     def _log(self, *a, **k) -> Event:
         e = Event(*a, **k)
@@ -70,6 +72,7 @@ class ControlRoom:
                     first[3] = True
             elif r.status == DROP_FORGED_SOS:
                 self._log(time, "FORGED_SOS", r.uid, pole, "MIC does not match; dropped")
+                self._check_flood(time, pole)
             else:
                 self._log(time, "DROPPED", None, pole, "unknown or stale pseudonym")
         elif fport == FPORT_HEARTBEAT:
@@ -99,6 +102,16 @@ class ControlRoom:
         c = self.registry.expected_counter(uid, time)
         key = self.registry.tags[uid].key
         return [rolling_id(key, (c + d) & 0xFFFF) for d in (-1, 0, 1, 2)]
+
+    def _check_flood(self, time, pole) -> None:
+        """A pole holds no key and forwards forged SOS frames; five in a minute means someone is trying to use up its
+        alarm budget. Raise one SOS_FLOOD event for that pole (at most every five minutes) so a guard is sent."""
+        recent = [x for x in self.forged_at.get(pole, []) if time - x < 60.0] + [time]
+        self.forged_at[pole] = recent
+        if len(recent) >= 5 and time - self.flood_logged.get(pole, -1e18) >= 300.0:
+            self.flood_logged[pole] = time
+            self._log(time, "SOS_FLOOD", None, pole, f"{len(recent)} forged SOS frames in a minute: the pole's alarm "
+                      "budget may be exhausted; check the pole")
 
     def _after(self, r, time, pole) -> None:
         if r.status == DROP_FRAME:

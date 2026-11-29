@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026.11-r3.3: fourth review and a new website
+
+Changes made in response to a fourth review ([review](review/fourth-review.md),
+[response](review/RESPONSE.md#fourth-review)).
+
+- **SOS timing:** every forwarding pole, a lone one included, waits before forwarding, in the simulation and in the
+  end-to-end walk, and the headline SOS figures include the wait. The wait is shortened from 0–500 ms to 0–200 ms:
+  with one pole, 500 ms cut the share within 4 s from about 90% to 84%, because a repeat after a lost first
+  attempt then lands just past 4 s. 200 ms costs about one point there and still keeps copies from several poles
+  apart.
+- **Wake tokens:** the server's record of a band's slot never moves backwards, so a replayed old frame cannot
+  misdirect a token.
+- **Server:** a new `SOS_FLOOD` event when a pole reports five forged SOS frames within a minute.
+- **Website:** the homepage was rebuilt. It has a night-sky hero with the route as a glowing thread and wristbands
+  flowing along it, an illustrative control-room log, illustrated problem cards, an animated data path, a cutaway of
+  the split-antenna pole, an interactive range chart against the coverage criterion, animated loss charts, an audit
+  donut and a timeline of the four review rounds. Every result is still written from the result files; the
+  animations are labelled as illustrations.
+
+
 ## 2026.11-r3.2: third review, every finding addressed
 
 Changes made in response to a third review that read the code, the white paper and the book line by line
