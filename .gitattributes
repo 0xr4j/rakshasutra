@@ -2,6 +2,13 @@
 docs/index.html linguist-generated
 docs/explorer.html linguist-generated
 docs/audit.html linguist-generated
+docs/story.html linguist-generated
+docs/guide.html linguist-generated
+docs/js/** linguist-generated
+journal/STORY.md linguist-generated
+journal/GUIDE.md linguist-generated
+README.md linguist-generated
+AUDIT.md linguist-generated
 generated/** linguist-generated
 results/** linguist-generated
 *.pdf binary

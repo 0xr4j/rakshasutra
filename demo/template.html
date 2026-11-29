@@ -90,6 +90,9 @@ input[type=text]{font:15px var(--mono);padding:10px 12px;border:1px solid rgba(2
 .topview .pl{fill:#1A0A1E;stroke:#C9A89A;stroke-width:1.5}.topview .pl.ok{fill:var(--marigold);stroke:#fff}
 .topview .wave{fill:none;stroke:#FFE3B0;stroke-width:1.5;animation:tw 2.4s ease-out infinite;transform-origin:60px 90px}
 @keyframes tw{0%{opacity:.8;transform:scale(.2)}100%{opacity:0;transform:scale(1.4)}}
+.hero3d{position:absolute;inset:0;z-index:-2;opacity:.75;mask-image:linear-gradient(90deg,transparent 0%,#000 45%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 45%)}
+.dome{position:relative;margin-top:18px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,182,39,.18);background:radial-gradient(120% 120% at 50% 0%,#2A0F2A,#12061A 70%)}
+.dome3d{height:320px;cursor:grab}.domeread{position:absolute;left:14px;bottom:10px;margin:0;font:500 12px var(--mono);color:#FFE3B0;pointer-events:none}
 footer{border-top:1px solid var(--rule);color:#B89C90}footer code{color:#E3CBC0}
 </style>
 </head>
@@ -101,6 +104,7 @@ footer{border-top:1px solid var(--rule);color:#B89C90}footer code{color:#E3CBC0}
   <a href="A-Thread-Through-the-Crowd-Rakshasutra.pdf">Book</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div>
 </div></nav>
 <header>
+  <div class="s3 hero3d" data-scene="mountain" data-mode="backdrop" aria-hidden="true"></div>
   <span class="deva" aria-hidden="true">रक्षासूत्र</span>
   <svg class="hills" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true"><path fill="#2A0E26" d="M0 110 L160 70 L300 96 L460 40 L560 78 L700 22 L760 50 L840 34 L980 84 L1120 52 L1260 90 L1440 64 L1440 140 L0 140Z"/><path fill="#1A0818" d="M0 128 L220 104 L420 124 L640 100 L900 130 L1180 108 L1440 124 L1440 140 L0 140Z"/><g fill="#FFD27A"><circle cx="700" cy="22" r="3"/><circle cx="560" cy="78" r="1.6"/><circle cx="840" cy="34" r="1.6"/><circle cx="460" cy="40" r="1.6"/><circle cx="1120" cy="52" r="1.6"/></g></svg>
   <div class="wrap">
@@ -174,6 +178,7 @@ footer{border-top:1px solid var(--rule);color:#B89C90}footer code{color:#E3CBC0}
       <label><span>Body loss in the crowd <output id="lBodyO"></output></span><input type="range" id="lBody" min="0" max="24" step="1" value="14"></label>
     </div></div>
   <div class="out"><div class="big" id="lRange"></div>
+    <div class="dome"><div class="s3 dome3d" data-scene="coverage" role="img" aria-label="A three-dimensional pole under a steel shelter with a translucent dome showing how far a wristband reaches it; neighbouring poles 108 m away light up green when they are inside the dome."><p class="s3-fallback">The 3D view needs WebGL; the top view below shows the same.</p></div><p class="domeread" data-s3-read></p></div>
     <svg class="topview" viewBox="0 0 620 180" aria-hidden="true"><defs><radialGradient id="covG"><stop offset="0" stop-color="#FFB627" stop-opacity=".35"/><stop offset="1" stop-color="#FF8A1F" stop-opacity=".06"/></radialGradient></defs>
       <path d="M0 90 H620" stroke="#5A1A2A" stroke-width="26"/><path d="M0 90 H620" stroke="#FF8A1F" stroke-width="1.5" stroke-dasharray="3 8"/>
       <circle class="cov" id="lCov" cx="60" cy="90" r="40"/><circle class="wave" cx="60" cy="90" r="40"/>
@@ -255,6 +260,7 @@ footer{border-top:1px solid var(--rule);color:#B89C90}footer code{color:#E3CBC0}
     $('lTxO').textContent=(tx>0?'+':'')+tx+' dBm';$('lBodyO').textContent=body+' dB';
     $('lRange').innerHTML=(d<10?d.toFixed(1):Math.round(d))+'<small>m</small>';var px=d/0.6,poles='';$('lCov').setAttribute('r',Math.max(4,Math.min(900,px)));
     for(var q=1;q<=3;q++){var x=60+q*108/0.6;poles+='<rect class="pl'+(d>=q*108?' ok':'')+'" x="'+(x-7)+'" y="'+(q%2?52:114)+'" width="14" height="14" rx="3"/><text x="'+x+'" y="'+(q%2?44:146)+'" text-anchor="middle">'+(q*108)+' m</text>'}$('lPoles').innerHTML=poles;
+    window.dispatchEvent(new CustomEvent('rs:range',{detail:{d:d,roof:roof}}));
     $('lNote').textContent=d>=108?'Covers poles 108 m apart.':d>=25?'Covers the 25 m spacing of the hubs, not the 108 m of the tracks.':'Too short even for the hubs.'}
   seg('[data-sens]',function(b){sens=+b.dataset.sens;link()});seg('[data-roof]',function(b){roof=+b.dataset.roof;link()});
   $('lTx').addEventListener('input',link);$('lBody').addEventListener('input',link);
@@ -264,5 +270,8 @@ footer{border-top:1px solid var(--rule);color:#B89C90}footer code{color:#E3CBC0}
   frame();cap();bloom();power();link();
 })();
 </script>
+<script>window.RS_ROUTE={{ROUTE_JSON}};</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="js/scenes3d.js"></script>
 </body>
 </html>

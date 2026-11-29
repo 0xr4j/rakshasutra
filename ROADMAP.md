@@ -8,6 +8,7 @@ Each stop ends in something finished and public. A peer-reviewed paper comes las
 |---|---|---|---|
 | November 2026 | Reference model | Python package and command line, C firmware core, Monte Carlo simulations, browser explorer, the book, White Paper WP-01 revision 2, and the audit of the first draft | Done |
 | November 2026 | Protocol version 5 | No slot counter on air; status, role and battery sealed; wake tokens on their own pseudonym; a non-resolvable private address; WP-01 revision 3 | Done |
+| November 2026 | Emergencies | A sealed kind of SOS (help, medical, fall), fall detection, dispatch to the nearest guard and medical posts with escalation, a parent's lost-child alarm, and a response-time study; WP-01 revision 4 | Done |
 | Next | Protocol revision | A synchronised tether, signed sightings, no departure lists, a channel reserved for SOS, a fresh value in each SOS frame | Not started |
 | Planned | Bench radio | Roof loss and range under a galvanised iron shed; scanner capacity with many beacons; currents of the chosen chip; a coin cell in the cold | Planned |
 | Planned | Prototype | Ten bands, three poles, one gateway; the pole sketch brought up on hardware; wristband firmware | Planned |
@@ -47,6 +48,9 @@ The audit of the first draft found mechanisms that do not work as specified. Bui
 - [ ] Roof loss and path-loss exponent measured under a GI shed
 - [ ] Pole sketch brought up on an ESP32-S3 with an SX1262
 - [ ] Wristband firmware
+- [x] Kind of emergency sealed in the frame; dispatch and escalation in the control room
+- [ ] Fall detector tuned and tested on recordings of real falls and of ordinary movement on steps
+- [ ] Responder acknowledgement times and walking speeds measured in a drill; real post positions
 
 ## What would help
 
@@ -56,5 +60,7 @@ The audit of the first draft found mechanisms that do not work as specified. Bui
 | Experience with extended-advertising scanning at hundreds of devices | the least-modelled part of the design |
 | A cold chamber or a winter night, and a few CR2450 cells | internal resistance and the buzzer pulse |
 | People who run crowd safety at a shrine or a large gathering | whether the design answers the real problem |
+| Guards or first-aid teams willing to time a drill | how long acknowledging and walking to a caller really take |
+| Accelerometer recordings of falls and of ordinary walking on steps | whether the fall alarm is quiet enough to trust |
 
 Have any of these? Open an issue with the "Offer a measurement or field access" form.

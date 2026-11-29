@@ -158,7 +158,7 @@ The reference server is `src/rakshasutra/server.py` (identity resolution in `res
 - **Kind, sealed.** Bits 5–6 of the sealed status byte say *help* (lost or unsafe), *medical*, or *fall*. A listener sees only the SOS header bit. Older frames read as help.
 - **Pressing.** A 2 s hold raises help; a second 2 s hold starting within 3 s of letting go upgrades it to medical. Taps do nothing. Help is sent at once and upgraded, never delayed.
 - **Falling.** An impact above 2.5 g followed by 10 s of stillness makes the band buzz for 20 s; a press cancels, otherwise it raises a fall (30.5 s after the impact). The thresholds are assumed and untested on real falls.
-- **Dispatch.** Help sends the nearest guard post along the track; medical and fall send the nearest medical post and guard. A child's help makes the family's parent tag buzz. A parent tag's help is read as "I have lost my child": guards go to the child's last pole and the child's band is told to buzz. Unacknowledged after 60 s, the incident goes to the next posts, then to the supervisor. An acknowledgement sends "help is coming" to the caller's band.
+- **Dispatch.** Help sends the nearest guard post along the track; medical and fall send the nearest medical post and guard. A child's help makes the family's parent tag buzz. A parent tag's help while its child is 200 m or more away (or the family is flagged as separated) is read as "I have lost my child": guards go to the child's last pole and the child's band is told to buzz. With the child beside them, the parent is helped themself, and a second hold brings a medical team to the parent in either case. Unacknowledged after 60 s, the incident goes to the next posts, then to the supervisor. An acknowledgement sends "help is coming" to the caller's band.
 - **Time to a responder** (simulated; responder values assumed: acknowledgement mean 15 s, 10% unanswered, walking 1.0 m/s). With guard posts every 1,000 m, a guard is beside the caller a median **4.1 min** after the button, 55% within 5 min. The radio is under a second of that; about 93% is walking. Posts every 500 m give 2.3 min and 91% within 5 min. Six medical posts are too few for the long lower tracks (median 14 min); one every kilometre gives 4.2 min.
 
 ## 9. Power
@@ -215,7 +215,7 @@ The white paper's first draft made 42 checkable numerical claims. Each was recom
 | Fix specified but not built | 2 |
 | Still open | 6 |
 
-The full list is in [AUDIT.md](../AUDIT.md). The reviews are AI-assisted pre-submission reviews, not journal peer review. 154 automated tests check the Python model, the C firmware core and the browser code against each other.
+The full list is in [AUDIT.md](../AUDIT.md). The reviews are AI-assisted pre-submission reviews, not journal peer review. 159 automated tests check the Python model, the C firmware core and the browser code against each other.
 
 ## 14. The repository and how to reproduce it
 

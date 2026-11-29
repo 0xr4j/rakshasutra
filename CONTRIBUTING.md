@@ -24,6 +24,8 @@ make test          # all tests must pass; they also compile the firmware core an
 - Label calculated results as calculated and simulated results as simulated. Nothing is "measured" unless the raw
   data are in `data/`.
 - New parameters go in `src/rakshasutra/params.py` with a status and a source.
+- The story and the guide are written from `journal/*.tmpl.md`; the website's 3D scenes live in `demo/scenes3d.js`.
+  Both are rebuilt by `make site`. Keep the story readable by a child and the guide exact.
 - Follow the [rules fixed in advance](ROADMAP.md#rules-fixed-in-advance).
 
 ## Data and privacy

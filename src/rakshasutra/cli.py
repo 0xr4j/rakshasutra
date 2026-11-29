@@ -6,7 +6,7 @@ import csv
 import json
 import sys
 
-from . import __version__, audit, bloom, capacity, kinematics, linkbudget, lora, power
+from . import __version__, audit, bloom, capacity, emergency, kinematics, linkbudget, lora, power
 from .params import P
 from .protocol import F_SOS, build_frame, find_counter, mac_address, open_frame, parse_frame, verify_frame
 from .resolver import Registry
@@ -27,11 +27,13 @@ def _key(text: str) -> bytes:
 
 def cmd_frame(a) -> int:
     key = _key(a.key)
-    raw = build_frame(key, a.counter, flags=F_SOS if a.sos else 0, battery_volts=a.battery)
+    kind = {"help": emergency.HELP, "medical": emergency.MEDICAL, "fall": emergency.FALL}[a.kind]
+    raw = build_frame(key, a.counter, flags=F_SOS if a.sos else 0, battery_volts=a.battery, emergency=kind)
     f, o = parse_frame(raw), open_frame(key, raw, a.counter)
     if a.json:
         print(json.dumps(dict(frame=raw.hex(), counter=a.counter, rolling_id=f.rolling_id.hex(), nonce=f.nonce.hex(),
-                              mic=f.mic.hex(), mac=mac_address(key, a.counter).hex(":"), sos=f.sos)))
+                              mic=f.mic.hex(), mac=mac_address(key, a.counter).hex(":"), sos=f.sos,
+                              kind=emergency.NAMES[o.emergency])))
         return 0
     print(f"Frame ({len(raw)} bytes)   {raw.hex(' ')}      slot {a.counter} (not sent)")
     print(f"  Company_ID     {raw[0:2].hex(' ')}          0xFF5A, low byte first")
@@ -39,7 +41,7 @@ def cmd_frame(a) -> int:
     print(f"  Rolling_ID     {f.rolling_id.hex(' ')}    changes every 15 minutes")
     print(f"  Nonce          {f.nonce.hex(' ')}          changes whenever the sealed bytes change")
     print(f"  Sealed         {f.sealed.hex(' ')}          opened with the key: flags {o.flags:02x}, "
-          f"{'parent tag' if o.role else 'band'}, {o.battery_volts:.2f} V")
+          f"{'parent tag' if o.role else 'band'}, {o.battery_volts:.2f} V, kind {emergency.NAMES[o.emergency]}")
     print(f"  MIC            {f.mic.hex(' ')}    AES-CMAC over the slot and bytes 2 to 10")
     print(f"  Radio address  {mac_address(key, a.counter).hex(':')}")
     return 0
@@ -125,6 +127,26 @@ def load_registry(path: str) -> Registry:
     return reg
 
 
+def cmd_respond(a) -> int:
+    r = emergency.simulate_response(trials=a.trials, seed=a.seed, guard_spacing_m=a.guard_spacing,
+                                    medical_spacing_m=a.medical_spacing)
+    if a.json:
+        print(json.dumps({k: v for k, v in r.items() if k != "samples"}))
+        return 0
+    m = emergency.as_minutes
+    print(f"From the button to a responder beside the caller (simulated, {a.trials} emergencies; responder values "
+          "assumed)")
+    print(f"  posts: {r['posts']['guard']} guard, every {r['guard_spacing_m']:.0f} m; {r['posts']['medical']} medical"
+          + (f", every {a.medical_spacing:.0f} m" if a.medical_spacing else " at the base, hubs, branches and top"))
+    print(f"  radio, button to control room   median {r['radio_median_s']:.2f} s")
+    for kind, name in (("guard", "a guard"), ("medical", "a medical team")):
+        g = r[kind]
+        print(f"  {name:<16} median {m(g['median_s'])}, 95% within {m(g['p95_s'])}, "
+              f"{g['within_5min']:.0%} within 5 min {_bar(g['within_5min'], 20)}  walking is {g['walk_share']:.0%}")
+    print(f"  a fall adds {r['fall_delay_s']:.1f} s of detection: medical median {m(r['fall_median_s'])}")
+    return 0
+
+
 def cmd_trace(a) -> int:
     room = ControlRoom(load_registry(a.registry))
     log = read_log(a.log)
@@ -173,6 +195,8 @@ def main(argv=None) -> int:
     s.add_argument("--counter", type=int, default=0)
     s.add_argument("--sos", action="store_true")
     s.add_argument("--battery", type=float, default=3.0)
+    s.add_argument("--kind", choices=("help", "medical", "fall"), default="help",
+                   help="kind of emergency, sealed in the status byte")
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_frame)
     s = sub.add_parser("verify", help="check a frame against a tag key")
@@ -196,6 +220,13 @@ def main(argv=None) -> int:
     s = sub.add_parser("bloom", help="false-positive rate of the 64-byte heartbeat")
     s.add_argument("--tags", type=int, nargs="+", default=[25, 50, 100, 200, 300])
     s.set_defaults(fn=cmd_bloom)
+    s = sub.add_parser("respond", help="time from an SOS to a guard or medical team beside the caller")
+    s.add_argument("--guard-spacing", type=float, default=None, help="metres between guard posts (default 1000)")
+    s.add_argument("--medical-spacing", type=float, default=None, help="metres between medical posts (default: six)")
+    s.add_argument("--trials", type=int, default=5000)
+    s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=cmd_respond)
     s = sub.add_parser("trace", help="replay a log of pole uplinks through the control room")
     s.add_argument("log", help="CSV with time_s, pole, fport, payload (hex)")
     s.add_argument("--registry", required=True, help="JSON file of paired wearables")

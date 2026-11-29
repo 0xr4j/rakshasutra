@@ -34,6 +34,14 @@ footer{border-top:1px solid var(--rule);padding:36px 0 56px;font-size:14px;color
 footer p{max-width:none}
 @media (max-width:640px){body{font-size:16px}section{padding:64px 0}nav .wrap{gap:14px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+/* 3D scenes (demo/scenes3d.js): a canvas, labels that follow the scene, and text shown if WebGL cannot load */
+.s3{position:relative;overflow:hidden;isolation:isolate}.s3 canvas{display:block;width:100%!important;height:100%!important;outline:none}
+.s3-labels{position:absolute;inset:0;pointer-events:none;z-index:2}
+.s3-label{position:absolute;left:0;top:0;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:#FFF3DC;
+  padding:4px 8px;border-radius:20px;background:rgba(20,8,26,.62);border:1px solid rgba(255,182,39,.35);backdrop-filter:blur(4px);transition:opacity .3s}
+.s3-label b{color:#FFB627;font-weight:500}.s3-label.dim{opacity:.75}.s3-label.hot{border-color:#FF6B6B;color:#FFD0D0}
+.s3-fallback{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;margin:0;font:500 13px var(--mono);color:#B89C90}
+.s3.live .s3-fallback{display:none}
 
 header{padding:54px 0 30px}header h1{font-size:clamp(36px,5.6vw,60px)}header p{margin-top:16px;color:#33384F;font-size:18px}
 .tally{display:flex;flex-wrap:wrap;gap:8px 28px;margin:26px 0 0;font:500 14px var(--mono)}.tally b{font:560 28px var(--serif);margin-right:6px}

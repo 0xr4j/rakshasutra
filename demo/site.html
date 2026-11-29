@@ -429,6 +429,18 @@ section.sosnight .section-head p{color:#E3CBC0}section.sosnight p{color:#D6C3BD}
 .spacestats b{display:block;font:400 40px/1 var(--serif);color:var(--marigold)}.spacestats b small{font-size:.55em;color:#8DF0C8;margin-left:4px}
 .spacestats span{display:block;margin-top:6px;font:500 11.5px var(--mono);color:#C3A79B}
 section.sosnight figcaption{color:#C3A79B}
+
+/* ---------- 3D */
+.mtn{margin-top:40px;border-radius:26px;overflow:hidden;border:1px solid rgba(255,182,39,.2);background:radial-gradient(120% 90% at 50% 0%,#2E1030,#0E0614 75%);box-shadow:0 50px 90px -50px rgba(0,0,0,.9)}
+.mtn3d{height:min(72vh,640px);cursor:grab}.mtn3d:active{cursor:grabbing}
+.mtnbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid rgba(255,182,39,.15);font:500 12px var(--mono);color:#B89C90}
+.mtnbtns{display:flex;gap:6px}.mtnbtns button{font:500 13px var(--mono);min-width:38px;min-height:34px;padding:6px 12px;border-radius:30px;border:1px solid rgba(255,182,39,.4);background:rgba(255,182,39,.08);color:#F3DDD0;cursor:pointer}
+.mtnbtns button:hover{background:rgba(255,182,39,.2)}.mtnbtns .rot{display:none}
+@media (pointer:coarse){.mtnbtns .rot{display:inline-block}.mtnbtns .rot[aria-pressed=true]{background:var(--marigold);color:#2A0F1A}}
+.bandbox{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:26px;align-items:center;margin-top:52px;border-radius:26px;padding:10px 26px 10px 10px;background:radial-gradient(110% 140% at 15% 50%,#3A0E1F 0%,#1A0812 70%);color:var(--cream2);box-shadow:0 40px 80px -40px rgba(58,14,31,.9)}
+@media (max-width:860px){.bandbox{grid-template-columns:1fr;padding:10px 10px 22px}}
+.band3d{height:430px;border-radius:20px;cursor:grab}
+.bandtext h3{color:var(--cream2);margin-bottom:10px}.bandtext p{color:#E3CBC0;font-size:16px}.bandtext .mut{color:#B89C90;font-size:14px}.bandtext .eyebrow{color:var(--marigold)}
 </style>
 </head>
 <body class="home">
@@ -648,6 +660,10 @@ section.sosnight figcaption{color:#C3A79B}
 <section class="night" id="climb" style="padding-top:30px"><div class="wrap">
   <div class="section-head"><div><span class="eyebrow rv">The climb, pole by pole</span><h2 class="rv">{{PolesTotal}} lamps over 1,250 metres of mountain.</h2></div>
   <p class="rv d1">The model route drawn from its own data file: every pole at its place and height. Two tracks climb to Adhkuwari, two more to the Bhawan, one to Bhairon Ghati. A band climbs the main line and each pole lights as it hears it.</p></div>
+  <div class="mtn rv">
+    <div class="s3 mtn3d" data-scene="mountain" role="img" aria-label="A three-dimensional model of the route: the thread of the path climbing a dark mountain from Banganga past Adhkuwari to the glowing Bhawan and Bhairon Ghati, with every pole a point of light, pilgrims' bands drifting along it and now and then a red SOS ring rising from a pole."><p class="s3-fallback">The 3D mountain needs WebGL. The profile below shows the same route.</p></div>
+    <div class="mtnbar"><span>Drag to turn it · heights exaggerated 2.4× · the land away from the path is invented</span><span class="mtnbtns"><button data-s3-zoom="in" aria-label="Closer">+</button><button data-s3-zoom="out" aria-label="Further">−</button><button class="rot" data-s3-rotate aria-pressed="false">Rotate the mountain</button></span></div>
+  </div>
   <div class="climbcard rv">
     {{CLIMB_SVG}}
     <div class="climbkey"><span><i class="k-lora"></i>pole that sends by LoRa</span><span><i class="k-fib"></i>pole on fibre, in the hubs</span><span><i class="k-alt"></i>the second track</span><span class="climbread" id="climbRead">Banganga · 0.0 km · 768 m</span></div>
@@ -671,6 +687,12 @@ section.sosnight figcaption{color:#C3A79B}
       <circle r="6" fill="#FF8A1F"><animateMotion dur="1.8s" begin=".6s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle>
       <circle r="6" fill="#D7263D"><animateMotion dur="1.8s" begin="1.2s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle>
     </svg>
+  </div>
+  <div class="bandbox rv">
+    <div class="s3 band3d" data-scene="band" role="img" aria-label="A three-dimensional wristband: a red strap wrapped in a gold and cream thread, with its small pod drifting apart into a shell, a circuit board with the radio chip and antenna, a coin cell and a base, while rings of radio leave the antenna."><p class="s3-fallback">The 3D wristband needs WebGL.</p></div>
+    <div class="bandtext"><span class="eyebrow">Inside the band</span><h3>A coin cell, a radio, a button, and nothing to open.</h3>
+      <p>The pod comes apart here so you can see it: a sealed shell with no battery door (a swallowed coin cell is dangerous), a board with the Bluetooth radio and an accelerometer that notices a fall, a CR2450 coin cell, and one button. Every 0.8 s a ring of radio leaves the antenna: fifteen signed bytes.</p>
+      <p class="mut">An illustration of the parts the design calls for, not a hardware drawing. The radio chip is still to be chosen: the one the first draft named is specified to +4 dBm, not the +8 dBm the link budget assumes. Drag to turn it.</p></div>
   </div>
   <div class="framebox rv">
     <h3>The fifteen bytes, computed live in your browser</h3>
@@ -1268,5 +1290,8 @@ section.sosnight figcaption{color:#C3A79B}
     document.querySelectorAll(".card").forEach(function(c){ c.addEventListener("mousemove", function(e){ var r = c.getBoundingClientRect(); c.style.setProperty("--mx",(e.clientX-r.left)+"px"); c.style.setProperty("--my",(e.clientY-r.top)+"px"); }); });
 })();
 </script>
+<script>window.RS_ROUTE={{ROUTE_JSON}};</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="js/scenes3d.js"></script>
 </body>
 </html>

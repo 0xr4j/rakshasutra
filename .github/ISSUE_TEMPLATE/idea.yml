@@ -1,0 +1,30 @@
+name: Propose a change to the design
+description: A better mechanism, a missing case, or a question the model should answer.
+title: "[Design] "
+labels: ["design"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve?
+      description: Who is affected on the route (a child, an elder, a guard, the control room) and what goes wrong today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What do you propose?
+      description: The mechanism, and what it would cost in airtime, battery, privacy or money.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How could we check it?
+      description: A calculation, a simulation, a measurement, or a source.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: The proposal sends no personal data over the air and keeps the protections of the signed frame.

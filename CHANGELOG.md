@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026.11-r4.1: fifth review, 3D, and a tidier repository
+
+- **Fifth review** ([review](review/fifth-review.md)) of the emergency layer, each fix with a regression test:
+  a parent tag's HELP is read as a lost child only when the child is 200 m or more away along the track (or the
+  family is flagged as separated); a parent who reported a lost child and then holds twice gets a medical team at
+  their own pole; a repeated SOS joins the caller's open incident instead of opening a second; a parent tag that was
+  never located is reported as unreachable instead of "told to buzz".
+- **Command line:** `rakshasutra frame --kind medical|fall` and a new `rakshasutra respond` for the response-time study.
+- **3D** (`demo/scenes3d.js`, Three.js from a CDN, with text fallbacks): the route as a mountain built from
+  `data/poles.csv`, with lit poles, moving bands and SOS rings; the wristband taken apart; and in the explorer, the
+  mountain as a backdrop and a pole's radio dome that follows the range sliders. Each scene draws only while on screen
+  and holds still for reduced motion.
+- **Repository:** a pull-request template, a design-proposal issue form, contact links, a code of conduct, package
+  URLs and classifiers, generated files kept out of the language bar, and an updated roadmap and README.
+- Every study was rerun from scratch; the saved results reproduce.
+
 ## 2026.11-r4: emergencies, from the button to a person beside you
 
 - **Kind of emergency, sealed:** bits 5-6 of the sealed status byte carry help, medical or fall. A listener still sees
@@ -10,8 +26,8 @@
 - **Fall detection** (assumed thresholds, untested on real falls): impact, 10 s of stillness, 20 s of buzzing that a
   press cancels, then a fall alarm.
 - **Dispatch in the control room** (`emergency.py`, `ControlRoom`): nearest guard post, plus the nearest medical post
-  for medical and fall; the family's parent tag is told to buzz when a child calls; a parent tag's call is read as a
-  lost child and guards go to the child; escalation after 60 s to the next posts and then the supervisor;
+  for medical and fall; the family's parent tag is told to buzz when a child calls; a parent tag's call while its child is
+  away is read as a lost child and guards go to the child; escalation after 60 s to the next posts and then the supervisor;
   acknowledgement sends "help is coming" to the band. New events DISPATCH, NOTIFY_PARENT, ESCALATE, ACK, CLOSED and
   new wake commands NOTIFY_PARENT and HELP_COMING.
 - **A response-time study** (`simulate_response`, `results/emergency.csv`, a new figure): the radio is under a second of

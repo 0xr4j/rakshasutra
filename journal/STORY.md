@@ -174,7 +174,7 @@ The battery is a coin cell about the size of a big button. In the model, with th
 
 This is the most important chapter.
 
-**Rakshasutra has not been built yet.** It is a careful plan, with a computer model, a lot of maths and 154 automatic tests that check the code does what the plan says. But nobody has yet tied a band on a real child on a real mountain.
+**Rakshasutra has not been built yet.** It is a careful plan, with a computer model, a lot of maths and 159 automatic tests that check the code does what the plan says. But nobody has yet tied a band on a real child on a real mountain.
 
 The designers also did something brave. They wrote a first version of their plan, then **checked their own numbers** with open computer code that anyone can run. They found that some of their first numbers were wrong. They counted **42** numbers that could be checked, and they lit a lamp for each one. After four rounds of strict review, **34** of them are settled: they stand, or they have been corrected, or the design has been fixed. **6** are still waiting for a real measurement.
 

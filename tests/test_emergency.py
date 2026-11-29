@@ -135,3 +135,58 @@ def test_default_posts_cover_every_segment():
     segs = {t.pole(p.pole).segment for p in posts if p.kind == "guard"}
     assert segs == set(t.first)
     assert sum(p.kind == "medical" for p in posts) == 6
+
+
+# ---------------------------------------------------------------- fifth review
+def test_parent_beside_the_child_is_helped_themself_not_sent_to_the_child():
+    room, keys = _room()
+    _seen(room, keys["band-0421"], 17, 160, 1.0)
+    _seen(room, keys["tag-0421"], 40, 160, 1.0, role=ROLE_PARENT)
+    room.on_uplink(20.0, 160, FPORT_SOS, build_frame(keys["tag-0421"], 40, flags=F_SOS, role=ROLE_PARENT) + bytes([60]))
+    inc = room.dispatcher.incidents[0]
+    assert inc.lost_child is None and inc.target_pole == 160 and inc.name == "help"
+
+
+def test_parent_who_reported_a_lost_child_and_then_needs_medical_gets_a_medical_team():
+    room, keys = _room()
+    _seen(room, keys["band-0421"], 17, 160, 1.0)
+    _seen(room, keys["tag-0421"], 40, 140, 1.0, role=ROLE_PARENT)
+    k = keys["tag-0421"]
+    room.on_uplink(20.0, 140, FPORT_SOS, build_frame(k, 40, flags=F_SOS, role=ROLE_PARENT) + bytes([60]))
+    room.on_uplink(24.0, 140, FPORT_SOS, build_frame(k, 40, flags=F_SOS, role=ROLE_PARENT, emergency=em.MEDICAL)
+                   + bytes([60]))
+    lost, med = room.dispatcher.incidents
+    assert lost.lost_child == "band-0421" and lost.target_pole == 160
+    assert med.kind == em.MEDICAL and med.target_pole == 140 and med.lost_child is None
+    kinds = {p.kind for p in room.dispatcher.posts if p.name in {n for _t, n in med.sent}}
+    assert kinds == {"guard", "medical"}
+
+
+def test_a_repeated_sos_joins_the_open_incident():
+    room, keys = _room()
+    _seen(room, keys["band-0421"], 17, 160, 1.0)
+    k = keys["band-0421"]
+    room.on_uplink(10.0, 160, FPORT_SOS, build_frame(k, 17, flags=F_SOS) + bytes([60]))
+    room.acknowledge(1, 20.0, "guard")
+    room.on_uplink(200.0, 160, FPORT_SOS, build_frame(k, 17, flags=F_SOS) + bytes([60]))
+    assert len(room.dispatcher.incidents) == 1
+    assert [e.kind for e in room.events].count("DISPATCH") == 1
+
+
+def test_parent_tag_never_located_is_reported_as_unreachable():
+    room, keys = _room()
+    _seen(room, keys["band-0421"], 17, 160, 1.0)
+    room.on_uplink(10.0, 160, FPORT_SOS, build_frame(keys["band-0421"], 17, flags=F_SOS) + bytes([60]))
+    note = next(e for e in room.events if e.kind == "NOTIFY_PARENT")
+    assert "cannot be reached" in note.detail and not [w for w in room.wakes if w[1] == "tag-0421"]
+
+
+def test_cli_builds_a_medical_frame_and_runs_the_response_study(capsys):
+    import json
+    from rakshasutra.cli import main
+    assert main(["frame", "--key", "00" * 16, "--counter", "5", "--sos", "--kind", "medical", "--json"]) == 0
+    f = json.loads(capsys.readouterr().out)
+    assert f["kind"] == "medical" and f["sos"]
+    assert main(["respond", "--trials", "500", "--guard-spacing", "500", "--json"]) == 0
+    r = json.loads(capsys.readouterr().out)
+    assert r["guard_spacing_m"] == 500 and r["guard"]["median_s"] > r["radio_median_s"]

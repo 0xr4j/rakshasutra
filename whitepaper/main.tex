@@ -515,9 +515,11 @@ tested on any recording of real falls, and its false-alarm rate is unknown.
 
 \textbf{Dispatch.} A verified SOS opens an incident. Help goes to the nearest guard post along the track; medical and
 fall go to the nearest medical post and the nearest guard. When a child's band calls for help, the family's parent
-tag is sent a signed \emph{notify} command and buzzes. When a parent tag calls for help, the server reads it as
-``I have lost my child'': the guards go to the pole where the child was last heard, not to the parent, and the child's
-band is told to buzz. An incident that no post acknowledges within \EmEscalate~s goes to the next posts, and after
+tag is sent a signed \emph{notify} command and buzzes. When a parent tag calls for help while its child is placed
+200~m or more away along the track, or the family is already flagged as separated, the server reads it as ``I have
+lost my child'': the guards go to the pole where the child was last heard, not to the parent, and the child's band is
+told to buzz. With the child beside the parent, the parent is helped like anyone else, and a second hold brings a
+medical team to the parent even after a lost-child call. An incident that no post acknowledges within \EmEscalate~s goes to the next posts, and after
 another \EmEscalate~s to the control-room supervisor. A post that acknowledges triggers a \emph{help is coming}
 command, which the caller's band shows as a light pattern; like every wake command it waits for the band's short
 listening window (median about \WakeMedian~s).

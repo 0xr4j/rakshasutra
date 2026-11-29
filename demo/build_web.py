@@ -103,6 +103,19 @@ def audit_rows(items):
     return "\n".join(out)
 
 
+def route_json(root):
+    """The poles for the 3D mountain: segment, distance along it, altitude, fibre; and each segment's length."""
+    import csv
+    rows = list(csv.DictReader(open(os.path.join(root, "data", "poles.csv"), encoding="utf-8")))
+    seg = {}
+    for r in rows:
+        seg.setdefault(r["segment"], []).append(float(r["along_m"]))
+    length = {k: round(max(v) + min(v), 1) for k, v in seg.items()}
+    poles = [dict(seg=r["segment"], along=float(r["along_m"]), alt=float(r["altitude_m"]), fibre=r["backhaul"] == "fibre")
+             for r in rows]
+    return json.dumps(dict(length=length, poles=poles), separators=(",", ":"))
+
+
 def climb_svg(root):
     """Elevation profile of the model route from data/poles.csv: the main line as a lit thread, the second track dashed."""
     import csv
@@ -358,6 +371,10 @@ def main():
             for e in items]
     values["AUDIT_JSON"] = json.dumps(slim).replace("</", "<\\/")
     values["CLIMB_SVG"] = climb_svg(ROOT)
+    values["ROUTE_JSON"] = route_json(ROOT)
+    os.makedirs(os.path.join(DOCS, "js"), exist_ok=True)
+    with open(os.path.join(DOCS, "js", "scenes3d.js"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(read(HERE, "scenes3d.js"))
     for name, template in (("index.html", read(HERE, "site.html")), ("explorer.html", read(HERE, "template.html")),
                            ("audit.html", AUDIT_PAGE)):
         with open(os.path.join(DOCS, name), "w", encoding="utf-8") as fh:

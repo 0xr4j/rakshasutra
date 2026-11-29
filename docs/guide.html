@@ -34,6 +34,14 @@ footer{border-top:1px solid var(--rule);padding:36px 0 56px;font-size:14px;color
 footer p{max-width:none}
 @media (max-width:640px){body{font-size:16px}section{padding:64px 0}nav .wrap{gap:14px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+/* 3D scenes (demo/scenes3d.js): a canvas, labels that follow the scene, and text shown if WebGL cannot load */
+.s3{position:relative;overflow:hidden;isolation:isolate}.s3 canvas{display:block;width:100%!important;height:100%!important;outline:none}
+.s3-labels{position:absolute;inset:0;pointer-events:none;z-index:2}
+.s3-label{position:absolute;left:0;top:0;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:#FFF3DC;
+  padding:4px 8px;border-radius:20px;background:rgba(20,8,26,.62);border:1px solid rgba(255,182,39,.35);backdrop-filter:blur(4px);transition:opacity .3s}
+.s3-label b{color:#FFB627;font-weight:500}.s3-label.dim{opacity:.75}.s3-label.hot{border-color:#FF6B6B;color:#FFD0D0}
+.s3-fallback{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;margin:0;font:500 13px var(--mono);color:#B89C90}
+.s3.live .s3-fallback{display:none}
 
 :root{--marigold:#FFB627;--saffron:#FF8A1F;--sindoor:#D7263D;--cream2:#FFF3DC}
 body{background:#FFF3DC;color:#2A0F1A}
@@ -318,7 +326,7 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 <li><strong>Kind, sealed.</strong> Bits 5–6 of the sealed status byte say <em>help</em> (lost or unsafe), <em>medical</em>, or <em>fall</em>. A listener sees only the SOS header bit. Older frames read as help.</li>
 <li><strong>Pressing.</strong> A 2 s hold raises help; a second 2 s hold starting within 3 s of letting go upgrades it to medical. Taps do nothing. Help is sent at once and upgraded, never delayed.</li>
 <li><strong>Falling.</strong> An impact above 2.5 g followed by 10 s of stillness makes the band buzz for 20 s; a press cancels, otherwise it raises a fall (30.5 s after the impact). The thresholds are assumed and untested on real falls.</li>
-<li><strong>Dispatch.</strong> Help sends the nearest guard post along the track; medical and fall send the nearest medical post and guard. A child's help makes the family's parent tag buzz. A parent tag's help is read as "I have lost my child": guards go to the child's last pole and the child's band is told to buzz. Unacknowledged after 60 s, the incident goes to the next posts, then to the supervisor. An acknowledgement sends "help is coming" to the caller's band.</li>
+<li><strong>Dispatch.</strong> Help sends the nearest guard post along the track; medical and fall send the nearest medical post and guard. A child's help makes the family's parent tag buzz. A parent tag's help while its child is 200 m or more away (or the family is flagged as separated) is read as "I have lost my child": guards go to the child's last pole and the child's band is told to buzz. With the child beside them, the parent is helped themself, and a second hold brings a medical team to the parent in either case. Unacknowledged after 60 s, the incident goes to the next posts, then to the supervisor. An acknowledgement sends "help is coming" to the caller's band.</li>
 <li><strong>Time to a responder</strong> (simulated; responder values assumed: acknowledgement mean 15 s, 10% unanswered, walking 1.0 m/s). With guard posts every 1,000 m, a guard is beside the caller a median <strong>4.1 min</strong> after the button, 55% within 5 min. The radio is under a second of that; about 93% is walking. Posts every 500 m give 2.3 min and 91% within 5 min. Six medical posts are too few for the long lower tracks (median 14 min); one every kilometre gives 4.2 min.</li>
 </ul>
 <h2 id="9-power">9. Power</h2>
@@ -447,7 +455,7 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 </tr>
 </tbody>
 </table>
-<p>The full list is in <a href="audit.html">AUDIT.md</a>. The reviews are AI-assisted pre-submission reviews, not journal peer review. 154 automated tests check the Python model, the C firmware core and the browser code against each other.</p>
+<p>The full list is in <a href="audit.html">AUDIT.md</a>. The reviews are AI-assisted pre-submission reviews, not journal peer review. 159 automated tests check the Python model, the C firmware core and the browser code against each other.</p>
 <h2 id="14-the-repository-and-how-to-reproduce-it">14. The repository and how to reproduce it</h2>
 <table>
 <thead>

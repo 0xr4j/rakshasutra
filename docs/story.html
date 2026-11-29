@@ -34,6 +34,14 @@ footer{border-top:1px solid var(--rule);padding:36px 0 56px;font-size:14px;color
 footer p{max-width:none}
 @media (max-width:640px){body{font-size:16px}section{padding:64px 0}nav .wrap{gap:14px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+/* 3D scenes (demo/scenes3d.js): a canvas, labels that follow the scene, and text shown if WebGL cannot load */
+.s3{position:relative;overflow:hidden;isolation:isolate}.s3 canvas{display:block;width:100%!important;height:100%!important;outline:none}
+.s3-labels{position:absolute;inset:0;pointer-events:none;z-index:2}
+.s3-label{position:absolute;left:0;top:0;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:#FFF3DC;
+  padding:4px 8px;border-radius:20px;background:rgba(20,8,26,.62);border:1px solid rgba(255,182,39,.35);backdrop-filter:blur(4px);transition:opacity .3s}
+.s3-label b{color:#FFB627;font-weight:500}.s3-label.dim{opacity:.75}.s3-label.hot{border-color:#FF6B6B;color:#FFD0D0}
+.s3-fallback{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;margin:0;font:500 13px var(--mono);color:#B89C90}
+.s3.live .s3-fallback{display:none}
 
 :root{--marigold:#FFB627;--saffron:#FF8A1F;--sindoor:#D7263D;--cream2:#FFF3DC}
 body{background:#FFF3DC;color:#2A0F1A}
@@ -255,7 +263,7 @@ A pole on the other track said: "Band <code>91be...</code> arrived." The server 
 <p>The battery is a coin cell about the size of a big button. In the model, with the long-range kind of Bluetooth, it lasts about <strong>12.8 months</strong> in warm weather and about <strong>9.0 months</strong> in the cold <em>(calculated)</em>. With the shorter-range kind, much longer. Cold makes batteries weak, so the designers also checked that the buzzer would not make the band switch itself off on a freezing night. They found it would, unless a small part called a capacitor is added, and they wrote that down too.</p>
 <h2 id="chapter-14-the-honest-part">Chapter 14. The honest part</h2>
 <p>This is the most important chapter.</p>
-<p><strong>Rakshasutra has not been built yet.</strong> It is a careful plan, with a computer model, a lot of maths and 154 automatic tests that check the code does what the plan says. But nobody has yet tied a band on a real child on a real mountain.</p>
+<p><strong>Rakshasutra has not been built yet.</strong> It is a careful plan, with a computer model, a lot of maths and 159 automatic tests that check the code does what the plan says. But nobody has yet tied a band on a real child on a real mountain.</p>
 <p>The designers also did something brave. They wrote a first version of their plan, then <strong>checked their own numbers</strong> with open computer code that anyone can run. They found that some of their first numbers were wrong. They counted <strong>42</strong> numbers that could be checked, and they lit a lamp for each one. After four rounds of strict review, <strong>34</strong> of them are settled: they stand, or they have been corrected, or the design has been fixed. <strong>6</strong> are still waiting for a real measurement.</p>
 <p>The biggest question still open is a simple one: <strong>how far does a wristband's radio really reach under a steel roof, in a crowd?</strong> The model says about 174 m with the long-range radio, but that depends on things nobody has measured yet. Until someone stands under a real tin shed with a real band and measures it, that number is a careful guess.</p>
 <p>That is how good science works. You say what you know, how you know it, and what you don't know yet.</p>

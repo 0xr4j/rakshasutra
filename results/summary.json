@@ -1155,19 +1155,6 @@
   ],
   "notify_parent": 1
  },
- "audit_summary": {
-  "reproduced": 15,
-  "differs": 16,
-  "design fix": 6,
-  "open": 5
- },
- "audit_now": {
-  "stands": 15,
-  "corrected": 17,
-  "fixed": 2,
-  "fix specified": 2,
-  "still open": 6
- },
  "emergency": {
   "radio_median_s": 0.66,
   "fall_delay_s": 30.5,
@@ -1242,5 +1229,18 @@
     "within_10min": 0.6844
    }
   ]
+ },
+ "audit_summary": {
+  "reproduced": 15,
+  "differs": 16,
+  "design fix": 6,
+  "open": 5
+ },
+ "audit_now": {
+  "stands": 15,
+  "corrected": 17,
+  "fixed": 2,
+  "fix specified": 2,
+  "still open": 6
  }
 }

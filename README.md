@@ -8,7 +8,7 @@
 <a href="https://github.com/0xr4j/rakshasutra/actions"><img src="https://github.com/0xr4j/rakshasutra/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
 <img src="https://img.shields.io/badge/python-3.10%2B-3776ab" alt="python">
 <img src="https://img.shields.io/badge/firmware-C99%20%C2%B7%20ESP32--S3-555" alt="firmware">
-<img src="https://img.shields.io/badge/tests-154%20passing-2ea44f" alt="154 tests">
+<img src="https://img.shields.io/badge/tests-159%20passing-2ea44f" alt="159 tests">
 <img src="https://img.shields.io/badge/status-design%20%C2%B7%20nothing%20measured-C0271D" alt="status: design, nothing measured">
 <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
 </p>
@@ -16,6 +16,8 @@
 <p align="center">
 <a href="https://0xr4j.github.io/rakshasutra/"><b>Website</b></a> ·
 <a href="https://0xr4j.github.io/rakshasutra/explorer.html"><b>Open the explorer</b></a> ·
+<a href="journal/STORY.md"><b>The story</b></a> ·
+<a href="journal/GUIDE.md"><b>The guide</b></a> ·
 <a href="docs/A-Thread-Through-the-Crowd-Rakshasutra.pdf"><b>The book</b></a> ·
 <a href="docs/Rakshasutra-White-Paper-WP01.pdf"><b>White Paper WP-01</b></a> ·
 <a href="AUDIT.md"><b>The audit</b></a>
@@ -24,6 +26,12 @@
 <p align="center"><img src="docs/img/walk.gif" alt="A simulated parent and child reach a junction and take different tracks. Poles flash as they send uplinks, rings show where the server places each of them, and the control room flags the separation and then an SOS." width="88%"></p>
 
 <p align="center"><sub>One simulated family at a junction. Every advertisement is a real signed frame, the poles run the real filter, and the server sees only 151 uplinks. It flags the separation 120 s after they part and raises the SOS 0.5 s after the button is pressed.</sub></p>
+
+> [!TIP]
+> **New in revision 4:** an SOS now says what kind it is (help, medical, or a fall the band detects), the control room
+> sends the nearest guard or medical team and escalates if nobody answers, and a simulation shows that the spacing of
+> guard posts, not the radio, decides how fast help comes. The website has a hold-to-call SOS button, a 3D model of the
+> route and a 3D wristband. [What changed](CHANGELOG.md).
 
 > [!IMPORTANT]
 > **This is a design. Nothing has been built or measured.** Every result here is *calculated* from a stated model or *simulated* with a fixed seed, and says which. It is a design study, not a safety system.
@@ -61,7 +69,7 @@ Rakshasutra 2026.11  |  8 uplinks from 4 poles, 3700 s
      30.0 s  DROPPED                    pole 200 sanjichhat  unknown or stale pseudonym
      40.0 s  SOS           band-0421    pole 131 adhkuwari   HELP priority alarm, MIC verified; heard by 1 pole(s), strongest here
      40.0 s  DISPATCH      band-0421    pole 131 adhkuwari   incident 1 (help): guard adhkuwari 1 sent to pole 131, 0 m along the track
-     40.0 s  NOTIFY_PARENT tag-0421                          incident 1: help SOS from band-0421 at pole 131; parent tag told to buzz
+     40.0 s  NOTIFY_PARENT tag-0421                          incident 1: parent tag never located; it cannot be reached, call the guardian's phone on file
      70.0 s  ARRIVED       band-0421    pole 250 bhairon     5173 m in 30 s, 172.4 m/s
      70.0 s  SUSPECT       band-0421    pole 250 bhairon     faster than any vehicle on the track; possible replay
     100.0 s  ESCALATE      band-0421    pole 131 adhkuwari   incident 1: no acknowledgement in 60 s; next posts sent
@@ -77,6 +85,8 @@ Forged alarms and stale frames are dropped. One replayed sighting is believed an
 
 ```bash
 rakshasutra frame --key 000102030405060708090a0b0c0d0e0f --counter 17 --sos   # build a signed frame
+rakshasutra frame --key 000102030405060708090a0b0c0d0e0f --counter 17 --sos --kind medical
+rakshasutra respond --guard-spacing 500 # time from an SOS to a guard or medical team beside the caller
 rakshasutra capacity --tags 3000        # load and loss of one gateway cell, four designs
 rakshasutra airtime --bytes 15 64 200   # LoRaWAN time on air
 rakshasutra battery                     # battery life and the cold buzzer pulse
@@ -124,7 +134,7 @@ Frame (15 bytes)   5a ff 15 3c 34 fd c9 89 b1 e9 99 c0 75 7f 7b      slot 17 (no
   Header         15             version 5, SOS pressed
   Rolling_ID     3c 34 fd c9    changes every 15 minutes
   Nonce          89 b1          changes whenever the sealed bytes change
-  Sealed         e9 99          opened with the key: flags 01, band, 3.00 V
+  Sealed         e9 99          opened with the key: flags 01, band, 3.00 V, kind help
   MIC            c0 75 7f 7b    AES-CMAC over the slot and bytes 2 to 10
   Radio address  14:1b:8a:54:a8:dc
 ```
@@ -176,7 +186,7 @@ Nothing can be checked in the field yet, so every formula is checked against som
 | Browser explorer | its JavaScript kernel against Python, under Node | `tests/test_demo_parity.py` |
 | The whole chain | a simulated family walk through 48 poles | `simulate.family_walk` |
 
-**154 automated tests** also pin the headline numbers, keep `data/params.csv` in step with the package, and fail if a saved result no longer matches the code. All seeds are fixed, so a rerun reproduces every saved result exactly.
+**159 automated tests** also pin the headline numbers, keep `data/params.csv` in step with the package, and fail if a saved result no longer matches the code. All seeds are fixed, so a rerun reproduces every saved result exactly.
 
 ## Results
 
@@ -211,7 +221,7 @@ Nothing can be checked in the field yet, so every formula is checked against som
 
 **When someone needs help** <sub>(simulated; responder values assumed)</sub>
 
-An SOS now says what kind it is, sealed so only the control room can read it: **help** (hold 2 s), **medical** (hold twice), or a **fall** the band detects itself (impact, 10 s still, 20 s to cancel). Help sends the nearest guard post; medical and fall add the nearest medical post. A child's alarm makes the family's parent tag buzz; a parent tag's alarm means "I have lost my child" and sends the guards to the child. Unanswered calls escalate after 60 s ([`emergency.py`](src/rakshasutra/emergency.py)).
+An SOS now says what kind it is, sealed so only the control room can read it: **help** (hold 2 s), **medical** (hold twice), or a **fall** the band detects itself (impact, 10 s still, 20 s to cancel). Help sends the nearest guard post; medical and fall add the nearest medical post. A child's alarm makes the family's parent tag buzz; a parent tag's alarm while the child is 200 m or more away means "I have lost my child" and sends the guards to the child. Unanswered calls escalate after 60 s ([`emergency.py`](src/rakshasutra/emergency.py)).
 
 | Check | Result |
 |---|---|
@@ -348,25 +358,28 @@ rakshasutra/
 │   ├── kinematics.py · power.py   alerts and moving people; battery and the cold pulse
 │   ├── trek.py                 the route as a graph of 255 poles
 │   ├── simulate.py             Monte Carlo checks and the end-to-end family walk
+│   ├── emergency.py            kinds of emergency, button and fall detector, dispatch, time to a responder
 │   ├── audit.py · params.py    the audit; every parameter with its source
 │   └── cli.py                  the `rakshasutra` command
 ├── firmware/              C core, host test, ESP32-S3 pole sketch
 ├── experiments/           one script per study, figures, README assets
-├── tests/                 154 automated tests
+├── tests/                 159 automated tests
 ├── data/                  parameters, zones and poles
 ├── results/               saved output of every study
 ├── generated/             numbers, tables and figures written from the results
 ├── examples/              a family walk and an attack log to replay
 ├── book/ · whitepaper/    LaTeX sources of the book and of WP-01
-├── demo/                  sources of the website and the browser explorer
-└── docs/                  website, explorer and PDFs (GitHub Pages)
+├── journal/               the story and the guide: the whole design for any reader
+├── review/                five review rounds and the point-by-point responses
+├── demo/                  sources of the website, the explorer and the 3D scenes
+└── docs/                  website, explorer, story, guide and PDFs (GitHub Pages)
 ```
 
 ## Reproduce everything
 
 ```bash
 pip install -r requirements.txt && pip install --no-deps -e .
-make test         # 154 tests, about two minutes; compiles the firmware core and runs the browser kernel
+make test         # 159 tests, about two minutes; compiles the firmware core and runs the browser kernel
 make results      # every study, a few seconds, all seeds fixed
 make examples generated assets
 make book whitepaper site
@@ -396,13 +409,15 @@ Revision 2 of the white paper and the first edition of the book went through an 
 
 - [review/external-review-WP01-rev2.md](review/external-review-WP01-rev2.md): the review
 - [review/RESPONSE.md](review/RESPONSE.md): what was fixed, what was only addressed, what is open, and where the review was wrong
-- [CHANGELOG.md](CHANGELOG.md): protocol version 5 and white paper revision 3
+- [CHANGELOG.md](CHANGELOG.md): every revision, from protocol version 5 and white paper revision 3 to revision 4
 
 A second review of revision 3, written as a top-journal referee would, followed: [review/second-review-WP01-rev3.md](review/second-review-WP01-rev3.md). In response, the contributions were trimmed, the title shortened, a funding and interests statement added, the sealing argued against SIV with a nonce-collision bound, LoRa capture modelled, and operational metrics added: location error, staleness, and how fast and how often wrongly a separation is flagged. Measurements (W1) are still the open item that decides the venue.
 
 A third review then read the code, the white paper and the book line by line: [review/third-review-full-audit.md](review/third-review-full-audit.md). It found three code defects, each reproduced by running the code. A forged SOS that copied a band's pseudonym could block the real one at a pole. About half of all wake tokens were addressed to the wrong slot. The control room crashed on a family member who had never been seen. It also found claims the models did not support. All are fixed or corrected, each code fix with a regression test (`tests/test_third_review.py`); the response is in [review/RESPONSE.md](review/RESPONSE.md#third-review).
 
 A fourth review ([review/fourth-review.md](review/fourth-review.md)) found three smaller inconsistencies, all fixed with regression tests (`tests/test_fourth_review.py`): the SOS timing left out the pole's forwarding wait; a replayed old frame could misdirect a wake token; and the papers said the server reports a forged-SOS flood, which it did not. It now does.
+
+A fifth review ([review/fifth-review.md](review/fifth-review.md)) read the emergency layer of revision 4. Its main finding: a parent tag's alarm was always read as "I have lost my child", even with the child at the parent's side, so a grandmother who felt faint had the guards sent to the child and her second hold brought no medical team. Now the lost-child reading needs the child to be 200 m or more away, and a parent's medical call always brings a team to the parent. Two smaller fixes and a new `respond` command came with it, each with a regression test.
 
 ## Next
 
@@ -414,7 +429,7 @@ Have a GI shelter and an afternoon, experience with dense Bluetooth scanning, or
 
 ## Contributing and security
 
-Bug reports, measurements and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem privately, including a weakness in the protocol, follow [SECURITY.md](SECURITY.md).
+Bug reports, measurements, design proposals and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). To report a security problem privately, including a weakness in the protocol, follow [SECURITY.md](SECURITY.md).
 
 ## Cite
 

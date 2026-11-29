@@ -110,14 +110,16 @@ class ControlRoom:
         return self.events[before:]
 
     # ------------------------------------------------------------ emergencies
-    def _wake(self, time, uid, command) -> None:
-        """Queue a signed command for the poles around a wearable: a buzz, a 'help is coming' light."""
+    def _wake(self, time, uid, command) -> bool:
+        """Queue a signed command for the poles around a wearable: a buzz, a 'help is coming' light. False if the
+        wearable has never been located, so there are no poles to reach it through."""
         if uid not in self.registry.location:
-            return
+            return False
         poles = self.trek.neighbourhood(self.registry.location[uid][0])
         tokens = tuple(wake_token(self.registry.tags[uid].key, c, command)
                        for c in self.registry.current_slots(uid, time))
         self.wakes.append((time, uid, poles, tokens))
+        return True
 
     def _family(self, uid, role):
         tag = self.registry.tags[uid]
@@ -130,31 +132,57 @@ class ControlRoom:
             self._log(time, "DISPATCH", inc.uid, post.pole, f"incident {inc.iid} ({inc.name}): {post.name} sent to "
                       f"pole {inc.target_pole}, {d:.0f} m along the track")
 
+    def _lost_child(self, uid, pole) -> str | None:
+        """The child a parent tag's HELP is about, if any: a band of the family that is placed, and either flagged
+        as separated or at least the separation distance away along the track. A child beside the parent is not lost:
+        then the parent needs help themself."""
+        tag = self.registry.tags[uid]
+        far = []
+        for t in self._family(uid, "band"):
+            if t.uid not in self.registry.location:
+                continue
+            d = self.trek.distance(pole, self.registry.location[t.uid][0])
+            if tag.family in self.separated or d >= P["separation_alert_m"]:
+                far.append((d, t.uid))
+        return max(far)[1] if far else None
+
     def _open_incident(self, uid, kind, pole, time) -> None:
-        """A verified SOS opens an incident. A parent tag's HELP means a lost child: guards go to the child."""
+        """A verified SOS opens an incident, or joins the caller's open one. A parent tag's HELP while its child is
+        away means a lost child: guards go to the child."""
+        if self.dispatcher.open_for(uid) is not None:
+            self._update_incident(uid, kind, pole, time)          # the same emergency, called again
+            return
         tag = self.registry.tags[uid]
         target, child = pole, None
         if tag.role == "parent" and kind == HELP:
-            kids = [t for t in self._family(uid, "band") if t.uid in self.registry.location]
-            if kids:
-                child = kids[0].uid
+            child = self._lost_child(uid, pole)
+            if child:
                 target = self.registry.location[child][0]
                 self._wake(time, child, CMD_SEPARATION)          # the child's band buzzes too
         inc = self.dispatcher.open(uid, kind, pole, time, target, child)
         self._dispatch(inc, time)
         if tag.role != "parent":                             # tell the family's adult, wherever they are
             for p in self._family(uid, "parent"):
-                self._wake(time, p.uid, CMD_NOTIFY_PARENT)
                 where = self.registry.location.get(p.uid, (None,))[0]
-                self._log(time, "NOTIFY_PARENT", p.uid, where, f"incident {inc.iid}: {NAMES[kind]} SOS from "
-                          f"{uid} at pole {pole}; parent tag told to buzz")
+                if self._wake(time, p.uid, CMD_NOTIFY_PARENT):
+                    self._log(time, "NOTIFY_PARENT", p.uid, where, f"incident {inc.iid}: {NAMES[kind]} SOS from "
+                              f"{uid} at pole {pole}; parent tag told to buzz")
+                else:
+                    self._log(time, "NOTIFY_PARENT", p.uid, None, f"incident {inc.iid}: parent tag never located; "
+                              "it cannot be reached, call the guardian's phone on file")
 
     def _update_incident(self, uid, kind, pole, time) -> None:
         """A later copy of the same SOS: a better pole, or a HELP upgraded to MEDICAL by a second hold."""
         inc = self.dispatcher.open_for(uid)
         if inc is None:
             return
-        if kind in (MEDICAL, FALL) and inc.kind == HELP and not inc.lost_child:
+        if kind in (MEDICAL, FALL) and inc.lost_child:
+            # the parent who reported a lost child now needs a medical team themself: a second incident, at the parent
+            if not any(i.uid == uid and i.closed is None and not i.lost_child for i in self.dispatcher.incidents):
+                med = self.dispatcher.open(uid, kind, pole, time)
+                self._dispatch(med, time)
+            return
+        if kind in (MEDICAL, FALL) and inc.kind == HELP:
             inc.kind = kind
             self._dispatch(inc, time, kinds=["medical"])     # the guard is already on the way
         if not inc.lost_child:

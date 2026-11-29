@@ -13,7 +13,8 @@ The wristband has always had an SOS button. This module adds what happens around
 * **Sending someone.** `Posts` places guard posts along the route and medical posts at a few points.
   `Dispatcher` turns a verified SOS into an incident: HELP goes to the nearest guard post, MEDICAL and FALL to the
   nearest medical post and the nearest guards. A child's HELP also tells the family's parent tag; a parent tag's
-  HELP means "I have lost my child" and sends guards to where the child was last heard. An incident nobody
+  HELP while its child is away (200 m along the track, or the family already flagged) means "I have lost my child"
+  and sends guards to where the child was last heard; with the child beside them, the parent is helped themself. An incident nobody
   acknowledges within a minute goes to the next post, and then to the control-room supervisor.
 * **How long.** `simulate_response` adds the radio (the SOS simulation), the wait for a responder to acknowledge,
   and the walk along the route.
