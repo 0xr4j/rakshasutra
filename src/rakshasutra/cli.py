@@ -137,7 +137,7 @@ def cmd_trace(a) -> int:
           f"{log[-1]['time_s'] - log[0]['time_s']:.0f} s")
     for e in room.events:
         where = "" if e.pole is None else f"pole {e.pole:<3d} {room.trek.pole(e.pole).segment:<11}"
-        print(f"  {e.time:7.1f} s  {e.kind:<11}{(e.uid or ''):<13}{where:<21}{e.detail}")
+        print(f"  {e.time:7.1f} s  {e.kind:<14}{(e.uid or ''):<13}{where:<21}{e.detail}")
     for uid, (pole, t) in sorted(room.registry.location.items()):
         print(f"  Last seen: {uid} at pole {pole} ({room.trek.pole(pole).segment}), {t:.0f} s")
     drops = sum(room.registry.stale_or_unknown.values())

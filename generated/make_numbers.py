@@ -64,6 +64,9 @@ def numbers():
     cap = {a: {r["tags"]: r for r in rows} for a, rows in S["capacity"].items()}
     L, P_, T, E, O, B, W = S["link"], S["power"], S["tether"], S["ev"], S["sos"], S["bloom"], S["walk"]
     pct = lambda x, n=1: f"{100 * x:.{n}f}"   # noqa: E731
+    EM = S["emergency"]
+    GS = {r["spacing_m"]: r for r in EM["guard_sweep"]}
+    MS = {r["spacing_m"]: r for r in EM["medical_sweep"]}
     n = {
         "ToaSos": S["airtime_ms"]["15"], "ToaBloom": f'{S["airtime_ms"]["64"]:.2f}', "ToaChunk": S["airtime_ms"]["200"],
         "ToaSosNine": f'{S["airtime_sos_sf9_ms"]:.1f}',
@@ -191,6 +194,23 @@ def numbers():
         "ArrMeanHigh": f'{15 * 3000 * (1 / P["pass_seconds"] + 1 / P["slot_seconds"]) / P["cell_poles"]:.1f}',
         "WakeHit": f'{wake()[0] * 100:.0f}', "WakeMedian": f'{wake()[1]:.0f}',
         "TetherTimesBudget": f'{T["scan_ua_needed"] / P_["active_ua_coded"]:.1f}',
+        # emergencies (emergency.py; results/emergency.csv)
+        "EmRadio": f'{EM["radio_median_s"]:.1f}', "EmWalkShare": f'{EM["guard"]["walk_share"] * 100:.0f}',
+        "EmGuardMin": f'{EM["guard"]["median_s"] / 60:.1f}', "EmGuardPnfMin": f'{EM["guard"]["p95_s"] / 60:.0f}',
+        "EmGuardFive": f'{EM["guard"]["within_5min"] * 100:.0f}', "EmGuardTen": f'{EM["guard"]["within_10min"] * 100:.0f}',
+        "EmGuardPosts": EM["posts"]["guard"], "EmMedPosts": EM["posts"]["medical"],
+        "EmGuardHalfMin": f'{GS[500.0]["median_s"] / 60:.1f}', "EmGuardHalfFive": f'{GS[500.0]["within_5min"] * 100:.0f}',
+        "EmGuardHalfPosts": f'{GS[500.0]["posts"]:.0f}',
+        "EmGuardTwoMin": f'{GS[2000.0]["median_s"] / 60:.1f}', "EmGuardTwoFive": f'{GS[2000.0]["within_5min"] * 100:.0f}',
+        "EmMedMin": f'{EM["medical"]["median_s"] / 60:.0f}', "EmMedPnfMin": f'{EM["medical"]["p95_s"] / 60:.0f}',
+        "EmMedTen": f'{EM["medical"]["within_10min"] * 100:.0f}', "EmMedWalkM": f'{EM["medical"]["walk_median_m"]:.0f}',
+        "EmMedSpacedMin": f'{MS[1000.0]["median_s"] / 60:.1f}', "EmMedSpacedTen": f'{MS[1000.0]["within_10min"] * 100:.0f}',
+        "EmFallDelay": f'{EM["fall_delay_s"]:.1f}', "EmFallMin": f'{EM["fall_median_s"] / 60:.0f}',
+        "EmEscalate": f'{P["escalate_s"]:.0f}', "EmNoAck": f'{P["responder_no_ack_p"] * 100:.0f}',
+        "EmAckMean": f'{P["responder_ack_mean_s"]:.0f}', "EmSpeed": f'{P["responder_speed_mps"]:.1f}',
+        "EmHold": f'{P["sos_hold_s"]:.0f}', "EmSecond": f'{P["sos_second_within_s"]:.0f}',
+        "EmCancel": f'{P["fall_cancel_s"]:.0f}', "EmStill": f'{P["fall_still_s"]:.0f}',
+        "EmImpact": f'{P["fall_impact_g"]:.1f}', "EmSpacing": f'{P["guard_post_spacing_m"]:,.0f}'.replace(",", "{,}"),
     }
     with open(os.path.join(ROOT, "generated", "numbers.tex"), "w") as fh:
         fh.write("% Written by generated/make_numbers.py from results/summary.json. Do not edit.\n")

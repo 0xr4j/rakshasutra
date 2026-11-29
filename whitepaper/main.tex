@@ -10,7 +10,7 @@
 \titlespacing*{\section}{0pt}{2.2ex plus .5ex}{0.9ex}
 \titlespacing*{\subsection}{0pt}{1.6ex plus .4ex}{0.6ex}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\sffamily\footnotesize\color{rsmuted}Rakshasutra White Paper WP-01, revision 3}
+\fancyhead[L]{\sffamily\footnotesize\color{rsmuted}Rakshasutra White Paper WP-01, revision 4}
 \fancyhead[R]{\sffamily\footnotesize\color{rsmuted}Design and calculation; not peer reviewed}
 \fancyfoot[C]{\sffamily\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0pt}
@@ -20,7 +20,7 @@
 \renewcommand{\floatpagefraction}{0.8}\renewcommand{\dblfloatpagefraction}{0.8}\setcounter{topnumber}{3}\setcounter{dbltopnumber}{3}
 \begin{document}
 {%
-\noindent{\sffamily\footnotesize\bfseries\color{rsred}WHITE PAPER WP-01 \quad\color{rsmuted}REVISION 3 \quad NOVEMBER 2026}\par\vspace{7pt}
+\noindent{\sffamily\footnotesize\bfseries\color{rsred}WHITE PAPER WP-01 \quad\color{rsmuted}REVISION 4 \quad NOVEMBER 2026}\par\vspace{7pt}
 \noindent{\sffamily\bfseries\fontsize{21}{25}\selectfont\color{rsink}Rakshasutra: finding separated pilgrims under steel shelters with pseudonymous Bluetooth wristbands and LoRaWAN relays\par}\vspace{9pt}
 \noindent{\sffamily\large Raj Jha}\quad{\sffamily\color{rsmuted}Independent researcher}\par\vspace{8pt}
 \thread\vspace{5pt}
@@ -43,7 +43,8 @@ capture is counted, and up to \CapSix\% if a gateway also hears all five neighbo
 report places a walking person a median \LocErrMed~m from where they are, and with the recommended 30~s confirmation
 a separation is flagged a median \SepMedianThirty~s after it happens; a simulated SOS reaches the control room in a
 median of \SosMedian~s, and within 4~s in \SosFour\% of cases when one pole forwards it and \SosFourThree\% when
-three do. A sensitivity analysis shows that the Bluetooth range, and with it
+three do. The alarm carries a sealed kind (help, medical, or a fall the band detects), and with guard posts every
+kilometre a guard reaches the caller a median \EmGuardMin~min after the button, almost all of it walking. A sensitivity analysis shows that the Bluetooth range, and with it
 the pole spacing, depends most on the unmeasured path-loss exponent under the roof.
 The audit behind revision 2 found six mechanisms of the first draft that do not work as specified and states the fix
 for each. Revision 3 closes two privacy faults that an outside review found in revision 2: a slot counter sent in
@@ -90,6 +91,10 @@ link budget and a sensitivity analysis of the unmeasured propagation values.
 is, how often a person goes unseen for several poles, and how long the server takes to notice a separation, by Monte
 Carlo over many walks; and the capture of passengers in electric vehicles, by a fixed 800~ms advertising interval and
 a single-frame arrival rule on transit tracks, including what following extended advertisements costs a scanner.
+\item \textbf{From alarm to responder.} A sealed kind of emergency (help, medical, or a fall the band detects
+itself), a parent's alarm read as a lost child, dispatch to the nearest posts along the route with escalation, and a
+simulation of the time until a responder is beside the caller, which shows that it is set by the spacing of posts and
+not by the network.
 \item \textbf{An executable audit.} Code that recomputes every number here, and a list of what the first draft got wrong
 (Section~\ref{sec:audit}).
 \end{itemize}
@@ -239,7 +244,8 @@ byte first.
 2 & Header & bits 0--3 version (5); bit 4 SOS pressed\\
 3--6 & Rolling\_ID & $\mathrm{ID}_{u,c}$\\
 7--8 & Nonce & $N$\\
-9--10 & Sealed & $s'$, $b'$: status (bit 0 SOS; 1 tether lost; 2 buzzer on; 3 low battery; 4 parent tag) and supply
+9--10 & Sealed & $s'$, $b'$: status (bit 0 SOS; 1 tether lost; 2 buzzer on; 3 low battery; 4 parent tag; 5--6 kind
+of emergency, Section~\ref{sec:emergency}) and supply
 voltage in 20~mV steps, readable only with $K_u$\\
 11--14 & MIC & $\operatorname{Trunc}_{32}\cmac{K_u}{\texttt{0x04}\,\|\,c\,\|\,\text{bytes }2\ldots10}$\\\bottomrule
 \end{tabular}\end{table}
@@ -488,6 +494,53 @@ loss to \SosFirstLossThree\% and the share within 4~s to \SosFourThree\%; with n
 its own acknowledgement; a lost one costs a redundant repeat, not delay, because the server already has the alarm. On
 fibre poles, where the densest crowds are, 95\% arrive within \SosFiberP~s.
 
+\subsection{Emergencies: what kind, and who is sent}\label{sec:emergency}
+An alarm on a screen helps no one until a person reaches the caller. Revision~4 adds what happens around the button
+(\code{emergency.py}).
+
+\textbf{Kind.} Bits 5--6 of the sealed status byte say what the emergency is: \emph{help} (lost or unsafe),
+\emph{medical}, or \emph{fall}, raised by the band itself. They are sealed, so a listener learns that someone nearby is
+calling SOS (the header bit, which a pole needs) but not that it is medical. A frame with the bits at zero reads as
+help, so protocol version~5 frames are unchanged, and a frame with the unused value or bit~7 set is rejected.
+
+\textbf{Pressing.} A hold of \EmHold~s raises help; a second \EmHold~s hold that starts within \EmSecond~s of letting
+go upgrades it to medical. Taps do nothing, so a child playing with the band raises no alarm. Help is never held back
+to wait for a second hold: it is sent at once and upgraded, and the server then adds a medical team to the guard
+already sent.
+
+\textbf{Falling.} An elder who collapses cannot press anything. The band's accelerometer looks for an impact above
+\EmImpact~g followed by \EmStill~s of lying still; it then buzzes for \EmCancel~s, and a press cancels. Otherwise it
+raises a fall, \EmFallDelay~s after the impact. These thresholds are assumptions; the detector has not been tuned or
+tested on any recording of real falls, and its false-alarm rate is unknown.
+
+\textbf{Dispatch.} A verified SOS opens an incident. Help goes to the nearest guard post along the track; medical and
+fall go to the nearest medical post and the nearest guard. When a child's band calls for help, the family's parent
+tag is sent a signed \emph{notify} command and buzzes. When a parent tag calls for help, the server reads it as
+``I have lost my child'': the guards go to the pole where the child was last heard, not to the parent, and the child's
+band is told to buzz. An incident that no post acknowledges within \EmEscalate~s goes to the next posts, and after
+another \EmEscalate~s to the control-room supervisor. A post that acknowledges triggers a \emph{help is coming}
+command, which the caller's band shows as a light pattern; like every wake command it waits for the band's short
+listening window (median about \WakeMedian~s).
+
+\textbf{How long until someone is there.} For each simulated emergency the caller stands at a random pole, the alarm
+takes a time drawn from the SOS simulation (one forwarding pole, the 3,000-wearable surge), the post acknowledges after
+an exponential wait (mean \EmAckMean~s; in \EmNoAck\% of cases it does not and the incident escalates), and the
+responder walks the track at \EmSpeed~m/s. All four responder values are assumptions. With guard posts every
+\EmSpacing~m (\EmGuardPosts{} posts), a guard is beside the caller a median \EmGuardMin~min after the button, within
+5~min in \EmGuardFive\% of cases and within 10~min in \EmGuardTen\% (simulated; Fig.~\ref{fig:emergency}). The radio's
+share of that is under a second (median \EmRadio~s); about \EmWalkShare\% of the median is the responder walking. The
+response is set by where people wait, not by the network: posts every 500~m (\EmGuardHalfPosts{} posts) bring the
+median to \EmGuardHalfMin~min and the share within 5~min to \EmGuardHalfFive\%; posts every 2~km leave it at
+\EmGuardTwoMin~min and \EmGuardTwoFive\%. Six medical posts (base, the two hubs, the middle of each upper branch, the
+top) are too few for the long lower tracks: a medical team arrives a median \EmMedMin~min after the button, and only
+\EmMedTen\% within 10~min. A first-aid point every kilometre, which can be the guard post itself, brings that to
+\EmMedSpacedMin~min and \EmMedSpacedTen\%. A fall adds its \EmFallDelay~s of detection.
+
+\begin{figure}[htb]\centering\includegraphics[width=\linewidth]{emergency}
+\caption{Time from the button until a responder is beside the caller, for several spacings of guard posts (left) and
+medical posts (right); simulated, with assumed responder values. The radio accounts for under a second of it.}
+\label{fig:emergency}\end{figure}
+
 \subsection{What the control room knows}
 Frame loss is a proxy. What a guard needs is the answer to ``where is this child now?''. Two studies measure it.
 
@@ -591,6 +644,8 @@ pole's alarm budget within the attacker's reach; the server raises an alert but 
 \item \textbf{Sighting status is not authenticated.} A tuple's status bits can be flipped on air; the server treats them
 as hints.
 \item \textbf{The tether and the wake token} need synchronised scanning, which is not yet specified or simulated.
+\item \textbf{Fall detection and response times} rest on assumed thresholds, acknowledgement times and walking speeds;
+the detector's false-alarm rate is unknown, and the posts are schematic.
 \item \textbf{A genuine SOS can be replayed} within its slot window; the server raises it and flags an impossible jump.
 \item \textbf{A listener at a quiet pole} may pair an identifier that vanishes with one that appears at the same moment.
 \item \textbf{Cost} is an estimate for the wristband only (INR 225--235); poles, gateways, the server, operation and lost
@@ -620,13 +675,15 @@ signal-strength gate.
 \item Ordinary sightings can be replayed inside their slot window; only alarms are fully authenticated.
 \item An SOS arrives within 4~s in \SosFour\% of simulated cases under a surge, not in all.
 \end{itemize}
-Revision~3 (this revision) changes the frame to protocol version 5 after an outside review of revision~2: the slot
+Revision~3 changed the frame to protocol version 5 after an outside review of revision~2: the slot
 counter is no longer sent, status and battery are sealed, wake tokens use their own pseudonym, the radio address is a
 non-resolvable private address, and Section~\ref{sec:law} states the data-protection position correctly. A third
-outside review then found, and this revision fixes, a pole that let a forged SOS shadow a genuine one, wake tokens
+outside review then found, and revision~3 fixed, a pole that let a forged SOS shadow a genuine one, wake tokens
 addressed to the wrong slot, a control-room crash, and false separations from stale locations; it also corrected
 claims about replay, capture, multi-pole SOS delivery and scanning in a crowd, and the capacity model now counts the
-arrivals that rotation causes (\code{review/third-review-full-audit.md}).
+arrivals that rotation causes (\code{review/third-review-full-audit.md}). Revision~4 adds the kind of emergency,
+fall detection, a parent's lost-child alarm, dispatch with escalation, and the time until a responder arrives
+(Section~\ref{sec:emergency}).
 
 \section{Conclusion}
 Rakshasutra combines a signed, rotating Bluetooth advertisement with poles that filter at the edge and forward over

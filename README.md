@@ -8,7 +8,7 @@
 <a href="https://github.com/0xr4j/rakshasutra/actions"><img src="https://github.com/0xr4j/rakshasutra/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
 <img src="https://img.shields.io/badge/python-3.10%2B-3776ab" alt="python">
 <img src="https://img.shields.io/badge/firmware-C99%20%C2%B7%20ESP32--S3-555" alt="firmware">
-<img src="https://img.shields.io/badge/tests-144%20passing-2ea44f" alt="144 tests">
+<img src="https://img.shields.io/badge/tests-154%20passing-2ea44f" alt="154 tests">
 <img src="https://img.shields.io/badge/status-design%20%C2%B7%20nothing%20measured-C0271D" alt="status: design, nothing measured">
 <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
 </p>
@@ -55,15 +55,20 @@ rakshasutra trace examples/attack_log.csv --registry examples/registry.json
 
 ```text
 Rakshasutra 2026.11  |  8 uplinks from 4 poles, 3700 s
-     10.0 s  ARRIVED    band-0421    pole 130 adhkuwari   
-     20.0 s  FORGED_SOS band-0421    pole 131 adhkuwari   MIC does not match; dropped
-     21.0 s  FORGED_SOS band-0421    pole 131 adhkuwari   MIC does not match; dropped
-     30.0 s  DROPPED                 pole 200 sanjichhat  unknown or stale pseudonym
-     40.0 s  SOS        band-0421    pole 131 adhkuwari   priority alarm, MIC verified; heard by 1 pole(s), strongest here
-     70.0 s  ARRIVED    band-0421    pole 250 bhairon     5173 m in 30 s, 172.4 m/s
-     70.0 s  SUSPECT    band-0421    pole 250 bhairon     faster than any vehicle on the track; possible replay
-   3700.0 s  DROPPED                 pole 250 bhairon     unknown or stale pseudonym
-   3710.0 s  DROPPED                 pole 250 bhairon     unknown or stale pseudonym
+     10.0 s  ARRIVED       band-0421    pole 130 adhkuwari   
+     20.0 s  FORGED_SOS    band-0421    pole 131 adhkuwari   MIC does not match; dropped
+     21.0 s  FORGED_SOS    band-0421    pole 131 adhkuwari   MIC does not match; dropped
+     30.0 s  DROPPED                    pole 200 sanjichhat  unknown or stale pseudonym
+     40.0 s  SOS           band-0421    pole 131 adhkuwari   HELP priority alarm, MIC verified; heard by 1 pole(s), strongest here
+     40.0 s  DISPATCH      band-0421    pole 131 adhkuwari   incident 1 (help): guard adhkuwari 1 sent to pole 131, 0 m along the track
+     40.0 s  NOTIFY_PARENT tag-0421                          incident 1: help SOS from band-0421 at pole 131; parent tag told to buzz
+     70.0 s  ARRIVED       band-0421    pole 250 bhairon     5173 m in 30 s, 172.4 m/s
+     70.0 s  SUSPECT       band-0421    pole 250 bhairon     faster than any vehicle on the track; possible replay
+    100.0 s  ESCALATE      band-0421    pole 131 adhkuwari   incident 1: no acknowledgement in 60 s; next posts sent
+    100.0 s  DISPATCH      band-0421    pole 145 himkoti     incident 1 (help): guard himkoti 1 sent to pole 131, 645 m along the track
+    160.0 s  ESCALATE      band-0421    pole 131 adhkuwari   incident 1: still unanswered; control-room supervisor alerted
+   3700.0 s  DROPPED                    pole 250 bhairon     unknown or stale pseudonym
+   3710.0 s  DROPPED                    pole 250 bhairon     unknown or stale pseudonym
   Last seen: band-0421 at pole 250 (bhairon), 70 s
   Dropped: 3 unknown or stale, 2 forged SOS
 ```
@@ -139,8 +144,8 @@ There is no measured data yet. Every input is listed in [`data/params.csv`](data
 |---|---|---|
 | `PAPER` | 78 | a design value from White Paper WP-01; not measured |
 | `STANDARD` | 6 | fixed by a specification (LoRaWAN regional parameters, Bluetooth Core) |
-| `DEFINED` | 6 | an encoding the paper left open and this repository had to fix |
-| `ASSUMED` | 14 | no source; chosen so that a calculation can run, and flagged where used |
+| `DEFINED` | 11 | an encoding the paper left open and this repository had to fix |
+| `ASSUMED` | 21 | no source; chosen so that a calculation can run, and flagged where used |
 
 The route follows the white paper's model of the Shri Mata Vaishno Devi trek: 22.5 km in six zones, 255 poles, 762 m to 2,017 m. Pole positions within a zone are schematic ([`data/poles.csv`](data/poles.csv)); it is not a survey.
 
@@ -171,7 +176,7 @@ Nothing can be checked in the field yet, so every formula is checked against som
 | Browser explorer | its JavaScript kernel against Python, under Node | `tests/test_demo_parity.py` |
 | The whole chain | a simulated family walk through 48 poles | `simulate.family_walk` |
 
-**144 automated tests** also pin the headline numbers, keep `data/params.csv` in step with the package, and fail if a saved result no longer matches the code. All seeds are fixed, so a rerun reproduces every saved result exactly.
+**154 automated tests** also pin the headline numbers, keep `data/params.csv` in step with the package, and fail if a saved result no longer matches the code. All seeds are fixed, so a rerun reproduces every saved result exactly.
 
 ## Results
 
@@ -203,6 +208,18 @@ Nothing can be checked in the field yet, so every formula is checked against som
 | Class A downlink in place of the tether and Class C | 173 s worst case: the person has walked 216 m |
 
 <p align="center"><img src="docs/img/tether_ev.png" alt="Left: the tether scan window against how often the parent tag hears the band and how long it spends in false alarm. Right: capture of a passenger at 20 km/h against the crowd around the pole." width="100%"></p>
+
+**When someone needs help** <sub>(simulated; responder values assumed)</sub>
+
+An SOS now says what kind it is, sealed so only the control room can read it: **help** (hold 2 s), **medical** (hold twice), or a **fall** the band detects itself (impact, 10 s still, 20 s to cancel). Help sends the nearest guard post; medical and fall add the nearest medical post. A child's alarm makes the family's parent tag buzz; a parent tag's alarm means "I have lost my child" and sends the guards to the child. Unanswered calls escalate after 60 s ([`emergency.py`](src/rakshasutra/emergency.py)).
+
+| Check | Result |
+|---|---|
+| Button to a guard beside the caller, guard posts every 1 km | median 4.1 min; 55% within 5 min; the radio is 0.7 s of it |
+| Same, guard posts every 500 m / every 2 km | median 2.3 / 7.2 min; 91% / 35% within 5 min |
+| Button to a medical team, six medical posts / one every 1 km | median 14 / 4.2 min |
+
+<p align="center"><img src="docs/img/emergency.png" alt="Time from the button until a responder is beside the caller, for several spacings of guard and medical posts." width="100%"></p>
 
 **Radio and power** <sub>(calculated from design values)</sub>
 
@@ -306,7 +323,7 @@ print(frame.hex(" "), parse_frame(frame).sos)
 server = Registry()
 server.register("band-0421", key, c_init=17, t_pair=0.0)
 print(server.resolve_frame(pole=131, frame=frame, rssi_dbm=-62, t=30.0))
-# Result(status='OK', uid='band-0421', sos=True, location=131, flags=1, verified=True)
+# Result(status='OK', uid='band-0421', sos=True, location=131, flags=1, emergency=0, verified=True)
 ```
 
 ```python
@@ -335,7 +352,7 @@ rakshasutra/
 │   └── cli.py                  the `rakshasutra` command
 ├── firmware/              C core, host test, ESP32-S3 pole sketch
 ├── experiments/           one script per study, figures, README assets
-├── tests/                 144 automated tests
+├── tests/                 154 automated tests
 ├── data/                  parameters, zones and poles
 ├── results/               saved output of every study
 ├── generated/             numbers, tables and figures written from the results
@@ -349,7 +366,7 @@ rakshasutra/
 
 ```bash
 pip install -r requirements.txt && pip install --no-deps -e .
-make test         # 144 tests, about two minutes; compiles the firmware core and runs the browser kernel
+make test         # 154 tests, about two minutes; compiles the firmware core and runs the browser kernel
 make results      # every study, a few seconds, all seeds fixed
 make examples generated assets
 make book whitepaper site

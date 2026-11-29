@@ -108,7 +108,7 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 <li><a href="#5-the-pole-listening-and-filtering-at-the-edge">The pole: listening and filtering at the edge</a></li>
 <li><a href="#6-the-radio-network">The radio network</a></li>
 <li><a href="#7-the-control-room-server">The control room server</a></li>
-<li><a href="#8-alerts-tether-wake-up-and-sos">Alerts: tether, wake-up and SOS</a></li>
+<li><a href="#8-alerts-tether-wake-up-sos-and-dispatch">Alerts: tether, wake-up, SOS and dispatch</a></li>
 <li><a href="#9-power">Power</a></li>
 <li><a href="#10-privacy-security-and-law">Privacy, security and law</a></li>
 <li><a href="#11-results-in-one-table">Results in one table</a></li>
@@ -309,10 +309,18 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 <li><strong>Detect separation.</strong> A separation is raised when the graph distance exceeds 200 m. A location is marked <strong>stale</strong> when the pole's heartbeat no longer lists the band, and no separation is flagged on a stale location. A 30 s confirmation is recommended: in 100 simulated full-stack walks of a family splitting at Adhkuwari, separations were flagged a median <strong>151 s</strong> after the split, with about 0.05 false alarms per family per hour (simulated). Across 2,000 families that would still be about 104 an hour, so a separation alert is a prompt to look, not an emergency.</li>
 <li><strong>Defend.</strong> Five forged SOS frames at one pole within 60 s raise an <strong>SOS_FLOOD</strong> event for that pole (at most one per pole per 5 minutes). Replays cannot move a band's recorded slot backwards.</li>
 </ul>
-<h2 id="8-alerts-tether-wake-up-and-sos">8. Alerts: tether, wake-up and SOS</h2>
+<h2 id="8-alerts-tether-wake-up-sos-and-dispatch">8. Alerts: tether, wake-up, SOS and dispatch</h2>
 <p><strong>Layer 1: the direct tether.</strong> At pairing the parent tag receives the band's next 96 identifiers (24 hours). It scans periodically and sounds its own buzzer if it misses the band four times in a row, with no network involved. The audit found the first draft's scan (5 ms every 5 s) catches a whole advertisement only 0.48% of the time, so the tag would be in false alarm 98% of the time with the child beside it. A long enough window costs too much battery; synchronised scanning (BLE periodic advertising) is the planned fix and is future work.</p>
 <p><strong>Layer 2: wake tokens.</strong> On a separation or a guard's request, the server sends an 8-byte signed wake token to the poles within two hops of the band, which broadcast it. The band opens a 5 ms listening window every 4 s, so it catches a repeated token only about 19% of the time per window and the median wait is about <strong>16 s</strong> (calculated). The server sends tokens for both the band's last resolved slot and the next, because the band can be one slot ahead of the server's prediction.</p>
 <p><strong>SOS.</strong> Holding the button sets the SOS bit and speeds advertising to every 0.2 s. A pole forwards the whole signed frame ahead of all other traffic, after a random 0–200 ms wait so that several poles' copies do not collide. The server verifies the MIC before raising the alarm. In simulation an SOS reaches the control room in a median <strong>0.7 s</strong>; within 4 s in <strong>89%</strong> of cases with one forwarding pole and <strong>98.3%</strong> with three (simulated). In the simulated walk, 7 poles heard one SOS.</p>
+<p><strong>Emergencies: what kind, and who is sent.</strong> An alarm on a screen is not help; a person beside the caller is. Revision 4 adds what happens around the button (<code>src/rakshasutra/emergency.py</code>):</p>
+<ul>
+<li><strong>Kind, sealed.</strong> Bits 5–6 of the sealed status byte say <em>help</em> (lost or unsafe), <em>medical</em>, or <em>fall</em>. A listener sees only the SOS header bit. Older frames read as help.</li>
+<li><strong>Pressing.</strong> A 2 s hold raises help; a second 2 s hold starting within 3 s of letting go upgrades it to medical. Taps do nothing. Help is sent at once and upgraded, never delayed.</li>
+<li><strong>Falling.</strong> An impact above 2.5 g followed by 10 s of stillness makes the band buzz for 20 s; a press cancels, otherwise it raises a fall (30.5 s after the impact). The thresholds are assumed and untested on real falls.</li>
+<li><strong>Dispatch.</strong> Help sends the nearest guard post along the track; medical and fall send the nearest medical post and guard. A child's help makes the family's parent tag buzz. A parent tag's help is read as "I have lost my child": guards go to the child's last pole and the child's band is told to buzz. Unacknowledged after 60 s, the incident goes to the next posts, then to the supervisor. An acknowledgement sends "help is coming" to the caller's band.</li>
+<li><strong>Time to a responder</strong> (simulated; responder values assumed: acknowledgement mean 15 s, 10% unanswered, walking 1.0 m/s). With guard posts every 1,000 m, a guard is beside the caller a median <strong>4.1 min</strong> after the button, 55% within 5 min. The radio is under a second of that; about 93% is walking. Posts every 500 m give 2.3 min and 91% within 5 min. Six medical posts are too few for the long lower tracks (median 14 min); one every kilometre gives 4.2 min.</li>
+</ul>
 <h2 id="9-power">9. Power</h2>
 <p>The wearable runs on one CR2450 coin cell (620 mAh). With the long-range Coded PHY it lasts about <strong>12.8 months</strong> at 25 °C and 9.0 months at −5 °C; on the 1M PHY about 48.2 months (calculated, design currents). At −5 °C the cell's internal resistance makes a 32 mA buzzer pulse pull the supply to 1.61 V, below the chip's 1.70 V reset, unless a hold-up capacitor of about 895 µF is fitted. Poles are mains-powered, which is what lets them listen continuously.</p>
 <h2 id="10-privacy-security-and-law">10. Privacy, security and law</h2>
@@ -385,6 +393,16 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 <td>16 s</td>
 <td>calculated</td>
 </tr>
+<tr>
+<td>Button to a guard beside the caller, median (posts every 1 km / 500 m)</td>
+<td>4.1 / 2.3 min</td>
+<td>simulated</td>
+</tr>
+<tr>
+<td>Button to a medical team, median (six posts / one every 1 km)</td>
+<td>14 / 4.2 min</td>
+<td>simulated</td>
+</tr>
 </tbody>
 </table>
 <h2 id="12-what-is-not-known">12. What is not known</h2>
@@ -394,6 +412,7 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 <li><strong>LoRa ranges</strong> to the hilltop gateways across the real terrain.</li>
 <li><strong>The tether's scan</strong>, which needs synchronised scanning to work without false alarms.</li>
 <li><strong>Replay of ordinary sightings</strong>, which are not individually signed.</li>
+<li><strong>Fall detection and response times.</strong> The fall thresholds, how fast posts acknowledge and how fast responders walk are assumed; the fall detector's false-alarm rate is unknown.</li>
 <li><strong>The false-separation rate</strong> in a real crowd, which decides how a control room should treat an alert.</li>
 </ul>
 <h2 id="13-how-the-work-was-checked">13. How the work was checked</h2>
@@ -428,7 +447,7 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 </tr>
 </tbody>
 </table>
-<p>The full list is in <a href="audit.html">AUDIT.md</a>. The reviews are AI-assisted pre-submission reviews, not journal peer review. 144 automated tests check the Python model, the C firmware core and the browser code against each other.</p>
+<p>The full list is in <a href="audit.html">AUDIT.md</a>. The reviews are AI-assisted pre-submission reviews, not journal peer review. 154 automated tests check the Python model, the C firmware core and the browser code against each other.</p>
 <h2 id="14-the-repository-and-how-to-reproduce-it">14. The repository and how to reproduce it</h2>
 <table>
 <thead>
@@ -440,7 +459,7 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 <tbody>
 <tr>
 <td><code>src/rakshasutra/</code></td>
-<td>The Python reference model: protocol, CMAC, edge filter, Bloom filter, LoRa airtime, capacity, capture, link budget, power, kinematics, route graph, resolver, server, simulations, audit.</td>
+<td>The Python reference model: protocol, CMAC, edge filter, Bloom filter, LoRa airtime, capacity, capture, link budget, power, kinematics, route graph, resolver, server, emergencies and dispatch, simulations, audit.</td>
 </tr>
 <tr>
 <td><code>firmware/rakshasutra_pole/</code></td>
@@ -527,6 +546,10 @@ make site        # the website, this guide and the story
 <tr>
 <td><strong>Core zone</strong></td>
 <td>The area close enough to a pole for it to report a band as its own (signal above the gate).</td>
+</tr>
+<tr>
+<td><strong>Dispatch / escalation</strong></td>
+<td>Sending the nearest suitable post to an incident; sending the next one, then the supervisor, if nobody acknowledges.</td>
 </tr>
 <tr>
 <td><strong>Edge filtering</strong></td>

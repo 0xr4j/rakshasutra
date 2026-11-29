@@ -26,6 +26,7 @@ class Tag:
     t_pair: float
     family: str = ""
     role: str = "band"
+    profile: str = ""                # what registration recorded: "child", "elder" or "" (nothing more is kept)
 
 
 @dataclass
@@ -43,6 +44,7 @@ class Result:
     sos: bool = False
     location: int | None = None
     flags: int = 0
+    emergency: int = 0                                # kind of SOS, from the sealed status of a verified frame
     # True only for a whole frame whose MIC and sealed bytes verified. The status of an arrival tuple is opened but
     # not authenticated: anyone can flip its bits on air (XOR), so it is a hint and is never acted on.
     verified: bool = False
@@ -63,9 +65,9 @@ class Registry:
     ambiguous: dict = field(default_factory=dict)
 
     def register(self, uid: str, key: bytes, c_init: int, t_pair: float, family: str = "",
-                 role: str = "band") -> Tag:
+                 role: str = "band", profile: str = "") -> Tag:
         """Pairing at the registration counter: record the counter seen on the pad and the time."""
-        tag = self.tags[uid] = Tag(uid, key, c_init & 0xFFFF, t_pair, family, role)
+        tag = self.tags[uid] = Tag(uid, key, c_init & 0xFFFF, t_pair, family, role, profile)
         return tag
 
     def pair(self, uid: str, key: bytes, frame: bytes, t_pair: float, family: str = "",
@@ -147,6 +149,7 @@ class Registry:
                 self.stale_or_unknown[pole] = self.stale_or_unknown.get(pole, 0) + 1
                 return Result(DROP_FRAME)
             uid, flags, k, verified = opened[0], opened[1].flags, opened[1].counter, True
+            emergency = opened[1].emergency
         else:
             if len(candidates) > 1:                   # two bands share this pseudonym now; a tuple cannot tell them apart
                 self.ambiguous[pole] = self.ambiguous.get(pole, 0) + 1
@@ -154,7 +157,7 @@ class Registry:
             uid, k = candidates[0]
             flags = open_status(self.tags[uid].key, k, nonce, sealed) & 0x0F if nonce is not None else 0
             flags &= ~F_SOS                           # an unsigned tuple never raises an alarm
-            verified = False
+            verified, emergency = False, 0
         tag = self.tags[uid]
         recent = [s for s in self.sightings.get(tag.uid, []) if t - s.time <= P["arbitration_s"]]
         recent.append(Sighting(t, pole, rssi_dbm, flags))
@@ -165,7 +168,7 @@ class Registry:
         if prev is None or 0 <= (k - prev[0]) % 65536 < 32768:   # never backwards (a replay of an older slot)
             self.last_slot[tag.uid] = (k, t)
         self.stale.discard(tag.uid)
-        return Result(OK, tag.uid, bool(flags & F_SOS), best.pole, flags, verified)
+        return Result(OK, tag.uid, bool(flags & F_SOS), best.pole, flags, emergency, verified)
 
     def resolve_frame(self, pole: int, frame: bytes, rssi_dbm: float, t: float) -> Result:
         """Resolve a complete 15-byte frame (the SOS path, FPort 10)."""

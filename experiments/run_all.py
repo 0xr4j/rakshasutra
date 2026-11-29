@@ -2,6 +2,9 @@
 
     python experiments/run_all.py            full run
     python experiments/run_all.py --quick    smaller Monte Carlo sizes, for a smoke test
+    python experiments/run_all.py --only-emergency
+                                             rerun the family walk, the emergency study and the audit, and keep
+                                             every other saved result
 """
 import csv
 import json
@@ -10,8 +13,8 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "src"))
-from rakshasutra import (audit, bloom, capacity, capture, kinematics, linkbudget, locate, lora,  # noqa: E402
-                         power, protocol, resolver, sensitivity, simulate)
+from rakshasutra import (audit, bloom, capacity, capture, emergency, kinematics, linkbudget, locate,  # noqa: E402
+                         lora, power, protocol, resolver, sensitivity, simulate)
 from rakshasutra.params import P  # noqa: E402
 from rakshasutra.trek import Trek  # noqa: E402
 
@@ -253,6 +256,12 @@ def main():
                      end_to_end_km=r(t.distance(1, len(t.poles)) / 1000, 2),
                      branch_example_m=r(t.distance(t.last["himkoti"], t.first["sanjichhat"]), 0))
 
+    walk_and_emergency(S)
+    finish(S)
+
+
+def walk_and_emergency(S):
+    t = Trek()
     # 11. the family walk
     w = simulate.family_walk()
     sep = next(e for e in w["room"].events if e.kind == "SEPARATION")
@@ -264,7 +273,33 @@ def main():
     sos_poles = sorted({u["pole"] for u in w["log"] if u["fport"] == 10})
     S["walk"]["sos_poles"] = len(sos_poles)
     S["walk"]["sos_spread_m"] = r(max(t.distance(a, b) for a in sos_poles for b in sos_poles), 0)
+    disp = [e for e in w["room"].events if e.kind == "DISPATCH"]
+    S["walk"]["dispatch"] = [e.detail for e in disp]
+    S["walk"]["notify_parent"] = sum(e.kind == "NOTIFY_PARENT" for e in w["room"].events)
 
+    # 11b. emergencies: from the button (or a fall) to a responder at the caller's side
+    trials = 4000 if QUICK else 20000
+    base = emergency.simulate_response(trials=trials, seed=11)
+    E = dict(radio_median_s=r(base["radio_median_s"], 2), fall_delay_s=r(base["fall_delay_s"], 1),
+             fall_median_s=r(base["fall_median_s"], 1), posts=base["posts"], guard_spacing_m=base["guard_spacing_m"],
+             escalate_s=P["escalate_s"])
+    for kind in ("guard", "medical"):
+        E[kind] = {k: r(v) for k, v in base[kind].items()}
+    E["guard_sweep"] = [{k: r(v) for k, v in row.items()}
+                        for row in emergency.spacing_sweep((500.0, 1000.0, 2000.0), trials=trials, seed=11)]
+    E["medical_sweep"] = [{k: r(v) for k, v in row.items()}
+                          for row in emergency.spacing_sweep((1000.0, 2000.0), trials=trials, seed=11, kind="medical")]
+    S["emergency"] = E
+    save_csv("emergency.csv", ["posts_kind", "spacing_m", "posts", "median_s", "p95_s", "within_5min", "within_10min"],
+             [["guard"] + [row[k] for k in ("spacing_m", "posts", "median_s", "p95_s", "within_5min", "within_10min")]
+              for row in E["guard_sweep"]] +
+             [["medical"] + [row[k] for k in ("spacing_m", "posts", "median_s", "p95_s", "within_5min", "within_10min")]
+              for row in E["medical_sweep"]] +
+             [["medical (six fixed posts)", "", E["posts"]["medical"], E["medical"]["median_s"], E["medical"]["p95_s"],
+               E["medical"]["within_5min"], E["medical"]["within_10min"]]])
+
+
+def finish(S):
     # 12. the audit
     items = audit.with_status(audit.entries(S))
     S["audit_summary"] = audit.summary(items)
@@ -278,4 +313,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--only-emergency" in sys.argv:
+        with open(os.path.join(RES, "summary.json")) as fh:
+            saved = json.load(fh)
+        walk_and_emergency(saved)
+        finish(saved)
+    else:
+        main()

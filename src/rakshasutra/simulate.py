@@ -151,8 +151,8 @@ def simulate_ev(hits_required: int = 1, adv_interval_s: float | None = None, cro
 # ---------------------------------------------------------------- 4. how long an SOS takes
 def simulate_sos(tags: int = 3000, crowd: int = 50, trials: int = 20000, seed: int = 0,
                  architecture: str = "rakshasutra", fiber: bool = False, forwarders: int = 1,
-                 jitter_s: float | None = None) -> dict:
-    """Seconds from pressing the button to the control-room alarm.
+                 jitter_s: float | None = None, samples: bool = False) -> dict:
+    """Seconds from pressing the button to the control-room alarm. With `samples`, also every delivered time.
 
     Button, next 200 ms advertisement, decode at the pole, confirmed LoRa uplink at SF7,
     and if no acknowledgement a repeat at SF9 after `lorawan_retry_s` (up to 7 repeats).
@@ -213,7 +213,8 @@ def simulate_sos(tags: int = 3000, crowd: int = 50, trials: int = 20000, seed: i
     delivered = np.isfinite(t)
     t = t[delivered] + P["backhaul_s"]
     w4 = float((t <= 4.0).mean())
-    return dict(tags=tags, crowd=crowd, fiber=fiber, forwarders=forwarders, jitter_s=jitter,
+    extra = dict(samples=t) if samples else {}
+    return dict(**extra, tags=tags, crowd=crowd, fiber=fiber, forwarders=forwarders, jitter_s=jitter,
                 first_try_loss=0.0 if fiber else loss7, retry_loss=loss9,
                 first_try_loss_all=0.0 if fiber else first_all,
                 within_4s_ci95=1.96 * math.sqrt(max(w4 * (1 - w4), 1e-12) / max(len(t), 1)),

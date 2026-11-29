@@ -16,7 +16,7 @@
 5. [The pole: listening and filtering at the edge](#5-the-pole-listening-and-filtering-at-the-edge)
 6. [The radio network](#6-the-radio-network)
 7. [The control room server](#7-the-control-room-server)
-8. [Alerts: tether, wake-up and SOS](#8-alerts-tether-wake-up-and-sos)
+8. [Alerts: tether, wake-up, SOS and dispatch](#8-alerts-tether-wake-up-sos-and-dispatch)
 9. [Power](#9-power)
 10. [Privacy, security and law](#10-privacy-security-and-law)
 11. [Results in one table](#11-results-in-one-table)
@@ -145,13 +145,21 @@ The reference server is `src/rakshasutra/server.py` (identity resolution in `res
 - **Detect separation.** A separation is raised when the graph distance exceeds 200 m. A location is marked **stale** when the pole's heartbeat no longer lists the band, and no separation is flagged on a stale location. A 30 s confirmation is recommended: in 100 simulated full-stack walks of a family splitting at Adhkuwari, separations were flagged a median **151 s** after the split, with about 0.05 false alarms per family per hour (simulated). Across 2,000 families that would still be about 104 an hour, so a separation alert is a prompt to look, not an emergency.
 - **Defend.** Five forged SOS frames at one pole within 60 s raise an **SOS_FLOOD** event for that pole (at most one per pole per 5 minutes). Replays cannot move a band's recorded slot backwards.
 
-## 8. Alerts: tether, wake-up and SOS
+## 8. Alerts: tether, wake-up, SOS and dispatch
 
 **Layer 1: the direct tether.** At pairing the parent tag receives the band's next 96 identifiers (24 hours). It scans periodically and sounds its own buzzer if it misses the band four times in a row, with no network involved. The audit found the first draft's scan (5 ms every 5 s) catches a whole advertisement only 0.48% of the time, so the tag would be in false alarm 98% of the time with the child beside it. A long enough window costs too much battery; synchronised scanning (BLE periodic advertising) is the planned fix and is future work.
 
 **Layer 2: wake tokens.** On a separation or a guard's request, the server sends an 8-byte signed wake token to the poles within two hops of the band, which broadcast it. The band opens a 5 ms listening window every 4 s, so it catches a repeated token only about 19% of the time per window and the median wait is about **16 s** (calculated). The server sends tokens for both the band's last resolved slot and the next, because the band can be one slot ahead of the server's prediction.
 
 **SOS.** Holding the button sets the SOS bit and speeds advertising to every 0.2 s. A pole forwards the whole signed frame ahead of all other traffic, after a random 0–200 ms wait so that several poles' copies do not collide. The server verifies the MIC before raising the alarm. In simulation an SOS reaches the control room in a median **0.7 s**; within 4 s in **89%** of cases with one forwarding pole and **98.3%** with three (simulated). In the simulated walk, 7 poles heard one SOS.
+
+**Emergencies: what kind, and who is sent.** An alarm on a screen is not help; a person beside the caller is. Revision 4 adds what happens around the button (`src/rakshasutra/emergency.py`):
+
+- **Kind, sealed.** Bits 5–6 of the sealed status byte say *help* (lost or unsafe), *medical*, or *fall*. A listener sees only the SOS header bit. Older frames read as help.
+- **Pressing.** A 2 s hold raises help; a second 2 s hold starting within 3 s of letting go upgrades it to medical. Taps do nothing. Help is sent at once and upgraded, never delayed.
+- **Falling.** An impact above 2.5 g followed by 10 s of stillness makes the band buzz for 20 s; a press cancels, otherwise it raises a fall (30.5 s after the impact). The thresholds are assumed and untested on real falls.
+- **Dispatch.** Help sends the nearest guard post along the track; medical and fall send the nearest medical post and guard. A child's help makes the family's parent tag buzz. A parent tag's help is read as "I have lost my child": guards go to the child's last pole and the child's band is told to buzz. Unacknowledged after 60 s, the incident goes to the next posts, then to the supervisor. An acknowledgement sends "help is coming" to the caller's band.
+- **Time to a responder** (simulated; responder values assumed: acknowledgement mean 15 s, 10% unanswered, walking 1.0 m/s). With guard posts every 1,000 m, a guard is beside the caller a median **4.1 min** after the button, 55% within 5 min. The radio is under a second of that; about 93% is walking. Posts every 500 m give 2.3 min and 91% within 5 min. Six medical posts are too few for the long lower tracks (median 14 min); one every kilometre gives 4.2 min.
 
 ## 9. Power
 
@@ -182,6 +190,8 @@ Physical safety comes first: a separation alert sends a person to look. The syst
 | Battery life, Coded PHY, 25 °C / −5 °C | 12.8 / 9.0 months | calculated |
 | Bloom false positive, 50 / 100 bands | 1.6% / 8.7% | calculated |
 | Wake token, median wait | 16 s | calculated |
+| Button to a guard beside the caller, median (posts every 1 km / 500 m) | 4.1 / 2.3 min | simulated |
+| Button to a medical team, median (six posts / one every 1 km) | 14 / 4.2 min | simulated |
 
 ## 12. What is not known
 
@@ -190,6 +200,7 @@ Physical safety comes first: a separation alert sends a person to look. The syst
 - **LoRa ranges** to the hilltop gateways across the real terrain.
 - **The tether's scan**, which needs synchronised scanning to work without false alarms.
 - **Replay of ordinary sightings**, which are not individually signed.
+- **Fall detection and response times.** The fall thresholds, how fast posts acknowledge and how fast responders walk are assumed; the fall detector's false-alarm rate is unknown.
 - **The false-separation rate** in a real crowd, which decides how a control room should treat an alert.
 
 ## 13. How the work was checked
@@ -204,13 +215,13 @@ The white paper's first draft made 42 checkable numerical claims. Each was recom
 | Fix specified but not built | 2 |
 | Still open | 6 |
 
-The full list is in [AUDIT.md](../AUDIT.md). The reviews are AI-assisted pre-submission reviews, not journal peer review. 144 automated tests check the Python model, the C firmware core and the browser code against each other.
+The full list is in [AUDIT.md](../AUDIT.md). The reviews are AI-assisted pre-submission reviews, not journal peer review. 154 automated tests check the Python model, the C firmware core and the browser code against each other.
 
 ## 14. The repository and how to reproduce it
 
 | Path | Contents |
 |---|---|
-| `src/rakshasutra/` | The Python reference model: protocol, CMAC, edge filter, Bloom filter, LoRa airtime, capacity, capture, link budget, power, kinematics, route graph, resolver, server, simulations, audit. |
+| `src/rakshasutra/` | The Python reference model: protocol, CMAC, edge filter, Bloom filter, LoRa airtime, capacity, capture, link budget, power, kinematics, route graph, resolver, server, emergencies and dispatch, simulations, audit. |
 | `firmware/rakshasutra_pole/` | The pole firmware for ESP32-S3 + SX1262, with a portable C core tested against Python. |
 | `data/` | Parameters (`params.csv`, each with its source) and the route: zones and the 255 poles. |
 | `experiments/` | Scripts that run every study and draw the figures. |
@@ -242,6 +253,7 @@ make site        # the website, this guide and the story
 | **Capture effect** | A LoRa receiver can still decode the stronger of two overlapping frames if it is enough stronger. |
 | **Class A / C** | LoRaWAN device classes: A listens only after sending; C listens continuously (used by poles for wake tokens). |
 | **Core zone** | The area close enough to a pole for it to report a band as its own (signal above the gate). |
+| **Dispatch / escalation** | Sending the nearest suitable post to an incident; sending the next one, then the supervisor, if nobody acknowledges. |
 | **Edge filtering** | Reducing data at the pole, before it uses shared airtime. |
 | **Gateway** | A LoRaWAN base station that receives uplinks from many poles. |
 | **LoRa / LoRaWAN** | A long-range, low-power radio modulation, and the network protocol built on it. |

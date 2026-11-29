@@ -69,6 +69,18 @@ suspect_speed_mps,8.0,m/s,ASSUMED,above the 5.56 m/s of an electric vehicle; fas
 suspect_min_m,300.0,m,ASSUMED,shorter hops are within radio range of two poles and are not flagged
 class_c_downlink_s,1.0,s,ASSUMED,"server decision, network server and one Class C downlink"
 lorawan_retry_s,3.0,s,ASSUMED,wait before a confirmed uplink is repeated (RX2 window plus back-off)
+emergency_bits,status bits 5-6,,DEFINED,"0 help, 1 medical, 2 fall; sealed, so a listener sees only the SOS header bit"
+sos_hold_s,2.0,s,DEFINED,a hold this long raises HELP; shorter taps are ignored
+sos_second_within_s,3.0,s,DEFINED,a second long hold starting this soon after the first release upgrades HELP to MEDICAL
+fall_impact_g,2.5,g,ASSUMED,acceleration that counts as a hard impact; not tuned on any data
+fall_still_s,10.0,s,ASSUMED,stillness after the impact before the band warns
+fall_still_tol_g,0.15,g,ASSUMED,how far from 1 g still counts as lying still
+fall_cancel_s,20.0,s,DEFINED,the band buzzes this long before a FALL SOS; a press cancels it
+guard_post_spacing_m,1000.0,m,ASSUMED,distance between guard posts along each segment; schematic
+escalate_s,60.0,s,DEFINED,"an incident nobody acknowledges goes to the next post, then the supervisor"
+responder_ack_mean_s,15.0,s,ASSUMED,mean time for a post to acknowledge a dispatch
+responder_no_ack_p,0.1,,ASSUMED,chance the first post does not acknowledge in time
+responder_speed_mps,1.0,m/s,ASSUMED,a responder walking through the crowd; free walking is 1.25 m/s
 sos_forward_jitter_s,0.2,s,DEFINED,"random wait before a pole forwards an SOS, so copies from several poles do not start together; 0.2 s balances one pole against several"
 backhaul_s,0.3,s,ASSUMED,gateway to control-room alarm
 battery_mah,620.0,mAh,PAPER,"WP-01 Table V, CR2450"

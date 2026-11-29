@@ -16,7 +16,7 @@ const RS = require(process.argv[2]);
 const out = {};
 const key = RS.unhex("000102030405060708090a0b0c0d0e0f");
 out.cmac = [0, 1, 15, 16, 17, 40, 64].map(n => RS.hex(RS.aesCmac(key, Array.from({length: n}, (_, i) => (i * 7 + 3) & 255))));
-out.frames = [[0, 0, 150, 0], [17, 1, 150, 0], [65535, 9, 141, 1], [4660, 0, 120, 0]].map(a => RS.hex(RS.buildFrame(key, ...a)));
+out.frames = [[0, 0, 150, 0, 0], [17, 1, 150, 0, 1], [65535, 9, 141, 1, 2], [4660, 0, 120, 0, 0]].map(a => RS.hex(RS.buildFrame(key, ...a)));
 out.mac = RS.hex(RS.macAddress(key, 17));
 out.toa = [[15, 7], [64, 7], [200, 7], [15, 9], [222, 8]].map(a => RS.timeOnAir(...a));
 out.cells = [];
@@ -51,9 +51,9 @@ KEY = bytes(range(16))
 def test_cmac_and_frames(js):
     assert js["cmac"] == [aes_cmac(KEY, bytes((i * 7 + 3) & 255 for i in range(n))).hex()
                           for n in (0, 1, 15, 16, 17, 40, 64)]
-    cases = [(0, 0, 150, 0), (17, 1, 150, 0), (65535, 9, 141, 1), (4660, 0, 120, 0)]
-    assert js["frames"] == [pr.build_frame(KEY, c, flags=f, battery_volts=b * 0.02, role=r).hex()
-                            for c, f, b, r in cases]
+    cases = [(0, 0, 150, 0, 0), (17, 1, 150, 0, 1), (65535, 9, 141, 1, 2), (4660, 0, 120, 0, 0)]
+    assert js["frames"] == [pr.build_frame(KEY, c, flags=f, battery_volts=b * 0.02, role=r, emergency=e).hex()
+                            for c, f, b, r, e in cases]
     assert js["mac"] == pr.mac_address(KEY, 17).hex()
 
 

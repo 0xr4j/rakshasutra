@@ -49,11 +49,14 @@ def test_trace_of_the_attack_log(capsys):
     _, out = run(capsys, "trace", os.path.join(EX, "attack_log.csv"), "--registry",
                  os.path.join(EX, "registry.json"), "--json")
     ev = json.loads(out)
-    assert [e["kind"] for e in ev] == ["ARRIVED", "FORGED_SOS", "FORGED_SOS", "DROPPED", "SOS", "ARRIVED",
-                                       "SUSPECT", "DROPPED", "DROPPED"]
-    # the sixth event is the known limit: an unsigned sighting replayed inside its slot window is believed,
+    assert [e["kind"] for e in ev] == ["ARRIVED", "FORGED_SOS", "FORGED_SOS", "DROPPED", "SOS", "DISPATCH",
+                                       "NOTIFY_PARENT", "ARRIVED", "SUSPECT", "ESCALATE", "DISPATCH", "ESCALATE",
+                                       "DROPPED", "DROPPED"]
+    # the genuine SOS sends the nearest guard and, unanswered in this log, escalates twice
+    assert ev[5]["pole"] == 131 and "supervisor" in ev[11]["detail"]
+    # the eighth event is the known limit: an unsigned sighting replayed inside its slot window is believed,
     # and only flagged because nobody could have covered five kilometres in thirty seconds
-    assert ev[5]["pole"] == 250 and ev[6]["kind"] == "SUSPECT"
+    assert ev[7]["pole"] == 250 and ev[8]["kind"] == "SUSPECT"
 
 
 def test_examples_are_what_the_generator_writes():

@@ -10,7 +10,8 @@ payload (Table 3):
     9-10  Sealed       (status, battery) XOR the first 2 bytes of AES-CMAC(K_u, 0x06 || c || nonce)
     11-14 MIC          first 4 bytes of AES-CMAC(K_u, 0x04 || c || bytes 2..10)
 
-    status: bit0 SOS, bit1 tether lost, bit2 buzzer/LED on, bit3 low battery, bit4 role (1 parent tag)
+    status: bit0 SOS, bit1 tether lost, bit2 buzzer/LED on, bit3 low battery, bit4 role (1 parent tag),
+            bits 5-6 kind of emergency (0 help, 1 medical, 2 fall; see emergency.py), bit 7 zero
     battery: supply voltage in 20 mV steps
 
 What changed from version 4 (revision 2), and why:
@@ -53,7 +54,7 @@ F_ROLE_PARENT = 0x10
 ADV_INTERVAL_S = 0.8
 ADV_INTERVAL_SOS_S = 0.2
 WAKE_TOKEN_LEN = 8
-CMD_FIND, CMD_SEPARATION = 0x01, 0x02
+CMD_FIND, CMD_SEPARATION, CMD_NOTIFY_PARENT, CMD_HELP_COMING = 0x01, 0x02, 0x03, 0x04
 D_ROLLING, D_ADDRESS, D_TOKEN_TAG, D_MIC, D_TOKEN_ID, D_SEAL, D_NONCE = 1, 2, 3, 4, 5, 6, 7
 
 
@@ -91,8 +92,8 @@ def encode_battery(volts: float) -> int:
     return max(0, min(255, round(volts / 0.02)))
 
 
-def _status(flags: int, role: int) -> int:
-    return (flags & 0x0F) | (F_ROLE_PARENT if role & 1 else 0)
+def _status(flags: int, role: int, emergency: int = 0) -> int:
+    return (flags & 0x0F) | (F_ROLE_PARENT if role & 1 else 0) | ((emergency & 0x03) << 5)
 
 
 def nonce(tag_key: bytes, counter: int, status: int, battery_code: int) -> bytes:
@@ -128,6 +129,7 @@ class Opened:
     flags: int
     role: int
     battery_code: int
+    emergency: int = 0
 
     @property
     def battery_volts(self) -> float:
@@ -139,9 +141,9 @@ class Opened:
 
 
 def build_frame(tag_key: bytes, counter: int, flags: int = 0, battery_volts: float = 3.0,
-                role: int = ROLE_BAND) -> bytes:
-    """The 15 bytes a wearable broadcasts in slot `counter`."""
-    st, bc = _status(flags, role), encode_battery(battery_volts)
+                role: int = ROLE_BAND, emergency: int = 0) -> bytes:
+    """The 15 bytes a wearable broadcasts in slot `counter`. `emergency` (sealed) says what kind an SOS is."""
+    st, bc = _status(flags, role, emergency), encode_battery(battery_volts)
     n = nonce(tag_key, counter, st, bc)
     ks = keystream(tag_key, counter, n)
     header = PROTOCOL_VERSION | (HEADER_SOS if flags & F_SOS else 0)
@@ -183,7 +185,10 @@ def open_frame(tag_key: bytes, raw: bytes, counter: int) -> Opened | None:
     st, bc = f.sealed[0] ^ ks[0], f.sealed[1] ^ ks[1]
     if nonce(tag_key, counter, st, bc) != f.nonce or bool(st & F_SOS) != f.sos:
         return None
-    return Opened(counter=counter, flags=st & 0x0F, role=1 if st & F_ROLE_PARENT else 0, battery_code=bc)
+    if st & 0x80 or (st >> 5) & 0x03 == 3:          # bit 7 and emergency kind 3 are never sent by a band
+        return None
+    return Opened(counter=counter, flags=st & 0x0F, role=1 if st & F_ROLE_PARENT else 0, battery_code=bc,
+                  emergency=(st >> 5) & 0x03)
 
 
 def _all_rolling_ids(tag_key: bytes):

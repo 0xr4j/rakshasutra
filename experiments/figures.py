@@ -12,7 +12,7 @@ from matplotlib import font_manager  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "src"))
-from rakshasutra import capacity, simulate  # noqa: E402
+from rakshasutra import capacity, emergency, simulate  # noqa: E402
 from rakshasutra.params import P  # noqa: E402
 from rakshasutra.trek import SEGMENTS, Trek  # noqa: E402
 
@@ -238,12 +238,32 @@ def fig_walk():
     save(fig, "walk")
 
 
+def fig_emergency():
+    import numpy as np
+    fig, (a, b) = plt.subplots(1, 2, figsize=(9.6, 3.2), sharey=True)
+    for ax, kind, cases, title in (
+            (a, "guard", [(500.0, None, TEAL, "guard posts every 500 m"), (1000.0, None, RED, "every 1 km (baseline)"),
+                          (2000.0, None, OCHRE, "every 2 km")], "Time until a guard is beside the caller"),
+            (b, "medical", [(None, None, GREY, "six medical posts (baseline)"), (None, 1000.0, RED, "a medical post every 1 km"),
+                            (None, 2000.0, OCHRE, "every 2 km")], "Time until a medical team is there")):
+        for gs, ms, col, lab in cases:
+            r = emergency.simulate_response(trials=8000, seed=11, guard_spacing_m=gs, medical_spacing_m=ms, samples=True)
+            x = np.sort(r["samples"][kind]) / 60
+            ax.plot(x, np.arange(1, len(x) + 1) / len(x), color=col, label=lab)
+        ax.axvline(5, color=MUTED, lw=0.8, ls=(0, (4, 3)))
+        ax.set_xlim(0, 30), ax.set_xlabel("Minutes from the button"), ax.set_title(title)
+        ax.legend(loc="lower right", fontsize=7.6)
+    a.set_ylabel("Share of emergencies")
+    a.text(5.4, 0.04, "5 min", color=MUTED, fontsize=7.6)
+    save(fig, "emergency")
+
+
 def main():
     os.makedirs(FIG, exist_ok=True), os.makedirs(IMG, exist_ok=True)
     with open(os.path.join(RES, "summary.json")) as fh:
         S = json.load(fh)
-    fig_capacity(), fig_link(), fig_power(S), fig_tether_ev(), fig_bloom(), fig_trek(), fig_walk()
-    print("wrote 7 figures to generated/fig and docs/img")
+    fig_capacity(), fig_link(), fig_power(S), fig_tether_ev(), fig_bloom(), fig_trek(), fig_walk(), fig_emergency()
+    print("wrote 8 figures to generated/fig and docs/img")
 
 
 if __name__ == "__main__":

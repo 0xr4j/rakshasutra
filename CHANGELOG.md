@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026.11-r4: emergencies, from the button to a person beside you
+
+- **Kind of emergency, sealed:** bits 5-6 of the sealed status byte carry help, medical or fall. A listener still sees
+  only the SOS header bit. Frames with the bits at zero are unchanged and read as help; the unused value and bit 7 are
+  rejected.
+- **The button:** a 2 s hold raises help; a second hold within 3 s upgrades it to medical, without delaying the help
+  already sent. Taps do nothing.
+- **Fall detection** (assumed thresholds, untested on real falls): impact, 10 s of stillness, 20 s of buzzing that a
+  press cancels, then a fall alarm.
+- **Dispatch in the control room** (`emergency.py`, `ControlRoom`): nearest guard post, plus the nearest medical post
+  for medical and fall; the family's parent tag is told to buzz when a child calls; a parent tag's call is read as a
+  lost child and guards go to the child; escalation after 60 s to the next posts and then the supervisor;
+  acknowledgement sends "help is coming" to the band. New events DISPATCH, NOTIFY_PARENT, ESCALATE, ACK, CLOSED and
+  new wake commands NOTIFY_PARENT and HELP_COMING.
+- **A response-time study** (`simulate_response`, `results/emergency.csv`, a new figure): the radio is under a second of
+  the wait; walking is most of it, so the spacing of guard and medical posts decides how fast help comes.
+- White paper revision 4 and the book gain a section on emergencies; the website has a hold-to-call button and a live
+  dispatch map; the explorer shows the sealed kind; the story and the guide explain it.
+
 ## 2026.11-r3.4: the journal, and more to see
 
 - **Journal:** two new documents in `journal/`, written from templates with every number filled from

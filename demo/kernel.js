@@ -60,8 +60,8 @@
   const dc = (key, d, c, extra) => aesCmac(key, [d, c & 0xff, (c >> 8) & 0xff, ...(extra || [])]);
   function rollingId(key, c) { return dc(key, 1, c).slice(0, 4); }
   function macAddress(key, c) { const m = dc(key, 2, c).slice(0, 6); m[0] &= 0x3f; return m; }   // non-resolvable private
-  function buildFrame(key, c, flags, batteryCode, role) {
-    const f = new Uint8Array(15), st = (flags & 0x0f) | ((role & 1) ? 0x10 : 0), bc = batteryCode & 0xff;
+  function buildFrame(key, c, flags, batteryCode, role, emergency) {   // emergency: 0 help, 1 medical, 2 fall (sealed)
+    const f = new Uint8Array(15), st = (flags & 0x0f) | ((role & 1) ? 0x10 : 0) | (((emergency || 0) & 3) << 5), bc = batteryCode & 0xff;
     f[0] = 0x5a; f[1] = 0xff; f[2] = 5 | ((flags & 1) ? 0x10 : 0);
     f.set(rollingId(key, c), 3);
     const nonce = dc(key, 7, c, [st, bc]).slice(0, 2), ks = dc(key, 6, c, Array.from(nonce)).slice(0, 2);

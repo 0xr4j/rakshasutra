@@ -176,6 +176,18 @@ Nothing can be checked in the field yet, so every formula is checked against som
 
 <p align="center"><img src="docs/img/tether_ev.png" alt="Left: the tether scan window against how often the parent tag hears the band and how long it spends in false alarm. Right: capture of a passenger at 20 km/h against the crowd around the pole." width="100%"></p>
 
+**When someone needs help** <sub>(simulated; responder values assumed)</sub>
+
+An SOS now says what kind it is, sealed so only the control room can read it: **help** (hold {{EmHold}} s), **medical** (hold twice), or a **fall** the band detects itself (impact, {{EmStill}} s still, {{EmCancel}} s to cancel). Help sends the nearest guard post; medical and fall add the nearest medical post. A child's alarm makes the family's parent tag buzz; a parent tag's alarm means "I have lost my child" and sends the guards to the child. Unanswered calls escalate after {{EmEscalate}} s ([`emergency.py`](src/rakshasutra/emergency.py)).
+
+| Check | Result |
+|---|---|
+| Button to a guard beside the caller, guard posts every 1 km | median {{EmGuardMin}} min; {{EmGuardFive}}% within 5 min; the radio is {{EmRadio}} s of it |
+| Same, guard posts every 500 m / every 2 km | median {{EmGuardHalfMin}} / {{EmGuardTwoMin}} min; {{EmGuardHalfFive}}% / {{EmGuardTwoFive}}% within 5 min |
+| Button to a medical team, six medical posts / one every 1 km | median {{EmMedMin}} / {{EmMedSpacedMin}} min |
+
+<p align="center"><img src="docs/img/emergency.png" alt="Time from the button until a responder is beside the caller, for several spacings of guard and medical posts." width="100%"></p>
+
 **Radio and power** <sub>(calculated from design values)</sub>
 
 | Check | Result |
@@ -278,7 +290,7 @@ print(frame.hex(" "), parse_frame(frame).sos)
 server = Registry()
 server.register("band-0421", key, c_init=17, t_pair=0.0)
 print(server.resolve_frame(pole=131, frame=frame, rssi_dbm=-62, t=30.0))
-# Result(status='OK', uid='band-0421', sos=True, location=131, flags=1, verified=True)
+# Result(status='OK', uid='band-0421', sos=True, location=131, flags=1, emergency=0, verified=True)
 ```
 
 ```python

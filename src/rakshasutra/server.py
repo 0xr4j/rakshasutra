@@ -4,9 +4,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from .bloom import BloomFilter
+from .emergency import FALL, HELP, MEDICAL, NAMES, Dispatcher
 from .edge import FPORT_ARRIVALS, FPORT_DEPARTURES, FPORT_HEARTBEAT, FPORT_SOS, decode_arrivals
 from .params import P
-from .protocol import CMD_SEPARATION, rolling_id, wake_token
+from .protocol import CMD_HELP_COMING, CMD_NOTIFY_PARENT, CMD_SEPARATION, rolling_id, wake_token
 from .resolver import DROP_AMBIGUOUS, DROP_FORGED_SOS, DROP_FRAME, OK, Registry
 from .trek import Trek
 
@@ -14,7 +15,8 @@ from .trek import Trek
 @dataclass
 class Event:
     time: float
-    kind: str            # ARRIVED, SUSPECT, SOS, SEPARATION, REUNITED, DROPPED, FORGED_SOS, SOS_FLOOD
+    kind: str            # ARRIVED, SUSPECT, SOS, SEPARATION, REUNITED, DROPPED, FORGED_SOS, SOS_FLOOD,
+    #                      DISPATCH, NOTIFY_PARENT, ESCALATE, ACK, CLOSED
     uid: str | None
     pole: int | None
     detail: str = ""
@@ -35,6 +37,11 @@ class ControlRoom:
     pending: dict = field(default_factory=dict)      # family -> time the separation was first seen
     forged_at: dict = field(default_factory=dict)    # pole -> times of forged SOS frames in the last minute
     flood_logged: dict = field(default_factory=dict)  # pole -> time an SOS_FLOOD event was last raised
+    dispatcher: Dispatcher | None = None              # who is sent to an SOS; built from the route if not given
+
+    def __post_init__(self):
+        if self.dispatcher is None:
+            self.dispatcher = Dispatcher(self.trek)
 
     def _log(self, *a, **k) -> Event:
         e = Event(*a, **k)
@@ -44,6 +51,7 @@ class ControlRoom:
     def on_uplink(self, time: float, pole: int, fport: int, payload: bytes) -> list[Event]:
         """Process one LoRaWAN (or fibre) uplink from a pole."""
         before = len(self.events)
+        self.tick(time)
         if fport == FPORT_ARRIVALS:
             for a in decode_arrivals(payload):
                 # tuples carry no MIC, so they never raise an alarm; a real SOS arrives on FPort 10
@@ -59,11 +67,15 @@ class ControlRoom:
                 if first is None or time - first[0] > 60.0:
                     first = self.last_sos[r.uid] = [time, 1, self._log(time, "SOS", r.uid, r.location, ""), False]
                     self._check_sos_jump(r.uid, time, r.location)
+                    self._open_incident(r.uid, r.emergency, r.location, time)
                 else:
                     first[1] += 1
+                    self._update_incident(r.uid, r.emergency, r.location, time)
                 e = first[2]                          # later poles refine where the alarm is shown
                 e.pole = r.location
-                e.detail = f"priority alarm, MIC verified; heard by {first[1]} pole(s), strongest here"
+                inc = self.dispatcher.open_for(r.uid)
+                kind = inc.name if inc else NAMES[r.emergency]
+                e.detail = f"{kind.upper()} priority alarm, MIC verified; heard by {first[1]} pole(s), strongest here"
                 tr = self.track.setdefault(r.uid, [])
                 if first[3]:
                     tr[-1] = (tr[-1][0], r.location)      # same alarm, better pole: correct the point
@@ -96,6 +108,86 @@ class ControlRoom:
                     self.registry.stale.add(uid)
         self._check_families(time)
         return self.events[before:]
+
+    # ------------------------------------------------------------ emergencies
+    def _wake(self, time, uid, command) -> None:
+        """Queue a signed command for the poles around a wearable: a buzz, a 'help is coming' light."""
+        if uid not in self.registry.location:
+            return
+        poles = self.trek.neighbourhood(self.registry.location[uid][0])
+        tokens = tuple(wake_token(self.registry.tags[uid].key, c, command)
+                       for c in self.registry.current_slots(uid, time))
+        self.wakes.append((time, uid, poles, tokens))
+
+    def _family(self, uid, role):
+        tag = self.registry.tags[uid]
+        return [t for t in self.registry.tags.values() if tag.family and t.family == tag.family and t.role == role]
+
+    def _dispatch(self, inc, time, exclude=(), kinds=None) -> None:
+        chosen = self.dispatcher.choose(inc, exclude, kinds)
+        for d, post in chosen:
+            inc.sent.append((time, post.name))
+            self._log(time, "DISPATCH", inc.uid, post.pole, f"incident {inc.iid} ({inc.name}): {post.name} sent to "
+                      f"pole {inc.target_pole}, {d:.0f} m along the track")
+
+    def _open_incident(self, uid, kind, pole, time) -> None:
+        """A verified SOS opens an incident. A parent tag's HELP means a lost child: guards go to the child."""
+        tag = self.registry.tags[uid]
+        target, child = pole, None
+        if tag.role == "parent" and kind == HELP:
+            kids = [t for t in self._family(uid, "band") if t.uid in self.registry.location]
+            if kids:
+                child = kids[0].uid
+                target = self.registry.location[child][0]
+                self._wake(time, child, CMD_SEPARATION)          # the child's band buzzes too
+        inc = self.dispatcher.open(uid, kind, pole, time, target, child)
+        self._dispatch(inc, time)
+        if tag.role != "parent":                             # tell the family's adult, wherever they are
+            for p in self._family(uid, "parent"):
+                self._wake(time, p.uid, CMD_NOTIFY_PARENT)
+                where = self.registry.location.get(p.uid, (None,))[0]
+                self._log(time, "NOTIFY_PARENT", p.uid, where, f"incident {inc.iid}: {NAMES[kind]} SOS from "
+                          f"{uid} at pole {pole}; parent tag told to buzz")
+
+    def _update_incident(self, uid, kind, pole, time) -> None:
+        """A later copy of the same SOS: a better pole, or a HELP upgraded to MEDICAL by a second hold."""
+        inc = self.dispatcher.open_for(uid)
+        if inc is None:
+            return
+        if kind in (MEDICAL, FALL) and inc.kind == HELP and not inc.lost_child:
+            inc.kind = kind
+            self._dispatch(inc, time, kinds=["medical"])     # the guard is already on the way
+        if not inc.lost_child:
+            inc.pole = inc.target_pole = pole
+
+    def tick(self, time: float) -> None:
+        """Escalate incidents nobody has acknowledged: first to the next posts, then to the supervisor."""
+        while due := self.dispatcher.due(time):
+            inc = min(due, key=lambda i: i.raised + self.dispatcher.escalate_s * (i.escalations + 1))
+            inc.escalations += 1
+            when = inc.raised + self.dispatcher.escalate_s * inc.escalations
+            if inc.escalations == 1:
+                self._log(when, "ESCALATE", inc.uid, inc.target_pole, f"incident {inc.iid}: no acknowledgement in "
+                          f"{self.dispatcher.escalate_s:.0f} s; next posts sent")
+                self._dispatch(inc, when, exclude={n for _t, n in inc.sent})
+            else:
+                self._log(when, "ESCALATE", inc.uid, inc.target_pole, f"incident {inc.iid}: still unanswered; "
+                          "control-room supervisor alerted")
+
+    def acknowledge(self, iid: int, time: float, by: str = "") -> None:
+        """A responder accepts the call. The caller's band is told help is coming (a light pattern)."""
+        inc = self.dispatcher.incidents[iid - 1]
+        if inc.acked is None:
+            inc.acked = (time, by)
+            self._wake(time, inc.uid, CMD_HELP_COMING)
+            self._log(time, "ACK", inc.uid, inc.target_pole, f"incident {iid}: {by or 'a responder'} on the way; "
+                      "'help is coming' sent to the band")
+
+    def close(self, iid: int, time: float, outcome: str = "resolved") -> None:
+        inc = self.dispatcher.incidents[iid - 1]
+        if inc.closed is None:
+            inc.closed = (time, outcome)
+            self._log(time, "CLOSED", inc.uid, inc.target_pole, f"incident {iid}: {outcome}")
 
     def _window_ids(self, uid, time) -> list[bytes]:
         """The pseudonyms a band can be using now: Eq. 6's window, one slot wider ahead (pairing phase)."""

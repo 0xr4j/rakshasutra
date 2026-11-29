@@ -1146,9 +1146,14 @@
   "sos_alarm_s": 840.5,
   "sos_delay_s": 0.52,
   "sos_pole": 175,
-  "events": 55,
+  "events": 60,
   "sos_poles": 7,
-  "sos_spread_m": 438.0
+  "sos_spread_m": 438.0,
+  "dispatch": [
+   "incident 1 (help): guard adhkuwari 1 sent to pole 139, 200 m along the track",
+   "incident 1 (help): guard sanjichhat 1 sent to pole 175, 321 m along the track"
+  ],
+  "notify_parent": 1
  },
  "audit_summary": {
   "reproduced": 15,
@@ -1162,5 +1167,80 @@
   "fixed": 2,
   "fix specified": 2,
   "still open": 6
+ },
+ "emergency": {
+  "radio_median_s": 0.66,
+  "fall_delay_s": 30.5,
+  "fall_median_s": 860.5,
+  "posts": {
+   "guard": 24,
+   "medical": 6
+  },
+  "guard_spacing_m": 1000.0,
+  "escalate_s": 60.0,
+  "guard": {
+   "median_s": 248.2744,
+   "p95_s": 739.6742,
+   "within_5min": 0.546,
+   "within_10min": 0.9135,
+   "walk_median_m": 218.75,
+   "walk_share": 0.9321,
+   "radio_share": 0.0035,
+   "escalated": 0.098
+  },
+  "medical": {
+   "median_s": 829.9791,
+   "p95_s": 3458.33,
+   "within_5min": 0.2208,
+   "within_10min": 0.403,
+   "walk_median_m": 826.7857,
+   "walk_share": 0.9808,
+   "radio_share": 0.0012,
+   "escalated": 0.1022
+  },
+  "guard_sweep": [
+   {
+    "spacing_m": 500.0,
+    "posts": 45.0,
+    "median_s": 137.9408,
+    "p95_s": 465.1809,
+    "within_5min": 0.9052,
+    "within_10min": 0.9963
+   },
+   {
+    "spacing_m": 1000.0,
+    "posts": 24.0,
+    "median_s": 248.2744,
+    "p95_s": 739.6742,
+    "within_5min": 0.546,
+    "within_10min": 0.9135
+   },
+   {
+    "spacing_m": 2000.0,
+    "posts": 13.0,
+    "median_s": 434.511,
+    "p95_s": 1208.0379,
+    "within_5min": 0.3518,
+    "within_10min": 0.6872
+   }
+  ],
+  "medical_sweep": [
+   {
+    "spacing_m": 1000.0,
+    "posts": 24.0,
+    "median_s": 250.4019,
+    "p95_s": 759.3083,
+    "within_5min": 0.5416,
+    "within_10min": 0.9098
+   },
+   {
+    "spacing_m": 2000.0,
+    "posts": 13.0,
+    "median_s": 434.721,
+    "p95_s": 1246.3921,
+    "within_5min": 0.3525,
+    "within_10min": 0.6844
+   }
+  ]
  }
 }

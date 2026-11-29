@@ -379,6 +379,56 @@ footer .deva{display:block;font-size:clamp(48px,9vw,120px);color:transparent;-we
 .racebar span{position:absolute;top:14px;transform:translateX(-50%);font:500 11px var(--mono);color:#C3A79B;white-space:nowrap}
 .racebar span::before{content:"";position:absolute;left:50%;top:-16px;width:1.5px;height:12px;background:rgba(255,243,220,.5)}
 .racebar span:last-child{transform:translateX(-100%)}.racebar span:last-child::before{left:100%}
+
+/* ---------- emergencies */
+section.sosnight{background:radial-gradient(80% 60% at 18% 30%,rgba(215,38,61,.28),transparent 60%),radial-gradient(120% 90% at 80% 0%,#3B0F1E 0%,#1A0612 55%,#0E0410 100%);color:var(--cream2);position:relative;overflow:hidden}
+section.sosnight h2{color:var(--cream2)}section.sosnight h2 em{color:#FF6B6B;font-style:italic;font-weight:400}
+section.sosnight .section-head p{color:#E3CBC0}section.sosnight p{color:#D6C3BD}
+.sosgrid{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:24px;margin-top:44px;align-items:stretch}
+@media (max-width:980px){.sosgrid{grid-template-columns:1fr}}
+.sospad{border-radius:26px;padding:26px 22px;background:linear-gradient(160deg,rgba(255,107,107,.1),rgba(255,243,220,.02));border:1px solid rgba(255,107,107,.3);display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.bigsos{position:relative;width:190px;height:190px;border-radius:50%;border:0;cursor:pointer;padding:0;background:radial-gradient(circle at 40% 35%,#FF6B6B,#D7263D 55%,#7A0E1E);color:#fff;box-shadow:0 0 0 10px rgba(215,38,61,.15),0 0 60px rgba(255,77,94,.55),inset 0 -10px 30px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .15s;animation:sosbeat 2.2s ease-in-out infinite}
+@keyframes sosbeat{50%{box-shadow:0 0 0 22px rgba(215,38,61,.06),0 0 90px rgba(255,77,94,.75),inset 0 -10px 30px rgba(0,0,0,.35)}}
+.bigsos.holding{transform:scale(.95)}.bigsos.fired{background:radial-gradient(circle at 40% 35%,#FFE3B0,#FFB627 55%,#C2491B);color:#2A0F1A}
+.bigsos svg{position:absolute;inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px);transform:rotate(-90deg)}
+.bigsos .trk{fill:none;stroke:rgba(255,255,255,.12);stroke-width:5}.bigsos .arc{fill:none;stroke:#FFE3B0;stroke-width:5;stroke-linecap:round}
+.bigsos span{position:relative;display:flex;flex-direction:column;align-items:center}.bigsos b{font:600 46px/1 var(--serif);letter-spacing:.04em}
+.bigsos small{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-top:6px;opacity:.9}
+.sosread{font:500 13.5px var(--mono);color:#F3DDD0!important;min-height:3em;margin:0}.sosread b{color:#FF8C8C}
+.kinds{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.kinds button,.seg2 button,.cancelbox button{font:500 13px var(--mono);padding:9px 14px;border-radius:40px;border:1px solid rgba(255,182,39,.4);background:rgba(255,182,39,.07);color:#F3DDD0;cursor:pointer;transition:background .2s,transform .2s}
+.kinds button:hover,.seg2 button:hover{background:rgba(255,182,39,.2);transform:translateY(-2px)}
+.cancelbox{font-size:14px;color:#FFE3B0;background:rgba(255,182,39,.12);border:1px solid rgba(255,182,39,.5);border-radius:14px;padding:12px 14px;animation:flick .5s infinite}
+.cancelbox button{margin-top:8px;background:var(--marigold);color:#2A0F1A;border-color:transparent;font-weight:600}
+.dispatch{border-radius:26px;padding:14px 14px 16px;background:radial-gradient(120% 120% at 50% 0%,#2A0A1E,#12061A 70%);border:1px solid rgba(255,182,39,.18);display:grid;grid-template-rows:auto 1fr;gap:12px}
+.dmap{display:block;width:100%;height:auto}
+.dmap .dp{fill:#1A0A1E;stroke:#7A6070;stroke-width:1}
+.dmap .dlab{font:500 11px var(--mono);fill:#9C8077;letter-spacing:.06em}
+.dmap .gpost path{fill:#22325A;stroke:#8DF0C8;stroke-width:1.4}.dmap .gpost text{font:600 10px var(--mono);fill:#8DF0C8}
+.dmap .mpost rect{fill:#fff;stroke:#D7263D;stroke-width:1.5}.dmap .mpost path{stroke:#D7263D;stroke-width:3}
+.dmap .ring1{fill:none;stroke:#FF4D5E;stroke-width:2;animation:ring1 1.1s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ring1{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(2.4)}}
+.dmap #dUp,.dmap #dDown{animation:dash 1s linear infinite}
+.dhud{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:640px){.dhud{grid-template-columns:1fr}}
+.clock{border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,107,107,.3)}
+.clock span{display:block;font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#B89C90}
+.clock b{font:400 44px/1.1 var(--serif);color:#FF8C8C;font-variant-numeric:tabular-nums}
+.dlog{list-style:none;margin:0;padding:0;max-height:210px;overflow:auto;font-size:14px}
+.dlog li{display:grid;grid-template-columns:48px 1fr;gap:10px;padding:6px 4px;border-top:1px dashed rgba(255,182,39,.14);color:#E3CBC0;animation:slidein .45s ease-out}
+.dlog li span{font:500 12px var(--mono);color:#9C8077}.dlog li b{color:var(--cream2)}
+.dlog li.sos b{color:#FF8C8C}.dlog li.warn b{color:var(--marigold)}.dlog li.ok b{color:#8DF0C8}.dlog li.big{font-size:15.5px}
+.spacing{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;margin-top:26px;align-items:center;border-radius:24px;padding:24px;background:rgba(255,243,220,.05);border:1px solid rgba(255,182,39,.16)}
+@media (max-width:900px){.spacing{grid-template-columns:1fr}}
+.spacing h3{color:var(--cream2);margin-bottom:8px}.spacing p b{color:var(--marigold)}
+.seg2{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.seg2 button[aria-pressed=true]{background:linear-gradient(135deg,var(--marigold),var(--saffron));color:#2A0F1A;border-color:transparent}
+.spacestats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.spacestats{grid-template-columns:1fr}}
+.spacestats div{border-radius:16px;padding:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,182,39,.15)}
+.spacestats b{display:block;font:400 40px/1 var(--serif);color:var(--marigold)}.spacestats b small{font-size:.55em;color:#8DF0C8;margin-left:4px}
+.spacestats span{display:block;margin-top:6px;font:500 11.5px var(--mono);color:#C3A79B}
+section.sosnight figcaption{color:#C3A79B}
 </style>
 </head>
 <body class="home">
@@ -393,7 +443,7 @@ footer .deva{display:block;font-size:clamp(48px,9vw,120px);color:transparent;-we
 
 <nav><div class="wrap">
   <a class="brand" href="./"><span class="knot"></span>Rakshasutra</a>
-  <div class="links"><a href="#story">Story</a><a href="#route">The route</a><a href="#how">How it works</a><a href="#radio">Radio</a><a href="#inside">Inside</a><a href="#numbers">Numbers</a><a href="#audit">Audit</a><a href="#reviews">Reviews</a>
+  <div class="links"><a href="#story">Story</a><a href="#route">The route</a><a href="#how">How it works</a><a href="#radio">Radio</a><a href="#inside">Inside</a><a href="#emergency">SOS</a><a href="#numbers">Numbers</a><a href="#audit">Audit</a><a href="#reviews">Reviews</a>
   <a href="explorer.html">Explorer</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div>
 </div></nav>
 
@@ -437,8 +487,8 @@ footer .deva{display:block;font-size:clamp(48px,9vw,120px);color:transparent;-we
 </header>
 
 <div class="marquee" aria-hidden="true"><div class="row">
-  <span>15-byte signed frame</span><span>AES-CMAC · new identity every 15 min</span><span><b>{{Ntests}}</b> automated tests</span><span>Bluetooth below the roof · LoRa above</span><span>64-byte Bloom heartbeat</span><span><b>{{NowSettled}}</b> of <b>{{AuditTotal}}</b> claims settled</span><span>Four review rounds</span><span>Nothing measured yet</span>
-  <span>15-byte signed frame</span><span>AES-CMAC · new identity every 15 min</span><span><b>{{Ntests}}</b> automated tests</span><span>Bluetooth below the roof · LoRa above</span><span>64-byte Bloom heartbeat</span><span><b>{{NowSettled}}</b> of <b>{{AuditTotal}}</b> claims settled</span><span>Four review rounds</span><span>Nothing measured yet</span>
+  <span>15-byte signed frame</span><span>AES-CMAC · new identity every 15 min</span><span><b>{{Ntests}}</b> automated tests</span><span>Bluetooth below the roof · LoRa above</span><span>64-byte Bloom heartbeat</span><span>Help · medical · fall</span><span><b>{{NowSettled}}</b> of <b>{{AuditTotal}}</b> claims settled</span><span>Four review rounds</span><span>Nothing measured yet</span>
+  <span>15-byte signed frame</span><span>AES-CMAC · new identity every 15 min</span><span><b>{{Ntests}}</b> automated tests</span><span>Bluetooth below the roof · LoRa above</span><span>64-byte Bloom heartbeat</span><span>Help · medical · fall</span><span><b>{{NowSettled}}</b> of <b>{{AuditTotal}}</b> claims settled</span><span>Four review rounds</span><span>Nothing measured yet</span>
 </div></div>
 
 <div class="facts">
@@ -675,6 +725,62 @@ footer .deva{display:block;font-size:clamp(48px,9vw,120px);color:transparent;-we
   </div>
 </div></section>
 
+<!-- ============================================================ EMERGENCY: press, dispatch, arrive -->
+<section class="sosnight" id="emergency"><div class="wrap">
+  <div class="section-head"><div><span class="eyebrow rv" style="color:#FF6B6B">When someone needs help</span><h2 class="rv">An alarm is not help. <em>A person beside you is.</em></h2></div>
+  <p class="rv d1">Hold for help, hold twice for medical, or fall and let the band call by itself. The control room sends the nearest guard or medical team, tells the family's adult, and escalates if nobody answers. Try it: the button is real, and the timings are the model's.</p></div>
+
+  <div class="sosgrid">
+    <div class="sospad rv">
+      <button class="bigsos" id="bigSos" aria-label="Hold for two seconds to call for help; hold twice for medical">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="54"/><circle class="arc" id="sosArc" cx="60" cy="60" r="54"/></svg>
+        <span><b>SOS</b><small id="sosHint">hold 2 s</small></span>
+      </button>
+      <p class="sosread" id="sosRead" aria-live="polite">Tap it: nothing happens. Hold it for two seconds.</p>
+      <div class="kinds" role="group" aria-label="Or pick an emergency">
+        <button data-k="help">Help · lost</button><button data-k="medical">Medical</button><button data-k="fall">A fall</button><button data-k="lost">Parent: lost my child</button>
+      </div>
+      <div class="cancelbox" id="cancelBox" hidden><b>The band is buzzing.</b> <span id="cancelLeft">20</span> s to cancel before it calls. <button id="cancelBtn">I'm fine: cancel</button></div>
+    </div>
+
+    <div class="dispatch rv d1">
+      <svg class="dmap" id="dmap" viewBox="0 0 1100 300" role="img" aria-label="Three kilometres of track with poles, guard posts and a medical post. When an emergency is raised, the alarm goes to the control room and a responder walks along the track to the caller.">
+        <defs>
+          <linearGradient id="sosTrack" x1="0" x2="1"><stop offset="0" stop-color="#7A1F22"/><stop offset=".5" stop-color="#FF8A1F"/><stop offset="1" stop-color="#7A1F22"/></linearGradient>
+          <filter id="sosGlow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <path id="dTrack" d="M30 230 C 160 170, 250 270, 380 220 S 560 150, 700 200 S 900 280, 1070 190" fill="none" stroke="#3A1426" stroke-width="22" stroke-linecap="round"/>
+        <path d="M30 230 C 160 170, 250 270, 380 220 S 560 150, 700 200 S 900 280, 1070 190" fill="none" stroke="url(#sosTrack)" stroke-width="2" stroke-dasharray="3 7" opacity=".8"/>
+        <g id="dPoles"></g><g id="dPosts"></g><g id="dFx"></g>
+        <g transform="translate(550 40)"><rect x="-74" y="-22" width="148" height="44" rx="12" fill="#1E0A1E" stroke="#7A1F22"/><text x="0" y="5" text-anchor="middle" class="dlab" style="fill:#FFF3DC">CONTROL ROOM</text></g>
+        <path id="dUp" fill="none" stroke="#FF6B6B" stroke-width="2" stroke-dasharray="4 6" opacity="0"/>
+        <path id="dDown" fill="none" stroke="#FFB627" stroke-width="2" stroke-dasharray="4 6" opacity="0"/>
+        <g id="dCaller" opacity="0"><circle class="ring1" r="16"/><circle r="8" fill="#FF4D5E" filter="url(#sosGlow)"/></g>
+        <g id="dChild" opacity="0"><circle r="6" fill="#FFE3B0" filter="url(#sosGlow)"/><text y="-14" text-anchor="middle" class="dlab" style="fill:#FFE3B0">CHILD</text></g>
+        <g id="dResp" opacity="0"><circle r="9" fill="#8DF0C8" filter="url(#sosGlow)"/><text id="dRespT" y="26" text-anchor="middle" class="dlab" style="fill:#8DF0C8">GUARD</text></g>
+        <g id="dMed" opacity="0"><circle r="9" fill="#fff" filter="url(#sosGlow)"/><path d="M-4 0h8M0 -4v8" stroke="#D7263D" stroke-width="2.6"/></g>
+        <text x="30" y="290" class="dlab">0 m</text><text x="1070" y="290" text-anchor="end" class="dlab">3 km of track · poles every 108 m</text>
+      </svg>
+      <div class="dhud">
+        <div class="clock"><span>since the button</span><b id="dClock">0:00</b></div>
+        <ol class="dlog" id="dLog"><li><span>—</span><div>Press the SOS button or pick an emergency.</div></li></ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="spacing rv">
+    <div><h3>What decides how fast help comes?</h3><p>Not the radio: it takes under a second (median {{EmRadio}} s). About {{EmWalkShare}}% of the wait is a responder walking. So the answer is <b>where the guards stand</b>. Pick a spacing.</p>
+      <div class="seg2" role="group" aria-label="Guard post spacing"><button data-s="0">every 500 m</button><button data-s="1" aria-pressed="true">every 1 km</button><button data-s="2">every 2 km</button></div></div>
+    <div class="spacestats">
+      <div><b id="spMed">{{EmGuardMin}}</b><span>min, median, button to a guard beside you</span></div>
+      <div><b id="spFive">{{EmGuardFive}}%</b><span>reached within 5 minutes</span></div>
+      <div><b>{{EmMedMin}}<small>→{{EmMedSpacedMin}}</small></b><span>min to a medical team: six posts, or one every kilometre</span></div>
+    </div>
+  </div>
+  <figure class="rv"><img src="img/emergency.png" alt="Two cumulative curves of minutes from the button until a responder arrives: guard posts every 500 m reach 90% within five minutes, every kilometre about half, every two kilometres about a third; six medical posts are slow, one every kilometre matches the guards." loading="lazy">
+  <figcaption>Time from the button until a responder is beside the caller, {{EmGuardPosts}} guard posts every kilometre against closer and wider spacings, and six medical posts against one every kilometre. <span class="tag">simulated</span> The responder values (acknowledging in {{EmAckMean}} s on average, {{EmNoAck}}% not answering, walking at {{EmSpeed}} m/s) are assumptions, and the fall detector is untested on real falls.</figcaption></figure>
+</div></section>
+
 <!-- ============================================================ RADIO -->
 <section class="night" id="radio"><div class="wrap">
   <div class="section-head"><div><span class="eyebrow rv">Radio under a steel roof</span><h2 class="rv">Use both sides of the roof.</h2></div>
@@ -798,7 +904,7 @@ footer .deva{display:block;font-size:clamp(48px,9vw,120px);color:transparent;-we
   <div class="cards">
     <a class="card rv" href="explorer.html"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#FFD27A" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M10 3v14M3 10h14"/></svg></span><h3>The explorer</h3><p>Build a signed frame, crowd a gateway cell, fill a Bloom filter, drain a battery. Runs in your browser.</p><span class="go">Open →</span></a>
     <a class="card rv d1" href="A-Thread-Through-the-Crowd-Rakshasutra.pdf"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#FFD27A" stroke-width="2"><path d="M3 4h6a2 2 0 0 1 2 2v11a2 2 0 0 0-2-2H3zM17 4h-6a2 2 0 0 0-2 2"/><path d="M17 4v11h-6"/></svg></span><h3>A Thread Through the Crowd</h3><p>The book: the design, every derivation worked through, and the audit. {{BookPages}} pages.</p><span class="go">PDF →</span></a>
-    <a class="card rv d2" href="Rakshasutra-White-Paper-WP01.pdf"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#FFD27A" stroke-width="2"><path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4M8 11h6M8 14h6"/></svg></span><h3>White Paper WP-01</h3><p>The architecture in {{WpPages}} pages, revision 3, with the model's numbers.</p><span class="go">PDF →</span></a>
+    <a class="card rv d2" href="Rakshasutra-White-Paper-WP01.pdf"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#FFD27A" stroke-width="2"><path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4M8 11h6M8 14h6"/></svg></span><h3>White Paper WP-01</h3><p>The architecture in {{WpPages}} pages, revision 4, with the model's numbers.</p><span class="go">PDF →</span></a>
     <a class="card rv" href="story.html"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#FFD27A" stroke-width="2"><path d="M10 17s-6-3.5-6-8a3.5 3.5 0 0 1 6-2.4A3.5 3.5 0 0 1 16 9c0 4.5-6 8-6 8z"/></svg></span><h3>The story</h3><p>Mini, her Dadi and the listening lamps: the whole design told as a story a child can follow.</p><span class="go">Read the story →</span></a>
     <a class="card rv d1" href="guide.html"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#FFD27A" stroke-width="2"><path d="M4 3h12v14H4z"/><path d="M7 7h6M7 10h6M7 13h4"/></svg></span><h3>The guide</h3><p>The formal explanation: every part, every number and where it comes from, in plain language.</p><span class="go">Read the guide →</span></a>
     <a class="card rv d3" href="https://github.com/0xr4j/rakshasutra"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#FFD27A" stroke-width="2"><path d="M7 6l-4 4 4 4M13 6l4 4-4 4"/></svg></span><h3>The code</h3><p>Python package and command line, C firmware core, {{Ntests}} tests, every result and the script that wrote it.</p><span class="go">GitHub →</span></a>
@@ -1034,6 +1140,116 @@ footer .deva{display:block;font-size:clamp(48px,9vw,120px);color:transparent;-we
     function show(t){ dot.style.left = (100*Math.min(t, 4)/4) + "%"; items.forEach(function(li, i){ li.classList.toggle("on", t >= at[i] && (i === items.length - 1 || t < at[i+1] || i === 4 && t < 3)); }); }
     if (still){ show(MED); return; }
     var t0 = null; (function loop(t){ if (t0 === null) t0 = t; var s = ((t - t0)/1000) % 9; show(s < 1.5 ? s*MED/1.5 : s < 4 ? MED : s < 8 ? MED + (s - 4)*(4 - MED)/4 : 4); requestAnimationFrame(loop); })(performance.now());
+  })();
+
+
+  /* ---------- emergencies: hold to call, dispatch along the track */
+  (function(){
+    var map = document.getElementById("dmap"); if (!map) return;
+    var track = document.getElementById("dTrack"), L = track.getTotalLength(), M = 3000, ns2 = "http://www.w3.org/2000/svg";
+    var RADIO = {{EmRadio}}, ACK = {{EmAckMean}}, V = {{EmSpeed}}, STILL = {{EmStill}}, CANCEL = {{EmCancel}};
+    var STATS = [[{{EmGuardHalfMin}}, {{EmGuardHalfFive}}], [{{EmGuardMin}}, {{EmGuardFive}}], [{{EmGuardTwoMin}}, {{EmGuardTwoFive}}]];
+    var SPACE = [500, 1000, 2000], spacing = 1000, posts = [], MED = 1750;
+    function pt(m){ return track.getPointAtLength(L*Math.max(0, Math.min(M, m))/M); }
+    var $ = function(id){ return document.getElementById(id); };
+    (function(){ var h = ""; for (var m = 54; m < M; m += 108){ var q = pt(m); h += '<circle class="dp" cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="3"/>'; } $("dPoles").innerHTML = h; })();
+    function drawPosts(){ posts = []; var h = "";
+      for (var m = spacing/2; m < M; m += spacing){ posts.push(m); var q = pt(m);
+        h += '<g class="gpost" transform="translate(' + q.x.toFixed(1) + ' ' + (q.y - 30).toFixed(1) + ')"><path d="M0 -11 L10 -7 V1 Q10 9 0 13 Q-10 9 -10 1 V-7Z"/><text y="4" text-anchor="middle">G</text></g>'; }
+      var q2 = pt(MED); h += '<g class="mpost" transform="translate(' + q2.x.toFixed(1) + ' ' + (q2.y + 34).toFixed(1) + ')"><rect x="-11" y="-11" width="22" height="22" rx="5"/><path d="M-6 0h12M0 -6v12"/></g>';
+      $("dPosts").innerHTML = h; }
+    drawPosts();
+    var run = null, clockEl = $("dClock"), logEl = $("dLog");
+    function fmt(s){ s = Math.max(0, s); return s < 60 ? s.toFixed(s < 10 ? 1 : 0) + " s" : Math.floor(s/60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
+    function real(s){ return s < 40 ? s*0.16 : 6.4 + (s - 40)*0.012; }          // seconds of animation for s seconds of the incident
+    function log(r, s, html, cls){ var li = document.createElement("li"); li.className = cls || ""; li.innerHTML = "<span>" + fmt(s) + "</span><div>" + html + "</div>"; logEl.appendChild(li); logEl.scrollTop = logEl.scrollHeight; }
+    function place(id, m, show){ var q = pt(m), e = $(id); e.setAttribute("transform", "translate(" + q.x.toFixed(1) + " " + q.y.toFixed(1) + ")"); e.setAttribute("opacity", show ? 1 : 0); return q; }
+    function line(id, a, b, show){ var e = $(id), cy = Math.min(a.y, b.y) - 30;
+      e.setAttribute("d", "M" + a.x.toFixed(1) + " " + a.y.toFixed(1) + " Q " + ((a.x + b.x)/2).toFixed(1) + " " + cy.toFixed(1) + " " + b.x.toFixed(1) + " " + b.y.toFixed(1));
+      e.setAttribute("opacity", show ? .9 : 0); }
+    var CR = {x:550, y:62};
+    function nearest(m){ return posts.reduce(function(a, p){ return Math.abs(p - m) < Math.abs(a - m) ? p : a; }, posts[0]); }
+    function reset(){ if (run) run.dead = true; logEl.innerHTML = ""; $("cancelBox").hidden = true;
+      ["dCaller","dChild","dResp","dMed"].forEach(function(id){ $(id).setAttribute("opacity", 0); }); $("dUp").setAttribute("opacity", 0); $("dDown").setAttribute("opacity", 0); }
+    function start(kind){
+      reset();
+      var r = run = {kind:kind, dead:false, cancelled:false, steps:[], t0:performance.now(), medical:kind === "medical" || kind === "fall"};
+      var caller = 300 + Math.random()*2400, target = caller, base = 0;
+      if (kind === "lost"){ var off = (Math.random() < .5 ? -1 : 1)*(450 + Math.random()*400); target = Math.max(120, Math.min(2880, caller + off)); }
+      r.caller = caller; r.target = target;
+      function at(s, fn){ r.steps.push({s:s, fn:fn, done:false}); }
+      if (kind === "fall"){
+        at(0, function(){ place("dCaller", caller, true); log(r, 0, "<b>Impact</b> above {{EmImpact}} g. The band watches: is she getting up?", "warn"); });
+        at(0.5 + STILL, function(){ log(r, 0.5 + STILL, "No movement for " + STILL + " s. The band <b>buzzes</b>: " + CANCEL + " s to cancel.", "warn"); $("cancelBox").hidden = false; r.cancelUntil = 0.5 + STILL + CANCEL; });
+        base = 0.5 + STILL + CANCEL;
+        at(base, function(){ $("cancelBox").hidden = true; });
+      }
+      var label = {help:"HELP", medical:"MEDICAL", fall:"FALL", lost:"HELP from a parent tag"}[kind];
+      at(base, function(){ var q = place("dCaller", caller, true); line("dUp", q, CR, true);
+        log(r, base, "<b>SOS</b> on air every 200 ms. A stranger sees only \"SOS\"; the kind is sealed.", "sos"); });
+      at(base + RADIO, function(){
+        log(r, base + RADIO, "Control room: <b>" + label + "</b>, signature verified.", "sos");
+        if (kind === "lost") { place("dChild", target, true); log(r, base + RADIO, "Read as <b>lost child</b>: guards go to where the child was last heard, " + Math.round(Math.abs(target - caller)) + " m away. The child's band is told to buzz."); }
+        var g = nearest(target), d = Math.abs(g - target); r.guard = g;
+        line("dDown", CR, pt(g), true);
+        log(r, base + RADIO, "Sent: <b>guard post</b> " + Math.round(d) + " m along the track.");
+        if (r.medical){ r.med = MED; log(r, base + RADIO, "Sent: <b>medical post</b> " + Math.round(Math.abs(MED - target)) + " m along the track."); }
+        if (kind === "help") log(r, base + RADIO, "The family's <b>parent tag buzzes</b>: your child called for help.");
+        r.walkFrom = base + RADIO + ACK;
+        r.end = r.walkFrom + Math.max(d, r.medical ? Math.abs(MED - target) : 0)/V;
+        at(r.walkFrom, function(){ log(r, r.walkFrom, "Guard <b>acknowledged</b>. The caller's band shows <b>help is coming</b>.", "ok"); });
+        at(r.walkFrom + d/V, function(){ log(r, r.walkFrom + d/V, "<b>A guard is beside " + (kind === "lost" ? "the child" : "the caller") + "</b>.", "ok big"); });
+        if (r.medical) at(r.walkFrom + Math.abs(MED - target)/V, function(){ log(r, r.walkFrom + Math.abs(MED - target)/V, "<b>The medical team is there.</b>", "ok big"); });
+      });
+      if (still){ var nx; while ((nx = r.steps.filter(function(x){ return !x.done; }).sort(function(a, b){ return a.s - b.s; })[0])){ nx.done = true; nx.fn(); }
+        clockEl.textContent = fmt(r.end || 0); return; }
+      requestAnimationFrame(function loop(now){
+        if (r.dead) return;
+        var el = (now - r.t0)/1000, s = el < 6.4 ? el/0.16 : 40 + (el - 6.4)/0.012;
+        if (r.cancelled){ return; }
+        r.steps.sort(function(a, b){ return a.s - b.s; });
+        r.steps.forEach(function(st){ if (!st.done && s >= st.s){ st.done = true; st.fn(); } });
+        if (r.cancelUntil && s < r.cancelUntil) $("cancelLeft").textContent = Math.ceil(r.cancelUntil - s);
+        if (r.walkFrom !== undefined){
+          var g = r.guard, d = r.target - g, w = Math.max(0, s - r.walkFrom)*V;
+          place("dResp", g + Math.sign(d)*Math.min(Math.abs(d), w), s >= base + RADIO);
+          if (r.medical){ var dm = r.target - MED; place("dMed", MED + Math.sign(dm)*Math.min(Math.abs(dm), w), s >= base + RADIO); }
+        }
+        var done = r.end !== undefined && s >= r.end;
+        clockEl.textContent = fmt(done ? r.end : s);
+        if (!done) requestAnimationFrame(loop);
+      });
+    }
+    $("cancelBtn").addEventListener("click", function(){ if (!run) return; run.cancelled = true; $("cancelBox").hidden = true;
+      var el = (performance.now() - run.t0)/1000; log(run, el < 6.4 ? el/0.16 : 40 + (el - 6.4)/0.012, "<b>Cancelled</b> by a press: no alarm was sent. People do drop their wrists on benches.", "ok"); });
+    document.querySelectorAll(".kinds button").forEach(function(b){ b.addEventListener("click", function(){ start(b.dataset.k); }); });
+    function upgrade(){ var r = run; if (!r || r.dead || r.medical || r.kind !== "help" || r.walkFrom === undefined) { start("medical"); return; }
+      r.medical = true; var s = (performance.now() - r.t0)/1000; s = s < 6.4 ? s/0.16 : 40 + (s - 6.4)/0.012;
+      log(r, s, "Second hold: upgraded to <b>MEDICAL</b>. A medical team is added; the guard keeps going.", "sos");
+      var tm = Math.abs(MED - r.target)/V, from = Math.max(s, r.walkFrom);
+      r.end = Math.max(r.end, from + tm);
+      r.steps.push({s:from + tm, done:false, fn:function(){ log(r, from + tm, "<b>The medical team is there.</b>", "ok big"); }}); }
+    /* the button: 2 s hold for help, a second within 3 s of letting go for medical */
+    var btn = $("bigSos"), arc = $("sosArc"), hint = $("sosHint"), read = $("sosRead"), C = 2*Math.PI*54, held = null, lastRelease = -1e9, fired = false, helpAt = -1e9;
+    arc.style.strokeDasharray = C; arc.style.strokeDashoffset = C;
+    var holdTimer = null;
+    function fire(){ if (held === null || fired) return; fired = true; btn.classList.add("fired"); arc.style.strokeDashoffset = 0;
+      if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+      if (held - lastRelease <= {{EmSecond}}000 && performance.now() - helpAt < 60000){ hint.textContent = "medical"; read.innerHTML = "Second hold: <b>MEDICAL</b>."; upgrade(); }
+      else { hint.textContent = "help sent"; read.innerHTML = "<b>HELP</b> sent. Hold again within {{EmSecond}} s of letting go to make it medical."; helpAt = performance.now(); start("help"); } }
+    function down(e){ e.preventDefault(); if (held !== null) return; held = performance.now(); fired = false; btn.classList.add("holding");
+      holdTimer = setTimeout(fire, {{EmHold}}000);
+      (function grow(){ if (held === null || fired) return; arc.style.strokeDashoffset = C*(1 - Math.min(1, (performance.now() - held)/{{EmHold}}000)); requestAnimationFrame(grow); })(); }
+    function up(){ if (held === null) return; clearTimeout(holdTimer); var dur = performance.now() - held; held = null; btn.classList.remove("holding", "fired"); arc.style.strokeDashoffset = C;
+      if (!fired){ read.textContent = dur < 600 ? "A tap does nothing, so a child playing with the band raises no alarm." : "Not long enough: hold for {{EmHold}} s."; hint.textContent = "hold 2 s"; }
+      else lastRelease = performance.now(); }
+    btn.addEventListener("pointerdown", down); ["pointerup", "pointerleave", "pointercancel"].forEach(function(ev){ btn.addEventListener(ev, up); });
+    btn.addEventListener("keydown", function(e){ if ((e.key === " " || e.key === "Enter") && held === null && !e.repeat) down(e); });
+    btn.addEventListener("keyup", function(e){ if (e.key === " " || e.key === "Enter") up(); });
+    /* spacing */
+    var sb = document.querySelectorAll(".seg2 button");
+    sb.forEach(function(b){ b.addEventListener("click", function(){ sb.forEach(function(o){ o.setAttribute("aria-pressed", o === b); });
+      var i = +b.dataset.s; spacing = SPACE[i]; drawPosts(); $("spMed").textContent = STATS[i][0]; $("spFive").textContent = STATS[i][1] + "%"; }); });
   })();
 
   /* ---------- reveal, counters, bars */

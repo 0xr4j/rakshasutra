@@ -145,6 +145,8 @@ footer{border-top:1px solid var(--rule);color:#B89C90}footer code{color:#E3CBC0}
       <label>Tag key, 16 bytes in hex (a demonstration key; never type a real one into a web page)<input type="text" id="fKey" value="000102030405060708090a0b0c0d0e0f" maxlength="32" spellcheck="false" autocomplete="off"></label>
       <label><span>Slot counter <output id="fSlotO"></output></span><input type="range" id="fSlot" min="0" max="96" value="17"></label>
       <div class="seg" role="group" aria-label="SOS"><button id="fSosOff" aria-pressed="true">Button idle</button><button id="fSosOn" aria-pressed="false">SOS pressed</button></div>
+      <div class="seg" role="group" aria-label="Kind of emergency, sealed"><button data-em="0" aria-pressed="true">Help</button><button data-em="1" aria-pressed="false">Medical</button><button data-em="2" aria-pressed="false">Fall</button></div>
+      <p class="note" style="margin-top:0">The kind of emergency sits inside the sealed bytes. Switch it with SOS pressed: the header (gold) stays the same, so a stranger only ever sees "SOS".</p>
     </div></div>
   <div class="out"><div class="framewrap"><div><div class="bytes" id="fBytes"></div>
     <div class="blegend" aria-hidden="true"><span style="grid-column:span 2">company</span><span class="l-hd">hdr</span><span class="l-id" style="grid-column:span 4">rolling ID</span><span class="l-nc" style="grid-column:span 2">nonce</span><span class="l-se" style="grid-column:span 2">sealed</span><span class="l-mic" style="grid-column:span 4">signature (MIC)</span></div></div>
@@ -271,8 +273,8 @@ footer{border-top:1px solid var(--rule);color:#B89C90}footer code{color:#E3CBC0}
   const dc = (key, d, c, extra) => aesCmac(key, [d, c & 0xff, (c >> 8) & 0xff, ...(extra || [])]);
   function rollingId(key, c) { return dc(key, 1, c).slice(0, 4); }
   function macAddress(key, c) { const m = dc(key, 2, c).slice(0, 6); m[0] &= 0x3f; return m; }   // non-resolvable private
-  function buildFrame(key, c, flags, batteryCode, role) {
-    const f = new Uint8Array(15), st = (flags & 0x0f) | ((role & 1) ? 0x10 : 0), bc = batteryCode & 0xff;
+  function buildFrame(key, c, flags, batteryCode, role, emergency) {   // emergency: 0 help, 1 medical, 2 fall (sealed)
+    const f = new Uint8Array(15), st = (flags & 0x0f) | ((role & 1) ? 0x10 : 0) | (((emergency || 0) & 3) << 5), bc = batteryCode & 0xff;
     f[0] = 0x5a; f[1] = 0xff; f[2] = 5 | ((flags & 1) ? 0x10 : 0);
     f.set(rollingId(key, c), 3);
     const nonce = dc(key, 7, c, [st, bc]).slice(0, 2), ks = dc(key, 6, c, Array.from(nonce)).slice(0, 2);
@@ -358,9 +360,9 @@ footer{border-top:1px solid var(--rule);color:#B89C90}footer code{color:#E3CBC0}
   var $=function(id){return document.getElementById(id)},pct=function(x,n){return (100*x).toFixed(n===undefined?1:n)+'%'};
   function seg(sel,fn){var bs=document.querySelectorAll(sel);bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(o){o.setAttribute('aria-pressed',o===b)});fn(b)})})}
   // ---- frame
-  var sos=false;
+  var sos=false,em=0;
   function frame(){var hexs=$('fKey').value.replace(/[^0-9a-fA-F]/g,'');if(hexs.length!==32){$('fBytes').innerHTML='';$('fId').textContent='the key must be 32 hex digits';$('fMac').textContent=$('fMic').textContent=$('fAge').textContent='';return}
-    var key=RS.unhex(hexs),c=+$('fSlot').value,f=RS.buildFrame(key,c,sos?1:0,150,0);$('fSlotO').textContent=c;
+    var key=RS.unhex(hexs),c=+$('fSlot').value,f=RS.buildFrame(key,c,sos?1:0,150,0,em);$('fSlotO').textContent=c;
     var old=$('fBytes').textContent;$('fBytes').innerHTML=Array.from(f,function(b,i){var k=i<2?'co':i===2?(sos?'sos':'hd'):i<7?'id':i<9?'nc':i<11?'se':'mic';return '<b class="'+k+'">'+b.toString(16).padStart(2,'0')+'</b>'}).join('');
     if(old)Array.from($('fBytes').children).forEach(function(e,i){if(old.substr(2*i,2)!==e.textContent&&e.className!=='sos'){e.classList.add('flip');setTimeout(function(){e.classList.remove('flip')},500+30*i)}});
     $('fHand').style.transform='rotate('+(360*(c%96)/96)+'deg)';$('fDialT').textContent=String(Math.floor((c%96)/4)).padStart(2,'0')+':'+String(15*(c%4)).padStart(2,'0');
@@ -369,6 +371,7 @@ footer{border-top:1px solid var(--rule);color:#B89C90}footer code{color:#E3CBC0}
     $('fMac').textContent=Array.from(RS.macAddress(key,c),function(x){return x.toString(16).padStart(2,'0')}).join(':');
     $('fAge').textContent=(c*15>=60?Math.floor(c/4)+' h ':'')+(c*15%60)+' min'}
   (function(){var g=$('fTicks'),h='';for(var i=0;i<96;i++){var a=2*Math.PI*i/96,r1=i%4?62:56,r2=68;h+='<line class="tick" x1="'+(75+r1*Math.sin(a)).toFixed(1)+'" y1="'+(75-r1*Math.cos(a)).toFixed(1)+'" x2="'+(75+r2*Math.sin(a)).toFixed(1)+'" y2="'+(75-r2*Math.cos(a)).toFixed(1)+'"/>'}g.innerHTML=h})();
+  seg('[data-em]',function(b){em=+b.dataset.em;frame()});
   $('fKey').addEventListener('input',frame);$('fSlot').addEventListener('input',frame);
   $('fSosOn').addEventListener('click',function(){sos=true;$('fSosOn').setAttribute('aria-pressed',true);$('fSosOff').setAttribute('aria-pressed',false);frame()});
   $('fSosOff').addEventListener('click',function(){sos=false;$('fSosOff').setAttribute('aria-pressed',true);$('fSosOn').setAttribute('aria-pressed',false);frame()});

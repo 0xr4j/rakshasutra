@@ -138,7 +138,23 @@ How fast? In the practice runs, a median of **0.7 seconds** from button to scree
 
 What if a mischief-maker with a gadget tries sending hundreds of fake SOS messages to cause panic? Each one fails the seal check and is thrown away. And if a lot of fakes arrive at one pole, the control room gets a different alert: "**someone is sending fake SOS messages near pole so-and-so**".
 
-## Chapter 11. Together again
+## Chapter 11. Two kinds of help
+
+Let us go back a few minutes, to Dadi on the other track.
+
+When Dadi noticed that the small hand was gone, she did what the helper at the counter had shown her: she **held the button on her own tag** for two seconds. The control room knew that this tag belongs to an adult, so it understood her message as "**I have lost my child**". It did not send the guards to Dadi, who was fine. It sent them to **where Mini was last heard**, and told Mini's band to buzz, so the guard could spot the right wrist in the crowd.
+
+When Mini pressed her own button, the opposite happened. The guard went to Mini, and **Dadi's tag buzzed**, so she knew her granddaughter had called for help.
+
+On the way down, something else happened. Dadi felt dizzy on the steps and sat down. She held the button once (that means **help**) and then, after letting go, **held it again** (that means **medical**). The first hold sent a guard at once. The second added a **medical team**. The word "medical" travels hidden inside the scrambled part of the message, so a stranger nearby could only see that someone needed help, not that an old lady was unwell.
+
+And if someone falls and cannot press anything? The band feels the bump. If its wearer then lies still for 10 seconds, it buzzes for 20 seconds, saying "are you all right?". A press means "I'm fine". No press, and it calls for medical help by itself. (Nobody has tested this on real falls yet; the designers say so plainly.)
+
+What if nobody answers? If no guard post accepts the call within 60 seconds, the next posts are sent; a minute after that, the person in charge of the control room is told. And when a guard does accept, Mini's band shows a light that means **help is coming**.
+
+The designers worked out how long it takes until a helper is actually **standing beside** the person who pressed. The radio part takes less than a second. Almost all the rest is **someone walking** through the crowd. With guard posts every kilometre, a guard arrives in a middle time of about **4.1 minutes** *(simulated)*. With posts every 500 metres, about **2.3 minutes**. So the most important thing for fast help is not clever radios. It is **where the guards stand**.
+
+## Chapter 12. Together again
 
 A guard with a handheld screen walked to pole 131. There, under the lamp, was a small girl in a red thread holding a button, with tears on her face.
 
@@ -148,17 +164,17 @@ A few minutes later, Dadi came hurrying down the Himkoti track and around to the
 
 Nobody had needed a phone. Nobody had needed the internet in the valley. And nobody listening along the path could have known that the jumbles of letters belonged to a lost little girl.
 
-## Chapter 12. How long does the coin last?
+## Chapter 13. How long does the coin last?
 
 "Will the band run out?" Mini asked on the way down.
 
 The battery is a coin cell about the size of a big button. In the model, with the long-range kind of Bluetooth, it lasts about **12.8 months** in warm weather and about **9.0 months** in the cold *(calculated)*. With the shorter-range kind, much longer. Cold makes batteries weak, so the designers also checked that the buzzer would not make the band switch itself off on a freezing night. They found it would, unless a small part called a capacitor is added, and they wrote that down too.
 
-## Chapter 13. The honest part
+## Chapter 14. The honest part
 
 This is the most important chapter.
 
-**Rakshasutra has not been built yet.** It is a careful plan, with a computer model, a lot of maths and 144 automatic tests that check the code does what the plan says. But nobody has yet tied a band on a real child on a real mountain.
+**Rakshasutra has not been built yet.** It is a careful plan, with a computer model, a lot of maths and 154 automatic tests that check the code does what the plan says. But nobody has yet tied a band on a real child on a real mountain.
 
 The designers also did something brave. They wrote a first version of their plan, then **checked their own numbers** with open computer code that anyone can run. They found that some of their first numbers were wrong. They counted **42** numbers that could be checked, and they lit a lamp for each one. After four rounds of strict review, **34** of them are settled: they stand, or they have been corrected, or the design has been fixed. **6** are still waiting for a real measurement.
 
@@ -182,6 +198,8 @@ That is how good science works. You say what you know, how you know it, and what
 | **Signature (MIC)** | The wax seal that proves a message really came from the band. |
 | **Bloom filter** | The sheet of 512 boxes that says who is still near a pole. |
 | **SOS** | The one sign left unscrambled, so poles can send it first. |
+| **Help / medical / fall** | The three kinds of emergency, hidden inside the scrambled part of the message. |
+| **Guard post** | A place along the path where guards wait to be sent. |
 | **Median** | The middle value: half the practice runs were faster, half slower. |
 | **Calculated / simulated** | Worked out with a formula / played out many times on a computer. |
 

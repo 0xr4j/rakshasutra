@@ -91,6 +91,7 @@ I would rather publish a design with its faults marked than one that only looks 
 {\sffamily\bfseries\Large\color{rsred}\LossSingle\%} & of uplink frames lost in a 3,000-wearable surge if every arrival is its own uplink \lbl{calculated}\\
 {\sffamily\bfseries\Large\color{rsred}\LossRakNd\%} & lost with 25-tag chunks and a 64-byte Bloom heartbeat, without departure lists \lbl{calculated}\\
 {\sffamily\bfseries\Large\color{rsred}\SosMedian~s} & median time for an SOS to reach the control room; \SosFour\% arrive within 4~s under a surge \lbl{simulated}\\
+{\sffamily\bfseries\Large\color{rsred}\EmGuardMin~min} & median time from the button until a guard is beside the caller, with guard posts every kilometre; the radio is under a second of it \lbl{simulated}\\
 {\sffamily\bfseries\Large\color{rsred}\LifeWarmCoded} & months of battery on a coin cell at 25~\textdegree C on Coded PHY; \LifeColdCoded{} at $-5$~\textdegree C \lbl{calculated}\\
 {\sffamily\bfseries\Large\color{rsred}\AuditTotal} & claims of the first draft audited: \AuditRep{} reproduced, \AuditDiff{} differ, \AuditFix{} need a design fix, \AuditOpen{} open\\
 {\sffamily\bfseries\Large\color{rsred}\Ntests} & automated tests, including a byte-for-byte comparison of the C firmware core with the Python reference\\
@@ -774,6 +775,53 @@ background, three forwarding poles fail on the first attempt \SosFirstLossThree\
 acknowledgement; a lost one costs a redundant repeat, not delay. The uncertainty of these simulated shares is about
 $\pm$\SosFourCi{} points (95\%). \lbl{simulated}
 
+\section{When someone needs help}\label{sec:emergency}
+An alarm on a screen is not help. Help is a person beside the caller. This section follows the alarm past the
+control room (\code{emergency.py}), and it changes what the button means.
+
+\textbf{What kind of emergency.} A lost child, a grandmother who feels faint and a pilgrim who has fallen on the steps
+need different people. Two bits of the sealed status byte now carry the kind: help, medical, or fall. They are inside
+the seal, so a stranger nearby can see that someone is calling SOS, which the poles need to see, but not that it is
+medical. A frame from before this change reads as help.
+
+\textbf{How it is pressed.} One long hold of \EmHold~s means help. A second long hold within \EmSecond~s of letting go
+means medical. Taps do nothing: a child playing with the band does not raise an alarm. Help is never delayed to wait
+for a possible second hold; it goes at once, and the second hold upgrades it, so a medical team is added to the guard
+already on the way.
+
+\textbf{When nobody presses.} The person most likely to need a medical team is an elder who has collapsed, and they
+cannot press anything. The band's accelerometer watches for a hard impact (above \EmImpact~g) followed by \EmStill~s of
+lying still. Then it buzzes for \EmCancel~s; a press cancels it, because people do drop their wrists on benches.
+Otherwise it raises a fall, \EmFallDelay~s after the impact. I have to be plain about this: the thresholds are guesses,
+and no recording of a real fall has been run through the detector. How often it would cry wolf is unknown.
+
+\textbf{Who is sent.} A verified alarm opens an incident. For help, the nearest guard post along the track is sent;
+for medical or a fall, the nearest medical post and the nearest guard. Two family rules make the parent tag useful:
+when a child calls for help, the family's tag is sent a signed command and buzzes, so the adult knows; and when the
+\emph{adult} calls for help, the server reads it as ``I have lost my child'', sends the guards to the pole where the
+child was last heard, and tells the child's band to buzz so a guard can spot the right wrist. If no post acknowledges
+within \EmEscalate~s, the next posts are sent; a minute later the control-room supervisor is alerted. When a post
+does acknowledge, the caller's band is told that help is coming and changes its light. That message, like every
+command to a band, waits for the band's short listening window: about \WakeMedian~s, median.
+
+\textbf{How long until someone is there.} I simulated it: the caller at a random pole; the alarm's delay drawn from the
+SOS simulation; the post acknowledging after a wait averaging \EmAckMean~s, or in \EmNoAck\% of cases not at all, so
+the incident escalates; the responder walking the track at \EmSpeed~m/s through the crowd. The responder values are
+mine, not measured. With a guard post every \EmSpacing~m, a guard reaches the caller a median \EmGuardMin~min after
+the button, \EmGuardFive\% of the time within five minutes, \EmGuardTen\% within ten. \lbl{simulated}
+
+The striking part is where the time goes. The radio's share is under a second (\EmRadio~s, median); about
+\EmWalkShare\% of the median is someone walking. Posts every 500~m bring the median to \EmGuardHalfMin~min and the
+share within five minutes to \EmGuardHalfFive\%; every 2~km leaves it at \EmGuardTwoMin~min. Six medical posts are too
+few for the long lower tracks: a medical team takes a median \EmMedMin~min and arrives within ten minutes only
+\EmMedTen\% of the time. A first-aid point every kilometre, which can simply be the guard post, brings it to
+\EmMedSpacedMin~min. \lbl{simulated} So the network is not what decides whether help is fast. Where the guards stand
+is.
+
+\begin{figure}[htb]\centering\includegraphics[width=\linewidth]{emergency}
+\caption{From the button until a responder is beside the caller, for several spacings of guard and medical posts;
+simulated, with assumed responder values.}\label{fig:emergency}\end{figure}
+
 % ====================================================================================================
 \chapter{Power}\label{ch:power}
 \hook{A coin cell, a year of pilgrimages, and one cold night with the buzzer on.}
@@ -993,6 +1041,9 @@ pole's alarm budget within the attacker's reach.
 an impossible jump. A fresh value in each SOS frame would close this; it is planned.
 \item \textbf{Bluetooth capacity is modelled only roughly}: collisions on one primary channel, the time spent
 following auxiliary packets, and their collisions. Only measurement with hundreds of beacons will settle it.
+\item \textbf{Fall detection and response times rest on guesses.} The detector's thresholds, how fast a post
+acknowledges and how fast a responder walks are assumed; the detector's false-alarm rate is unknown, and the posts are
+schematic (Section~\ref{sec:emergency}).
 \item \textbf{Layer~2 latency is estimated, not simulated}, and the wearable's scan for wake tokens has the tether's
 problem: a median wait of about \WakeMedian~s.
 \item \textbf{The pole sketch has not run on hardware}, and there is no wearable firmware. The C core is tested on a
@@ -1004,7 +1055,7 @@ host computer only.
 \section{Next steps}
 \begin{center}\small\renewcommand{\arraystretch}{1.3}\begin{tabular}{@{}p{0.25\linewidth}p{0.52\linewidth}l@{}}\toprule
 Stop & Output & Status\\\midrule
-Reference model & Package, firmware core, simulations, this book, WP-01 revision 3, the audit & Done\\
+Reference model & Package, firmware core, simulations, this book, WP-01 revision 4, the audit & Done\\
 Protocol version 5 & No counter on air; sealed status and battery; separate wake-token pseudonym; private address & Done\\
 Protocol revision & Periodic-advertising tether; signed arrival tuples; no departure lists; SOS channel; fresh value
 per SOS frame & Next\\

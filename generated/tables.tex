@@ -157,6 +157,18 @@ Parameter & Value & Status & Source or note\\\midrule\endhead
 \texttt{suspect\_min\_m} & \raggedright 300.0 m & assumed & shorter hops are within radio range of two poles and are not flagged \\
 \texttt{class\_c\_downlink\_s} & \raggedright 1.0 s & assumed & server decision, network server and one Class C downlink \\
 \texttt{lorawan\_retry\_s} & \raggedright 3.0 s & assumed & wait before a confirmed uplink is repeated (RX2 window plus back-off) \\
+\texttt{emergency\_bits} & \raggedright status bits 5-6  & defined & 0 help, 1 medical, 2 fall; sealed, so a listener sees only the SOS header bit \\
+\texttt{sos\_hold\_s} & \raggedright 2.0 s & defined & a hold this long raises HELP; shorter taps are ignored \\
+\texttt{sos\_second\_within\_s} & \raggedright 3.0 s & defined & a second long hold starting this soon after the first release upgrades HELP to MEDICAL \\
+\texttt{fall\_impact\_g} & \raggedright 2.5 g & assumed & acceleration that counts as a hard impact; not tuned on any data \\
+\texttt{fall\_still\_s} & \raggedright 10.0 s & assumed & stillness after the impact before the band warns \\
+\texttt{fall\_still\_tol\_g} & \raggedright 0.15 g & assumed & how far from 1 g still counts as lying still \\
+\texttt{fall\_cancel\_s} & \raggedright 20.0 s & defined & the band buzzes this long before a FALL SOS; a press cancels it \\
+\texttt{guard\_post\_spacing\_m} & \raggedright 1000.0 m & assumed & distance between guard posts along each segment; schematic \\
+\texttt{escalate\_s} & \raggedright 60.0 s & defined & an incident nobody acknowledges goes to the next post, then the supervisor \\
+\texttt{responder\_ack\_mean\_s} & \raggedright 15.0 s & assumed & mean time for a post to acknowledge a dispatch \\
+\texttt{responder\_no\_ack\_p} & \raggedright 0.1  & assumed & chance the first post does not acknowledge in time \\
+\texttt{responder\_speed\_mps} & \raggedright 1.0 m/s & assumed & a responder walking through the crowd; free walking is 1.25 m/s \\
 \texttt{sos\_forward\_jitter\_s} & \raggedright 0.2 s & defined & random wait before a pole forwards an SOS, so copies from several poles do not start together; 0.2 s balances one pole against several \\
 \texttt{backhaul\_s} & \raggedright 0.3 s & assumed & gateway to control-room alarm \\
 \texttt{battery\_mah} & \raggedright 620.0 mAh & paper & WP-01 Table V, CR2450 \\

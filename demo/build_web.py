@@ -249,7 +249,7 @@ def illustrate(body, site):
     """Put the six frames of the site's story strip into the chapters they illustrate."""
     svgs = re.findall(r'<li class="frame6[^"]*">\s*(<svg viewBox="0 0 320 210".*?</svg>)', site, re.S)
     assert len(svgs) == 6, len(svgs)
-    for chapter, svg in zip((3, 6, 5, 7, 9, 11), svgs):
+    for chapter, svg in zip((3, 6, 5, 7, 9, 12), svgs):
         m = re.search(r'(<h2 id="chapter-%d-[^"]*">.*?</h2>)' % chapter, body)
         body = body[:m.end()] + '<figure class="ill">' + svg + "</figure>" + body[m.end():]
     return body
