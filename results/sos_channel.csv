@@ -1,5 +1,5 @@
 setup,reserved,wait_s,within_4s_1,within_4s_3,within_4s_7,routine_loss_3000,routine_loss_planned
-shared,0,0.2,0.8937,0.9826,0.996,0.2204,0.0753
+shared,0,0.2,0.8918,0.9827,0.996,0.2204,0.0753
 one reserved,1,0.2,1.0,0.6503,0.2265,0.2477,0.0856
 two reserved,2,0.5,1.0,0.9803,0.9812,0.2825,0.0991
 three reserved,3,0.5,1.0,0.9922,0.9958,0.3286,0.1177

@@ -1158,7 +1158,7 @@
  "emergency": {
   "radio_median_s": 0.66,
   "fall_delay_s": 30.5,
-  "fall_median_s": 861.1,
+  "fall_median_s": 860.5,
   "posts": {
    "guard": 24,
    "medical": 6
@@ -1166,22 +1166,22 @@
   "guard_spacing_m": 1000.0,
   "escalate_s": 60.0,
   "guard": {
-   "median_s": 248.3273,
-   "p95_s": 739.9322,
+   "median_s": 248.2744,
+   "p95_s": 739.6742,
    "within_5min": 0.546,
    "within_10min": 0.9135,
    "walk_median_m": 218.75,
    "walk_share": 0.9321,
-   "radio_share": 0.0034,
+   "radio_share": 0.0035,
    "escalated": 0.098
   },
   "medical": {
-   "median_s": 830.555,
-   "p95_s": 3458.8085,
+   "median_s": 829.9791,
+   "p95_s": 3458.33,
    "within_5min": 0.2208,
-   "within_10min": 0.4029,
+   "within_10min": 0.403,
    "walk_median_m": 826.7857,
-   "walk_share": 0.981,
+   "walk_share": 0.9808,
    "radio_share": 0.0012,
    "escalated": 0.1022
   },
@@ -1189,24 +1189,24 @@
    {
     "spacing_m": 500.0,
     "posts": 45.0,
-    "median_s": 137.8081,
-    "p95_s": 465.1355,
+    "median_s": 137.9408,
+    "p95_s": 465.1809,
     "within_5min": 0.9052,
     "within_10min": 0.9963
    },
    {
     "spacing_m": 1000.0,
     "posts": 24.0,
-    "median_s": 248.3273,
-    "p95_s": 739.9322,
+    "median_s": 248.2744,
+    "p95_s": 739.6742,
     "within_5min": 0.546,
     "within_10min": 0.9135
    },
    {
     "spacing_m": 2000.0,
     "posts": 13.0,
-    "median_s": 434.5582,
-    "p95_s": 1209.7884,
+    "median_s": 434.511,
+    "p95_s": 1208.0379,
     "within_5min": 0.3518,
     "within_10min": 0.6872
    }
@@ -1215,18 +1215,18 @@
    {
     "spacing_m": 1000.0,
     "posts": 24.0,
-    "median_s": 250.8035,
-    "p95_s": 760.8133,
-    "within_5min": 0.5414,
-    "within_10min": 0.9099
+    "median_s": 250.4019,
+    "p95_s": 759.3083,
+    "within_5min": 0.5416,
+    "within_10min": 0.9098
    },
    {
     "spacing_m": 2000.0,
     "posts": 13.0,
-    "median_s": 434.7804,
-    "p95_s": 1245.5219,
-    "within_5min": 0.3524,
-    "within_10min": 0.6843
+    "median_s": 434.721,
+    "p95_s": 1246.3921,
+    "within_5min": 0.3525,
+    "within_10min": 0.6844
    }
   ]
  },
@@ -1274,8 +1274,8 @@
    "setup": "shared",
    "reserved": 0,
    "wait_s": 0.2,
-   "within_4s_1": 0.8937,
-   "within_4s_3": 0.9826,
+   "within_4s_1": 0.8918,
+   "within_4s_3": 0.9827,
    "within_4s_7": 0.996,
    "routine_loss_3000": 0.2204,
    "routine_loss_planned": 0.0753

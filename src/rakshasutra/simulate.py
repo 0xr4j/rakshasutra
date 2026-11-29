@@ -218,7 +218,9 @@ def simulate_sos(tags: int = 3000, crowd: int = 50, trials: int = 20000, seed: i
                 first_all = float(np.isinf(done).mean())
             pending &= ~ok
             pending &= np.isinf(arrival)[:, None]   # once the server has it, nobody needs to repeat
-            start = start + toa + P["lorawan_retry_s"] + rng.uniform(0, retry_jitter_s, (trials, k))
+            start = start + toa + P["lorawan_retry_s"]
+            if retry_jitter_s > 0:                  # drawn only when used, so the default random stream is unchanged
+                start = start + rng.uniform(0, retry_jitter_s, (trials, k))
         t = arrival
     delivered = np.isfinite(t)
     t = t[delivered] + P["backhaul_s"]
