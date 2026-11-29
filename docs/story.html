@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mini and the Listening Lamps · Rakshasutra</title>
+<meta name="description" content="The whole of Rakshasutra told as a story a child can follow: a lost girl, a red thread, and the poles that listen.">
+<meta name="theme-color" content="#14081A"><link rel="icon" href="rs-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F6F1E7;--paper2:#EDE6D6;--ink:#171A2B;--muted:#626880;--red:#C0271D;--rule:#D9D2C2;--night:#14172A;--cream:#F6F1E7;
+--serif:"Fraunces",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}a:hover{color:var(--red)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:56px;font-size:14px}
+nav .brand{font:600 17px var(--serif);letter-spacing:.01em;text-decoration:none;display:flex;align-items:center;gap:9px;margin-right:auto}
+nav a{text-decoration:none;color:var(--muted)}nav a:hover,nav a[aria-current]{color:var(--ink)}
+nav .links{display:flex;gap:20px;overflow-x:auto;white-space:nowrap}
+.knot{width:13px;height:13px;border-radius:50%;border:2.5px solid var(--red);display:inline-block;flex:none}
+h1,h2,h3{font-family:var(--serif);font-weight:560;line-height:1.08;letter-spacing:-.012em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.6vw,48px)}h3{font-size:21px;line-height:1.25}
+p{margin:0 0 1em;max-width:66ch;text-wrap:pretty}
+.eyebrow{font:500 12.5px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--red);margin-bottom:14px;display:block}
+.tag{font:500 11px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--rule);border-radius:3px;padding:1px 6px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:8px;font:500 15px var(--sans);padding:11px 18px;border:1.5px solid var(--ink);text-decoration:none;border-radius:2px;background:transparent;color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}.btn:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+section{padding:92px 0;position:relative}section.alt{background:var(--paper2)}
+section.dark{background:var(--night);color:var(--cream)}section.dark .eyebrow{color:#EF7A6E}section.dark p{color:#C9CBD8}
+section.dark .tag{border-color:#3A3F5C;color:#A9ADC4}
+.mono{font-family:var(--mono)}
+footer{border-top:1px solid var(--rule);padding:36px 0 56px;font-size:14px;color:var(--muted)}
+footer p{max-width:none}
+@media (max-width:640px){body{font-size:16px}section{padding:64px 0}nav .wrap{gap:14px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+:root{--marigold:#FFB627;--saffron:#FF8A1F;--sindoor:#D7263D;--cream2:#FFF3DC}
+body{background:#FFF3DC;color:#2A0F1A}
+nav{background:rgba(20,8,26,.85);border-bottom-color:rgba(255,182,39,.2)}nav a{color:#D9C3B5}nav a:hover{color:var(--marigold)}nav .brand{color:var(--cream2)}nav .knot{border-color:var(--marigold)}nav a[aria-current]{color:var(--marigold)}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--sindoor),var(--saffron),var(--marigold));z-index:20}
+.jhero{position:relative;overflow:hidden;isolation:isolate;color:var(--cream2);padding:80px 0 120px;background:linear-gradient(180deg,#0E0614 0%,#1C0A24 40%,#4A1430 75%,#7A2A22 100%)}
+.jhero .deva{position:absolute;right:-2vw;top:30px;font:400 clamp(90px,15vw,220px)/1 "Tiro Devanagari Hindi",serif;color:transparent;-webkit-text-stroke:1px rgba(255,182,39,.18);z-index:-1;white-space:nowrap}
+.jhero svg{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:150px;z-index:-1}
+.jhero .eyebrow{color:var(--marigold)}
+.jhero h1{font:400 clamp(42px,6.4vw,80px)/1 var(--serif);letter-spacing:-.03em;max-width:15ch;text-shadow:0 4px 40px rgba(0,0,0,.45)}
+.jhero p{color:#E8D5C8;font-size:19px;margin-top:20px;max-width:52ch}
+.jhero .sw{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.jhero .sw a{font:500 13px var(--mono);text-decoration:none;color:#F3DDD0;padding:9px 15px;border-radius:40px;border:1px solid rgba(255,182,39,.4);background:rgba(255,182,39,.08)}
+.jhero .sw a[aria-current]{background:linear-gradient(135deg,var(--marigold),var(--saffron));color:#2A0F1A;border-color:transparent}
+article{max-width:760px;margin:0 auto;padding:50px 24px 90px;font-size:18px;line-height:1.75}
+article>h1:first-child,article>h1:first-child+p{display:none}
+article h2{font:500 clamp(28px,3.6vw,38px)/1.15 var(--serif);margin:2.2em 0 .6em;color:#2A0F1A;padding-top:.4em;position:relative}
+article h2::before{content:"";display:block;width:56px;height:4px;border-radius:4px;margin-bottom:18px;background:linear-gradient(90deg,var(--sindoor),var(--saffron),var(--marigold))}
+article h3{font:600 22px var(--serif);margin:1.6em 0 .5em}
+article p,article li{max-width:none;color:#3A2028}
+article a{color:#B0281F}
+article strong{color:#2A0F1A}
+article blockquote{margin:1.6em 0;padding:18px 22px;border-radius:18px;background:linear-gradient(160deg,#FFF8EA,#FBE6C2);border:1px solid #EBCB93;box-shadow:inset 0 0 0 5px rgba(255,255,255,.45)}
+article blockquote p{margin:0}
+article table{width:100%;border-collapse:collapse;margin:1.4em 0;font-size:15.5px;line-height:1.5}
+article th{text-align:left;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#8A6A5A;border-bottom:2px solid #2A0F1A;padding:8px 10px}
+article td{border-bottom:1px solid #E7CFA6;padding:9px 10px;vertical-align:top}
+article tr:hover td{background:rgba(255,182,39,.08)}
+article code{font:14.5px var(--mono);background:rgba(122,31,34,.08);padding:1px 5px;border-radius:4px}
+article pre{background:#16071C;color:#F3DDD0;padding:18px 22px;border-radius:16px;overflow-x:auto;font:14px/1.6 var(--mono)}
+article pre code{background:none;padding:0;color:inherit}
+article hr{border:0;height:30px;margin:2.4em 0;background:radial-gradient(circle at 50% 50%,var(--marigold) 5px,transparent 6px),radial-gradient(circle at 46% 50%,var(--saffron) 3px,transparent 4px),radial-gradient(circle at 54% 50%,var(--saffron) 3px,transparent 4px)}
+article em{color:#5A4038}
+.story article>h2+p::first-letter{float:left;font:500 4.2em/.8 var(--serif);color:var(--sindoor);margin:.08em .1em 0 0}
+footer{background:#12061A;color:#B89C90;border:0}footer a{color:#E3CBC0}footer strong{color:var(--cream2)}
+figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:auto;border-radius:20px;box-shadow:0 26px 50px -30px rgba(74,14,27,.8)}
+.sfont{font:500 10.5px var(--mono);fill:#FFE3B0;letter-spacing:.06em}
+.wave{fill:none;stroke-width:2;opacity:0;animation:wave 2.6s ease-out infinite}.wave.b{stroke:#FFE3B0}
+@keyframes wave{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1)}}
+.ill .pulse{animation:pulse 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pulse{0%{opacity:1;transform:scale(.5)}100%{opacity:0;transform:scale(1.6)}}
+.ill .march{animation:dash 1.1s linear infinite}@keyframes dash{to{stroke-dashoffset:-20}}
+.ill .kid{animation:kid 5s ease-in-out infinite}.ill .gran{animation:gran 5s ease-in-out infinite}
+@keyframes kid{0%,15%{transform:translate(52px,44px)}70%,100%{transform:translate(0,0)}}@keyframes gran{0%,15%{transform:translate(-58px,42px)}70%,100%{transform:translate(0,0)}}
+.ill .blink,.ill .buzz{animation:flick 1.2s infinite}@keyframes flick{0%,100%{opacity:1}40%{opacity:.55}60%{opacity:.9}}
+.ill .walk{animation:walk 1.6s ease-in-out infinite}@keyframes walk{50%{transform:translateX(8px)}}
+.ill .flick{animation:fl 1.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes fl{100%{transform:scale(1.06,1.14)}}
+@media (prefers-reduced-motion:reduce){.ill *{animation:none!important}}
+@media print{nav,.jhero svg,.progress{display:none}.jhero{background:none;color:#000;padding:20px 0}.jhero p{color:#333}}
+</style></head>
+<body class="story"><div class="progress" id="progress"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="skyS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C0A24"/><stop offset=".65" stop-color="#4A1430"/><stop offset="1" stop-color="#7A2A22"/></linearGradient>
+<radialGradient id="haloG"><stop offset="0" stop-color="#FFB627" stop-opacity=".75"/><stop offset="1" stop-color="#FFB627" stop-opacity="0"/></radialGradient>
+<radialGradient id="flameg" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#FFFBEA"/><stop offset=".35" stop-color="#FFD27A"/><stop offset=".75" stop-color="#FF8A1F"/><stop offset="1" stop-color="#D7263D" stop-opacity=".2"/></radialGradient></defs></svg>
+<nav><div class="wrap"><a class="brand" href="./"><span class="knot"></span>Rakshasutra</a>
+<div class="links"><a href="./">Home</a><a href="story.html" aria-current="page">Story</a><a href="guide.html">Guide</a><a href="explorer.html">Explorer</a><a href="audit.html">Audit</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div></div></nav>
+<header class="jhero"><span class="deva" aria-hidden="true">रक्षासूत्र</span>
+<svg viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path fill="#3A1230" d="M0 110 L160 70 L300 96 L460 40 L560 78 L700 18 L760 50 L840 34 L980 84 L1120 52 L1260 90 L1440 64 L1440 150 L0 150Z"/><path fill="#FFF3DC" d="M0 132 C 240 112, 480 140, 720 124 S 1200 112, 1440 130 L1440 150 L0 150Z"/><g fill="#FFD27A"><circle cx="700" cy="18" r="3.4"/><circle cx="560" cy="78" r="1.8"/><circle cx="840" cy="34" r="1.8"/><circle cx="460" cy="40" r="1.8"/><circle cx="1120" cy="52" r="1.8"/></g></svg>
+<div class="wrap"><span class="eyebrow">The story</span><h1>Mini and the Listening Lamps</h1><p>The whole of Rakshasutra told as a story a child can follow: a lost girl, a red thread, and the poles that listen.</p>
+<div class="sw"><a href="story.html" aria-current="page">The story · for everyone</a><a href="guide.html">The guide · formal</a></div></div></header>
+<article>
+<h1 id="mini-and-the-listening-lamps">Mini and the Listening Lamps</h1>
+<p><em>The whole of Rakshasutra, told as a story a child can follow.</em></p>
+<blockquote>
+<p>This is a made-up story about a design that has not been built yet. Mini, her Dadi and everyone else in it are invented. The numbers in it are real outputs of the project's model, and each one says whether it was <strong>calculated</strong> (worked out with a formula) or <strong>simulated</strong> (played out many times on a computer). For the same ideas written formally, read <a href="guide.html">the guide</a>.</p>
+</blockquote>
+<hr />
+<h2 id="chapter-1-the-longest-night-walk">Chapter 1. The longest night walk</h2>
+<p>Mini was six years old, and she had never been awake so late.</p>
+<p>She and her Dadi, her grandmother, were climbing a mountain path at night with thousands of other pilgrims. The path started at a place called <strong>Banganga</strong>, low down in the valley, and climbed for many kilometres to a temple near the top called the <strong>Bhawan</strong>. Above that it climbed again, to <strong>Bhairon Ghati</strong>, more than two kilometres above the sea.</p>
+<p>The path was full of lamps, bells and people singing. It was also full of something that worried Dadi a lot: <strong>crowds</strong>. About 9.5 million pilgrims walk this kind of path every year. On a festival night, people stand shoulder to shoulder.</p>
+<p>"Hold my hand and never let go," said Dadi.</p>
+<p>Mini nodded. But six-year-old hands get tired.</p>
+<h2 id="chapter-2-why-nothing-usual-can-help">Chapter 2. Why nothing usual can help</h2>
+<p>Dadi's son, Mini's Papa, had once asked: "If a child gets lost on the path, why can't we just find her phone? Or use one of those trackers you stick on a bag?"</p>
+<p>Here is what the people who designed Rakshasutra found. On a path like this, four ordinary things break every tracker you can buy:</p>
+<ol>
+<li><strong>The phone network does not work well.</strong> On festival days so many people use it that it jams, and in the folds of the mountain there is no signal at all. A tracker that needs the internet goes silent.</li>
+<li><strong>The entry card only works at gates.</strong> Every pilgrim gets a card at the start, like a ticket. A card reader can only see a card a few steps away from it. Between gates, kilometres apart, the card says nothing.</li>
+<li><strong>There are long steel roofs.</strong> Much of the path is covered with tin sheds so that pilgrims stay dry. Steel is very good at blocking radio waves. Under it, a GPS cannot see the sky.</li>
+<li><strong>Phones are not allowed near the temple.</strong> Pilgrims leave their phones in lockers before the holiest part. So even if a lost child is found, nobody can phone her family.</li>
+</ol>
+<p>So the designers asked a different question. Not "how do we track a phone?" but "<strong>how can the path itself notice a child?</strong>"</p>
+<h2 id="chapter-3-the-red-thread">Chapter 3. The red thread</h2><figure class="ill"><svg viewBox="0 0 320 210" role="img" aria-label="At the Banganga gate a grandmother ties a red wristband on a small girl's wrist and clips a tag to her own bag.">
+        <rect width="320" height="210" rx="18" fill="url(#skyS)"/>
+        <g fill="#FFF3DC" opacity=".8"><circle cx="30" cy="22" r="1.2"/><circle cx="90" cy="40" r="1"/><circle cx="250" cy="18" r="1.3"/><circle cx="290" cy="50" r="1"/><circle cx="180" cy="28" r="1"/></g>
+        <path d="M70 170 V78 Q160 22 250 78 V170" fill="none" stroke="#FFB627" stroke-width="9" stroke-linecap="round"/>
+        <path d="M70 92 Q160 40 250 92" fill="none" stroke="#D7263D" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/>
+        <text x="160" y="104" text-anchor="middle" class="sfont">BANGANGA · REGISTRATION</text>
+        <rect x="0" y="170" width="320" height="40" fill="#3A0E1F"/>
+        <g transform="translate(140 126)" fill="#FFE3B0"><circle r="12"/><path d="M-14 16 Q0 8 14 16 L20 46 L-20 46Z"/><rect x="18" y="26" width="9" height="7" rx="2" fill="#FFB627"/></g>
+        <g transform="translate(184 140)" fill="#FFF3DC"><circle r="9"/><path d="M-10 12 Q0 6 10 12 L13 32 L-13 32Z"/></g>
+        <path d="M164 156 L174 160" stroke="#FFE3B0" stroke-width="5" stroke-linecap="round"/>
+        <rect class="tie" x="170" y="155" width="9" height="6" rx="2" fill="#D7263D"/>
+        <circle cx="175" cy="158" r="13" fill="none" stroke="#FFB627" stroke-width="1.4" class="pulse"/>
+      </svg></figure>
+<p>At the bottom of the hill, at the Banganga counter, a helper tied a soft red band around Mini's wrist. It looked a bit like a <em>raksha sutra</em>, the protective thread that people tie on each other's wrists in India. That is where the project gets its name: <strong>Rakshasutra</strong>, the thread that protects.</p>
+<p>Inside the band there was a tiny computer, a tiny radio and a flat round battery like a coin.</p>
+<p>The helper also clipped a small tag onto Dadi's bag. "This is the <strong>parent tag</strong>," she said. "It belongs with Mini's band."</p>
+<p>Then she put both of them on a flat pad on the counter. The pad listened to the band for a moment and told the <strong>control room</strong>, an office further up the mountain with big screens and guards, that this band and this tag belong to the same family.</p>
+<p>"That's it," said the helper. "You don't need to switch anything on."</p>
+<h2 id="chapter-4-the-band-whispers-a-secret-name">Chapter 4. The band whispers a secret name</h2>
+<p>Mini's band did one simple thing, over and over, all night: it <strong>called out</strong>. Every 0.8 seconds, it sent a very short radio message using <strong>Bluetooth</strong>, the same kind of radio that wireless earphones use.</p>
+<p>The message was only <strong>15 bytes</strong> long. That is about as much as fifteen letters on a page.</p>
+<p>But here is the clever part. The band did not shout "I am Mini!". If it did, anyone with a phone could follow Mini up the mountain, and that would be dangerous. Instead, the band shouted a <strong>secret name</strong>, a jumble of letters and numbers like <code>3fa2c1d0</code>. And every <strong>15 minutes</strong> it changed the secret name to a completely new jumble.</p>
+<p>How does anyone know the jumble means Mini? When the band was made, it was given its own <strong>secret key</strong>, a bit like a password that only the band and the control room know. The band mixes the key with a clock that counts up every 15 minutes, using a kind of maths called <strong>AES-CMAC</strong>, and out comes the secret name for that quarter of an hour. The control room has the same key and the same counting, so it can work out every name the band will ever use. Nobody else can.</p>
+<blockquote>
+<p><strong>For curious readers.</strong> A stranger listening along the path hears <code>3fa2c1d0</code>, then fifteen minutes later <code>8b07e4a2</code>, then <code>c15d93f0</code>. There is nothing to show that they are the same band. The control room, which has the key, sees "Mini, Mini, Mini".</p>
+</blockquote>
+<p>The message also carries a small <strong>signature</strong> at the end, four bytes called the <strong>MIC</strong>. It works like a wax seal on a letter. If a mischief-maker tried to send a fake message pretending to be Mini's band, the seal would be wrong, and the control room would throw the message away.</p>
+<p>A few other things are hidden inside the message, scrambled with the key so that only the control room can read them: whether the battery is getting low, and whether the button has been pressed. Only one thing is left unscrambled, on purpose: the <strong>SOS</strong> sign. You will see why later.</p>
+<h2 id="chapter-5-the-listening-lamps">Chapter 5. The listening lamps</h2><figure class="ill"><svg viewBox="0 0 320 210" role="img" aria-label="Under a corrugated steel shelter a small pole hears the girl's wristband and its Bluetooth rings spread out.">
+        <rect width="320" height="210" rx="18" fill="url(#skyS)"/>
+        <path d="M10 64 L35 50 L60 64 L85 50 L110 64 L135 50 L160 64 L185 50 L210 64 L235 50 L260 64 L285 50 L310 64" fill="none" stroke="#D9C5B8" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M160 64 V30" stroke="#FFF3DC" stroke-width="3"/><circle cx="160" cy="27" r="4" fill="#FF8A1F"/>
+        <rect x="146" y="72" width="28" height="24" rx="4" fill="#FFF3DC"/><circle cx="160" cy="84" r="3" fill="#D7263D"/>
+        <g transform="translate(110 150)"><circle class="wave b" r="60" style="transform-origin:0 0"/><circle class="wave b" r="60" style="transform-origin:0 0;animation-delay:.9s"/><circle class="wave b" r="60" style="transform-origin:0 0;animation-delay:1.8s"/></g>
+        <g transform="translate(110 150)" fill="#FFE3B0"><circle r="8"/><path d="M-9 11 Q0 6 9 11 L12 40 L-12 40Z"/><rect x="9" y="20" width="7" height="5" rx="1.5" fill="#D7263D"/></g>
+        <rect x="186" y="124" width="116" height="44" rx="10" fill="#2A0F1A" stroke="rgba(255,182,39,.5)"/>
+        <text x="244" y="142" text-anchor="middle" class="sfont">POLE 131 HEARD</text><text x="244" y="158" text-anchor="middle" class="sfont" style="fill:#8DF0C8">"ARRIVED" · ONCE</text>
+      </svg></figure>
+<p>All along the path stood <strong>poles</strong>, like lamp posts. In the model of this path there are <strong>255</strong> of them along 22.5 km of track. Each pole carried a little box with two radios.</p>
+<ul>
+<li>The first radio <strong>listened</strong> for wristbands, under the tin roof where the people are.</li>
+<li>The second radio <strong>talked to the hills</strong>, using a kind of radio called <strong>LoRa</strong> that can reach a few kilometres with very little power. Its little antenna poked up through the roof, towards a <strong>gateway</strong> on a hilltop. The gateway passed messages on to the control room.</li>
+</ul>
+<p>This is the trick the designers call "<strong>use both sides of the roof</strong>". Under the steel, Bluetooth can hear the pilgrims. Above the steel, LoRa can reach the hills. (In the model, the steel roof would cost about 24.1 dB of signal if the Bluetooth radio were on the wrong side. That is a lot: it would cut the signal to a tiny fraction.)</p>
+<p>Now, a pole hears Mini's band about 75 times a minute. If it told the control room every single time, the radio sky would be jammed in minutes, just like the phone network. So the pole is polite. It says it <strong>only once</strong>:</p>
+<blockquote>
+<p>"Band <code>3fa2c1d0</code> has <strong>arrived</strong> at pole 131."</p>
+</blockquote>
+<p>It writes down up to <strong>25 new arrivals</strong> and sends them together, every 15 seconds, like a teacher sending one attendance sheet instead of shouting each child's name.</p>
+<p>And once a minute, the pole sends a tiny <strong>"who is still here"</strong> note, only <strong>64 bytes</strong> long, whether there are five people or five hundred around it. You can read how that works in Chapter 8.</p>
+<h2 id="chapter-6-the-fork-in-the-path">Chapter 6. The fork in the path</h2><figure class="ill"><svg viewBox="0 0 320 210" role="img" aria-label="At the Adhkuwari junction the path forks. The girl drifts with the crowd up the left branch while her grandmother takes the right.">
+        <rect width="320" height="210" rx="18" fill="url(#skyS)"/>
+        <path d="M160 210 L160 128 L60 40 M160 128 L270 46" fill="none" stroke="#5A1A2A" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M160 210 L160 128 L60 40 M160 128 L270 46" fill="none" stroke="#FF8A1F" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round" class="march"/>
+        <g fill="#B89C90" opacity=".75"><circle cx="150" cy="180" r="4"/><circle cx="170" cy="168" r="4"/><circle cx="156" cy="150" r="4"/><circle cx="120" cy="96" r="4"/><circle cx="95" cy="72" r="4"/><circle cx="205" cy="94" r="4"/><circle cx="232" cy="74" r="4"/><circle cx="178" cy="140" r="4"/></g>
+        <circle class="kid" cx="108" cy="84" r="6.5" fill="#D7263D"/>
+        <circle class="gran" cx="218" cy="86" r="7.5" fill="#FFF3DC"/>
+        <rect x="18" y="140" width="98" height="40" rx="6" fill="#2A0F1A" stroke="#FFB627"/>
+        <text x="67" y="157" text-anchor="middle" class="sfont">← SANJICHHAT</text><text x="67" y="172" text-anchor="middle" class="sfont">HIMKOTI →</text>
+      </svg></figure>
+<p>At a place called <strong>Adhkuwari</strong>, halfway up, the path splits into two tracks, one through <strong>Sanjichhat</strong> and one through <strong>Himkoti</strong>. Both lead to the temple, but between them there is a whole hillside.</p>
+<p>It was very crowded at the fork. Mini let go of Dadi's hand for just a moment to wave at a monkey. When she turned back, she followed a lady in a shawl that looked like Dadi's. It was not Dadi. Mini was on the Sanjichhat track. Dadi was on the Himkoti track.</p>
+<p>They did not know it yet.</p>
+<h2 id="chapter-7-the-map-that-measures-like-a-pilgrim">Chapter 7. The map that measures like a pilgrim</h2><figure class="ill"><svg viewBox="0 0 320 210" role="img" aria-label="In the control room a screen shows the route with two dots on different branches and a red separation banner.">
+        <rect width="320" height="210" rx="18" fill="#12061A"/>
+        <rect x="28" y="22" width="264" height="150" rx="10" fill="#1E0A1E" stroke="#7A1F22" stroke-width="2"/>
+        <path d="M48 150 C 90 120, 120 112, 150 108 L170 104 C 200 60, 240 62, 270 70 M170 104 C 205 118, 240 116, 270 70" fill="none" stroke="#FF8A1F" stroke-width="2.4" opacity=".8"/>
+        <circle cx="214" cy="68" r="6" fill="#D7263D" class="blink"/><circle cx="222" cy="114" r="6" fill="#FFF3DC"/>
+        <path d="M214 68 L222 114" stroke="#FFB627" stroke-dasharray="3 4"/>
+        <rect x="40" y="32" width="150" height="24" rx="5" fill="#D7263D" class="blink"/>
+        <text x="115" y="48" text-anchor="middle" class="sfont" style="fill:#FFF3DC">SEPARATION · FAMILY 0421</text>
+        <rect x="120" y="172" width="80" height="16" fill="#3A2028"/><rect x="90" y="186" width="140" height="8" rx="4" fill="#3A2028"/>
+      </svg></figure>
+<p>Up in the control room, the computer, called the <strong>server</strong>, was keeping a map of the path. It knew where every pole stood.</p>
+<p>Pole 131 said: "Band <code>3fa2c1d0</code> arrived." The server worked out the secret name: <em>that is Mini.</em>
+A pole on the other track said: "Band <code>91be...</code> arrived." The server worked that out too: <em>that is Dadi's tag.</em></p>
+<p>Here is something the designers had to get right. If you measure in a straight line, like a crow flying, the two poles were not very far apart. But to walk from one to the other you would have to go all the way down to the fork and back up again. So the server measures distance <strong>along the path</strong>, the way a pilgrim would walk it. Two poles with numbers next to each other can be 3.0 km apart on foot!</p>
+<p>When Mini and Dadi were more than <strong>200 metres apart along the path</strong>, and stayed that way for <strong>30 seconds</strong> to make sure it was not a mistake, the screen lit up:</p>
+<blockquote>
+<p><strong>SEPARATION · family 0421</strong></p>
+</blockquote>
+<p>In the computer's practice runs, this happened a middle ("median") time of <strong>151 seconds</strong> after a family split up <em>(simulated)</em>.</p>
+<p>Why wait 30 seconds? Because sometimes a pole's message gets lost in the radio crowd. Then the server might think that Mini is still at the last pole while Dadi has moved on, and shout "separation!" when there isn't one. Waiting half a minute stops most of those false alarms. It does not stop all of them, so the designers say a separation alert should mean "<strong>go and look</strong>", not "<strong>emergency</strong>".</p>
+<h2 id="chapter-8-the-poles-box-of-512-ticks">Chapter 8. The pole's box of 512 ticks</h2>
+<p>How does a pole say "who is still here" in only 64 bytes, even when hundreds of people are under its roof?</p>
+<p>Imagine a sheet of paper with <strong>512 little boxes</strong> on it. (64 bytes are exactly 512 tiny on-off switches, called bits.) For every band the pole can hear, it uses two simple recipes to pick <strong>three boxes</strong>, and ticks them. Then it sends the whole sheet.</p>
+<p>When the server wants to know "is Mini still at pole 131?", it works out Mini's three boxes and looks. If even <strong>one</strong> of them is empty, Mini is <strong>definitely gone</strong>. If all three are ticked, she is <strong>probably still there</strong>.</p>
+<p>"Probably" because, with lots of people, other bands may have ticked Mini's three boxes by chance. With 50 bands at a pole this happens only about 1.6% of the time; with 100 bands, about 8.7% <em>(calculated)</em>. This clever sheet is called a <strong>Bloom filter</strong>. It can say "yes" by mistake but never "no" by mistake.</p>
+<p>The server uses it to notice when someone has walked away from a pole even if the "arrived" message from the next pole got lost. That is how it avoids many false alarms.</p>
+<h2 id="chapter-9-help-is-on-the-way">Chapter 9. Help is on the way</h2><figure class="ill"><svg viewBox="0 0 320 210" role="img" aria-label="A guard with a handheld radio walks toward the pole where the girl was last heard while the grandmother's tag shows her last pole.">
+        <rect width="320" height="210" rx="18" fill="url(#skyS)"/>
+        <g transform="translate(96 108)" fill="#FFF3DC"><path d="M-14 -16 h28 l-4 -8 h-20Z" fill="#7A1F22"/><circle r="12"/><path d="M-16 16 Q0 8 16 16 L22 70 L-22 70Z" fill="#3A5A8A"/><rect x="18" y="20" width="12" height="20" rx="3" fill="#2A0F1A" stroke="#FFB627"/></g>
+        <g class="walk"><path d="M136 124 h60" stroke="#FFB627" stroke-width="3" stroke-dasharray="4 6" stroke-linecap="round"/><path d="M196 116 l12 8 -12 8" fill="none" stroke="#FFB627" stroke-width="3" stroke-linecap="round"/></g>
+        <rect x="216" y="70" width="88" height="54" rx="10" fill="#2A0F1A" stroke="rgba(255,182,39,.5)"/>
+        <text x="260" y="92" text-anchor="middle" class="sfont">GO TO</text><text x="260" y="112" text-anchor="middle" class="sfont" style="fill:#FFB627;font-size:15px">POLE 131</text>
+        <g transform="translate(262 168)"><circle r="10" fill="#FFB627"/><path d="M-18 -6 q -5 6 0 12 M18 -6 q 5 6 0 12 M-24 -10 q -8 10 0 20 M24 -10 q 8 10 0 20" fill="none" stroke="#FFE3B0" stroke-width="2" class="buzz"/></g>
+      </svg></figure>
+<p>When the separation alert came up, three things happened.</p>
+<ol>
+<li><strong>The guards were told where to look.</strong> The server named the pole where Mini was last heard. In the practice runs, that pole was a median <strong>46 metres</strong> from where the walker really was <em>(simulated)</em>. Mostly that is because poles stand about 108 m apart on the tracks: you can only know someone is "near this pole".</li>
+<li><strong>The poles near Mini called her band.</strong> The server sent a short, signed <strong>wake message</strong> to the poles around Mini, and they broadcast it. When Mini's band heard it, it buzzed and flashed, so a guard nearby would notice the child whose wrist was buzzing. To save battery, though, the band only listens for a tiny moment every 4 seconds, so today this is slow: a median of about <strong>16 seconds</strong> <em>(calculated)</em>. The designers have written down how to make it faster, by having band and poles agree on exactly when to listen. That is future work.</li>
+<li><strong>Dadi's tag knew too.</strong> Dadi's tag also listens for Mini's band directly. If it misses the band several times in a row, it beeps by itself, without any network at all. (The designers found that the first version of this listened in windows that were too short and would have beeped by mistake almost all the time. They wrote that down honestly and are working on the fix.)</li>
+</ol>
+<h2 id="chapter-10-the-red-button">Chapter 10. The red button</h2>
+<p>Mini's band had one button. A grown-up had shown her: "If you are lost and scared, <strong>hold this button</strong>."</p>
+<p>Mini held it.</p>
+<p>Now the band changed. Instead of calling every 0.8 seconds, it called <strong>every 0.2 seconds</strong>, and it set the one sign that is never hidden: <strong>SOS</strong>. That is why the SOS sign is left unscrambled. The poles have no keys, so they cannot read the scrambled parts. But they can see the SOS sign, and when they see it, they <strong>drop everything else</strong> and send that message first.</p>
+<p>Several poles heard her at once. If they had all sent at exactly the same moment, their messages could have crashed into each other in the air. So each pole waits a tiny random moment, between 0 and 200 milliseconds, before sending.</p>
+<p>At the control room, the server checked the wax seal, the signature. It was really Mini's band. Up came the <strong>priority alarm</strong>.</p>
+<p>How fast? In the practice runs, a median of <strong>0.7 seconds</strong> from button to screen. With one pole sending, <strong>89%</strong> of alarms arrived within 4 seconds; when three poles heard the button, <strong>98.3%</strong> did <em>(simulated)</em>.</p>
+<p>What if a mischief-maker with a gadget tries sending hundreds of fake SOS messages to cause panic? Each one fails the seal check and is thrown away. And if a lot of fakes arrive at one pole, the control room gets a different alert: "<strong>someone is sending fake SOS messages near pole so-and-so</strong>".</p>
+<h2 id="chapter-11-together-again">Chapter 11. Together again</h2><figure class="ill"><svg viewBox="0 0 320 210" role="img" aria-label="Under a lit pole the grandmother and the girl hold each other, with a diya glowing beside them.">
+        <rect width="320" height="210" rx="18" fill="url(#skyS)"/>
+        <circle cx="160" cy="96" r="90" fill="url(#haloG)" opacity=".55"/>
+        <path d="M250 180 V60" stroke="#C9A89A" stroke-width="4"/><circle cx="250" cy="56" r="7" fill="#FFB627" class="blink"/>
+        <g transform="translate(140 104)" fill="#FFF3DC"><circle r="13"/><path d="M-15 17 Q0 9 15 17 L22 76 L-22 76Z"/></g>
+        <g transform="translate(176 126)" fill="#FFE3B0"><circle r="9"/><path d="M-10 12 Q0 6 10 12 L13 54 L-13 54Z"/><rect x="-16" y="22" width="7" height="5" rx="1.5" fill="#D7263D"/></g>
+        <path d="M156 132 Q166 140 170 136" stroke="#FFF3DC" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <g transform="translate(70 172)"><path d="M-14 0 Q0 12 14 0Z" fill="#C2602A"/><path d="M0 -16 C 5 -9 5 -4 0 0 C -5 -4 -5 -9 0 -16Z" fill="url(#flameg)" class="flick"/></g>
+        <rect y="180" width="320" height="30" fill="#3A0E1F"/>
+      </svg></figure>
+<p>A guard with a handheld screen walked to pole 131. There, under the lamp, was a small girl in a red thread holding a button, with tears on her face.</p>
+<p>"Are you Mini?" said the guard. "Your Dadi is looking for you."</p>
+<p>A few minutes later, Dadi came hurrying down the Himkoti track and around to the Sanjichhat side, and held Mini so tightly that Mini squeaked.</p>
+<p>Nobody had needed a phone. Nobody had needed the internet in the valley. And nobody listening along the path could have known that the jumbles of letters belonged to a lost little girl.</p>
+<h2 id="chapter-12-how-long-does-the-coin-last">Chapter 12. How long does the coin last?</h2>
+<p>"Will the band run out?" Mini asked on the way down.</p>
+<p>The battery is a coin cell about the size of a big button. In the model, with the long-range kind of Bluetooth, it lasts about <strong>12.8 months</strong> in warm weather and about <strong>9.0 months</strong> in the cold <em>(calculated)</em>. With the shorter-range kind, much longer. Cold makes batteries weak, so the designers also checked that the buzzer would not make the band switch itself off on a freezing night. They found it would, unless a small part called a capacitor is added, and they wrote that down too.</p>
+<h2 id="chapter-13-the-honest-part">Chapter 13. The honest part</h2>
+<p>This is the most important chapter.</p>
+<p><strong>Rakshasutra has not been built yet.</strong> It is a careful plan, with a computer model, a lot of maths and 144 automatic tests that check the code does what the plan says. But nobody has yet tied a band on a real child on a real mountain.</p>
+<p>The designers also did something brave. They wrote a first version of their plan, then <strong>checked their own numbers</strong> with open computer code that anyone can run. They found that some of their first numbers were wrong. They counted <strong>42</strong> numbers that could be checked, and they lit a lamp for each one. After four rounds of strict review, <strong>34</strong> of them are settled: they stand, or they have been corrected, or the design has been fixed. <strong>6</strong> are still waiting for a real measurement.</p>
+<p>The biggest question still open is a simple one: <strong>how far does a wristband's radio really reach under a steel roof, in a crowd?</strong> The model says about 174 m with the long-range radio, but that depends on things nobody has measured yet. Until someone stands under a real tin shed with a real band and measures it, that number is a careful guess.</p>
+<p>That is how good science works. You say what you know, how you know it, and what you don't know yet.</p>
+<h2 id="words-to-remember">Words to remember</h2>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>What it means in this story</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Wristband</strong></td>
+<td>The red band on Mini's wrist. It calls out a secret name.</td>
+</tr>
+<tr>
+<td><strong>Parent tag</strong></td>
+<td>The small tag on Dadi's bag that belongs with Mini's band.</td>
+</tr>
+<tr>
+<td><strong>Pole</strong></td>
+<td>A post along the path that listens for bands and passes messages on.</td>
+</tr>
+<tr>
+<td><strong>Bluetooth</strong></td>
+<td>Short-range radio, used between the band and the pole.</td>
+</tr>
+<tr>
+<td><strong>LoRa</strong></td>
+<td>Long-range, low-power radio, used between the pole and the hilltop gateway.</td>
+</tr>
+<tr>
+<td><strong>Gateway</strong></td>
+<td>A radio on a hilltop that collects pole messages for the control room.</td>
+</tr>
+<tr>
+<td><strong>Control room / server</strong></td>
+<td>The office and computer that know the keys and the map.</td>
+</tr>
+<tr>
+<td><strong>Secret key</strong></td>
+<td>Like a password only the band and the control room know.</td>
+</tr>
+<tr>
+<td><strong>Rolling ID</strong></td>
+<td>The secret name that changes every 15 minutes.</td>
+</tr>
+<tr>
+<td><strong>Signature (MIC)</strong></td>
+<td>The wax seal that proves a message really came from the band.</td>
+</tr>
+<tr>
+<td><strong>Bloom filter</strong></td>
+<td>The sheet of 512 boxes that says who is still near a pole.</td>
+</tr>
+<tr>
+<td><strong>SOS</strong></td>
+<td>The one sign left unscrambled, so poles can send it first.</td>
+</tr>
+<tr>
+<td><strong>Median</strong></td>
+<td>The middle value: half the practice runs were faster, half slower.</td>
+</tr>
+<tr>
+<td><strong>Calculated / simulated</strong></td>
+<td>Worked out with a formula / played out many times on a computer.</td>
+</tr>
+</tbody>
+</table>
+<p><em>Want to see it move? The <a href="./">website</a> has the story in pictures, and the <a href="explorer.html">explorer</a> lets you build a real signed message in your browser.</em></p>
+</article>
+<footer><div class="wrap"><p><strong>Rakshasutra</strong> · Raj Jha, independent researcher · code under the MIT licence, text under CC BY 4.0. A design study, not a safety system. Written from <code>journal/story.tmpl.md</code> by <code>demo/build_web.py</code>.</p></div></footer>
+<script>(function(){var b=document.getElementById("progress");addEventListener("scroll",function(){var h=document.documentElement;b.style.width=(100*h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight))+"%"},{passive:true})})();</script>
+</body></html>

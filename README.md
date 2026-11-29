@@ -36,6 +36,8 @@
 
 ## Why we started
 
+> **New here?** Read [the story](journal/STORY.md), the whole design told so a child can follow it, or [the guide](journal/GUIDE.md), the same design explained formally in plain language. Both are also [on the website](https://0xr4j.github.io/rakshasutra/story.html), with pictures.
+
 A family walks a crowded mountain path to a shrine. A child lets go of a hand. Phones are in a locker at the top of the hill, the network is down in the valley, and the path forks twice. The cards issued at the gate say that the child entered, and nothing more.
 
 Four ordinary facts about such a route defeat the trackers you can buy: no usable cellular network, passive RFID cards that are seen only at gates, long steel rain shelters that block radio, and phone-free zones near the sanctum. Rakshasutra, named after the protective thread tied on a wrist, turns the problem round. A coin-cell wristband only announces itself over Bluetooth, with an identity that changes every 15 minutes and a signature the server can check. Poles that already stand along the shelters listen, filter what they hear, and forward it over LoRaWAN.

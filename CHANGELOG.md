@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026.11-r3.4: the journal, and more to see
+
+- **Journal:** two new documents in `journal/`, written from templates with every number filled from
+  `generated/numbers.json`. [The story](journal/STORY.md) tells the whole design as a story a child can follow;
+  [the guide](journal/GUIDE.md) explains it formally in plain language, part by part, with a results table, what is
+  not known, and a glossary. Both are also web pages (`docs/story.html`, `docs/guide.html`); the story carries the
+  site's six illustrations.
+- **Website:** four new visuals. An illustrated story strip of one separation; an elevation profile of the route
+  drawn from `data/poles.csv`, with each pole lighting as a band climbs; a side-by-side view of what a stranger hears
+  and what the control room resolves, computed with real AES-CMAC; an interactive 512-bit Bloom filter using the
+  firmware's hashes; and an SOS timeline.
+- **Explorer:** restyled to match the site, with a 96-slot day dial for the frame, eight LoRa channels drawn as
+  lanes where overlapping frames turn red, a coin cell and a voltage scale for the cold buzzer, and a top view of
+  the track for the range.
+- Nothing in the model, the results or the papers changed.
+
 ## 2026.11-r3.3: fourth review and a new website
 
 Changes made in response to a fourth review ([review](review/fourth-review.md),

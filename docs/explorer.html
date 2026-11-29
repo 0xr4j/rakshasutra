@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rakshasutra Explorer</title>
 <meta name="description" content="Build a signed Rakshasutra frame, crowd a LoRaWAN gateway cell, fill a Bloom filter and drain a wristband battery, in your browser. The same formulas as the Python reference.">
-<meta name="theme-color" content="#F6F1E7">
+<meta name="theme-color" content="#14081A">
 <meta property="og:title" content="Rakshasutra Explorer"><meta property="og:image" content="https://0xr4j.github.io/rakshasutra/img/og-card.png">
 <link rel="icon" href="rs-icon.svg" type="image/svg+xml"><link rel="icon" href="rs-icon-32.png" sizes="32x32" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#F6F1E7;--paper2:#EDE6D6;--ink:#171A2B;--muted:#626880;--red:#C0271D;--rule:#D9D2C2;--night:#14172A;--cream:#F6F1E7;
 --serif:"Fraunces",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
@@ -40,77 +40,133 @@ footer p{max-width:none}
 @media (max-width:640px){body{font-size:16px}section{padding:64px 0}nav .wrap{gap:14px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 
-header{padding:54px 0 26px}header h1{font-size:clamp(36px,5.6vw,60px)}header p{margin-top:16px;color:#33384F;font-size:18px}
-.panel{border-top:1.5px solid var(--ink);padding:34px 0 46px;display:grid;grid-template-columns:minmax(240px,330px) 1fr;gap:28px 48px}
-@media (max-width:820px){.panel{grid-template-columns:1fr}}
-.panel h2{font-size:28px;margin-bottom:10px}.panel .why{font-size:15.5px;color:#3A3F55}
-.ctl{display:grid;gap:16px;margin-top:20px}
-label{display:grid;gap:6px;font:500 13px var(--mono);color:var(--muted)}label output{color:var(--ink);float:right}
+/* ---------- the explorer at night */
+:root{--paper:#12061A;--paper2:rgba(255,243,220,.07);--ink:#FFF3DC;--muted:#C3A79B;--red:#FF8A1F;--rule:rgba(255,182,39,.18);
+--sindoor:#D7263D;--saffron:#FF8A1F;--marigold:#FFB627;--cream2:#FFF3DC;--deva:"Tiro Devanagari Hindi",serif}
+body{background:radial-gradient(120% 60% at 20% 0%,#3B1230 0%,#1E0A1E 40%,#12061A 100%) fixed;color:var(--ink)}
+nav{background:rgba(18,6,26,.7)}nav .knot{border-color:var(--marigold)}nav a:hover{color:var(--marigold)}
+a:hover{color:var(--marigold)}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--sindoor),var(--saffron),var(--marigold));z-index:20;box-shadow:0 0 12px rgba(255,138,31,.8)}
+header{position:relative;overflow:hidden;padding:70px 0 40px;isolation:isolate}
+header .deva{position:absolute;right:-2vw;top:8px;font:400 clamp(90px,15vw,220px)/1 var(--deva);color:transparent;-webkit-text-stroke:1px rgba(255,182,39,.16);z-index:-1;white-space:nowrap;user-select:none}
+header svg.hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:140px;z-index:-1;opacity:.9}
+header h1{font-size:clamp(40px,6vw,72px);letter-spacing:-.03em;max-width:13ch;text-shadow:0 4px 40px rgba(0,0,0,.45)}
+header h1 em{color:var(--marigold);font-weight:400}
+header p{margin-top:18px;color:#E3CBC0;font-size:18px}
+.eyebrow{color:var(--marigold)}
+.jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.jump a{display:inline-flex;align-items:center;gap:9px;font:500 13px var(--mono);text-decoration:none;color:#F3DDD0;padding:9px 15px;border-radius:40px;border:1px solid rgba(255,182,39,.35);background:rgba(255,182,39,.07);transition:background .2s,transform .2s}
+.jump a b{color:var(--marigold);font-weight:500}.jump a:hover{background:rgba(255,182,39,.18);transform:translateY(-2px);color:#fff}
+main{padding-bottom:60px}
+.panel{position:relative;margin:26px 0;border-radius:26px;padding:34px 30px 30px;display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:28px 44px;
+  background:linear-gradient(160deg,rgba(255,243,220,.07),rgba(255,243,220,.02));border:1px solid rgba(255,182,39,.18);box-shadow:0 40px 80px -50px rgba(0,0,0,.9);scroll-margin-top:80px}
+.panel::before{content:attr(data-n);position:absolute;top:-16px;left:26px;font:600 13px var(--mono);letter-spacing:.1em;color:#2A0F1A;background:linear-gradient(135deg,var(--marigold),var(--saffron));padding:6px 12px;border-radius:30px;box-shadow:0 8px 20px -8px rgba(255,138,31,.9)}
+@media (max-width:820px){.panel{grid-template-columns:1fr;padding:30px 18px 22px}}
+.panel h2{font-size:30px;margin-bottom:10px;color:var(--cream2)}.panel .why{font-size:15.5px;color:#D6C3BD}
+.ctl{display:grid;gap:18px;margin-top:22px}
+label{display:grid;gap:8px;font:500 13px var(--mono);color:var(--muted)}label output{color:var(--marigold);float:right}
 label span{display:flex;justify-content:space-between;gap:10px}
-input[type=range]{width:100%;accent-color:var(--red);height:28px;margin:0}
-input[type=text]{font:15px var(--mono);padding:9px 10px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);width:100%;border-radius:2px}
-.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:2px;overflow:hidden;flex-wrap:wrap}
-.seg button{font:500 13px var(--mono);padding:8px 12px;border:0;background:transparent;color:var(--ink);cursor:pointer;min-height:38px}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:7px;border-radius:6px;margin:8px 0;background:linear-gradient(90deg,var(--sindoor),var(--saffron) var(--p,50%),rgba(255,243,220,.14) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#FFE3B0 30%,var(--marigold) 70%);border:3px solid #fff;box-shadow:0 0 0 2px var(--saffron),0 4px 14px rgba(215,38,61,.5);cursor:grab}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--marigold);border:3px solid #fff;cursor:grab}
+input[type=text]{font:15px var(--mono);padding:10px 12px;border:1px solid rgba(255,182,39,.35);background:rgba(0,0,0,.25);color:var(--cream2);width:100%;border-radius:10px}
+.seg{display:inline-flex;padding:4px;border-radius:40px;background:rgba(255,243,220,.06);border:1px solid rgba(255,182,39,.25);flex-wrap:wrap;justify-self:start}
+.seg button{font:500 13px var(--mono);padding:8px 14px;border:0;border-radius:40px;background:transparent;color:#E3CBC0;cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:linear-gradient(135deg,var(--marigold),var(--saffron));color:#2A0F1A;box-shadow:0 6px 18px -6px rgba(255,138,31,.8)}
 .out{min-width:0}
-.bytes{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px}
-.bytes b{font:500 clamp(10px,1.5vw,15px) var(--mono);background:#fff;border:1px solid var(--ink);padding:10px 0;text-align:center}
-.bytes b.id,.bytes b.mic{background:var(--ink);color:var(--paper)}.bytes b.sos{background:var(--red);border-color:var(--red);color:#fff}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin-top:18px;font:14px var(--mono)}.kv dt{color:var(--muted)}.kv dd{margin:0;word-break:break-all}
+.bytes{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px}
+.bytes b{font:500 clamp(10px,1.5vw,15px) var(--mono);background:rgba(255,255,255,.05);border:1px solid rgba(255,243,220,.14);border-radius:9px;padding:12px 0;text-align:center;transition:background .45s,box-shadow .45s,transform .45s}
+.bytes b.co{color:#B89C90}.bytes b.hd{color:var(--marigold);border-color:rgba(255,182,39,.45)}.bytes b.id{background:rgba(255,182,39,.12);border-color:rgba(255,182,39,.5);color:#FFE3B0}
+.bytes b.nc{color:#8DF0C8;border-color:rgba(141,240,200,.4)}.bytes b.se{color:#E7C2FF;border-color:rgba(231,194,255,.4)}.bytes b.mic{background:rgba(215,38,61,.2);border-color:rgba(255,107,107,.55);color:#FFD0D0}
+.bytes b.sos{background:var(--sindoor);border-color:#FF6B6B;color:#fff;box-shadow:0 0 22px rgba(215,38,61,.9);animation:sosb 1s infinite}
+@keyframes sosb{50%{box-shadow:0 0 6px rgba(215,38,61,.4)}}
+.bytes b.flip{background:var(--marigold);color:#2A0F1A;box-shadow:0 0 22px rgba(255,182,39,.9);transform:translateY(-3px)}
+.blegend{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px;font:500 10.5px var(--mono);color:#B89C90;margin-top:8px}
+.blegend span{border-top:2px solid currentColor;padding-top:6px;line-height:1.3}
+.blegend .l-hd,.blegend .l-id{color:var(--marigold)}.blegend .l-nc{color:#8DF0C8}.blegend .l-se{color:#E7C2FF}.blegend .l-mic{color:#FF8C8C}
+@media (max-width:640px){.blegend{font-size:8.5px}.bytes b{padding:8px 0;border-radius:5px}}
+.framewrap{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:24px;align-items:center}
+@media (max-width:640px){.framewrap{grid-template-columns:1fr}}
+.dial svg{width:150px;height:150px;display:block;margin:0 auto}.dial text{font:500 11px var(--mono);fill:#C3A79B}
+.dial .tick{stroke:rgba(255,243,220,.2);stroke-width:2}.dial .tick.on{stroke:var(--marigold);stroke-width:4}.dial .past{stroke:rgba(255,138,31,.45)}
+.dial .hand{stroke:var(--sindoor);stroke-width:3;stroke-linecap:round;transition:transform .4s cubic-bezier(.2,.7,.2,1);transform-origin:75px 75px}
+.dial .big2{font:500 18px var(--serif);fill:var(--cream2)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin-top:18px;font:14px var(--mono)}.kv dt{color:var(--muted)}.kv dd{margin:0;word-break:break-all;color:var(--cream2)}
+.air{width:100%;height:190px;display:block;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid rgba(255,182,39,.14);margin-bottom:18px}
+.airkey{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 12px var(--mono);color:#C3A79B;margin:-8px 0 16px}
+.airkey i{display:inline-block;width:16px;height:8px;border-radius:3px;margin-right:6px;vertical-align:0}
 .bars{display:grid;gap:12px}
-.bar{display:grid;grid-template-columns:minmax(120px,200px) 1fr 62px;gap:12px;align-items:center;font-size:14.5px}
-.bar .t{height:20px;background:var(--paper2);position:relative;border-radius:0 3px 3px 0;overflow:hidden}
-.bar .t i{position:absolute;inset:0 auto 0 0;border-radius:0 3px 3px 0;transition:width .25s}
-.bar .n{font:500 14px var(--mono);text-align:right}
+.bar{display:grid;grid-template-columns:minmax(120px,220px) 1fr 62px;gap:12px;align-items:center;font-size:14.5px;color:#EBD8CE}
+.bar .t{height:16px;background:rgba(255,255,255,.07);position:relative;border-radius:10px;overflow:hidden}
+.bar .t i{position:absolute;inset:0 auto 0 0;border-radius:10px;transition:width .35s}
+.bar .n{font:500 14px var(--mono);text-align:right;color:var(--cream2)}
 .note{font-size:14px;color:var(--muted);margin-top:16px;max-width:64ch}
-.big{font:520 clamp(40px,6vw,64px)/1 var(--serif);letter-spacing:-.02em}.big small{font-size:.4em;font-weight:400;margin-left:4px}
+.big{font:400 clamp(44px,6vw,68px)/1 var(--serif);letter-spacing:-.03em;color:var(--cream2)}.big small{font-size:.38em;margin-left:5px;color:var(--marigold)}
 .pair{display:flex;flex-wrap:wrap;gap:22px 48px;align-items:flex-end}.pair div p{font-size:14px;color:var(--muted);margin:6px 0 0}
-.grid512{display:grid;grid-template-columns:repeat(32,1fr);gap:1px;max-width:420px;margin-top:18px}
-.grid512 i{aspect-ratio:1;background:var(--paper2)}.grid512 i.on{background:var(--ink)}
-.state{display:inline-block;font:500 13px var(--mono);padding:3px 9px;border-radius:3px;border:1.5px solid}
-.state.ok{color:#0B6B62;border-color:#0B6B62}.state.bad{color:var(--red);border-color:var(--red)}
-.rangebar{height:34px;background:var(--paper2);position:relative;margin-top:18px}
-.rangebar i{position:absolute;inset:0 auto 0 0;background:var(--red);transition:width .25s}
-.rangebar em{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dashed var(--ink)}
-.axis{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--muted);margin-top:6px}
+.grid512{display:grid;grid-template-columns:repeat(32,1fr);gap:2px;max-width:480px;margin-top:20px}
+.grid512 i{aspect-ratio:1;background:rgba(255,243,220,.07);border-radius:2px;transition:background .25s,box-shadow .25s}.grid512 i.on{background:var(--saffron);box-shadow:0 0 6px rgba(255,138,31,.6)}
+.state{display:inline-block;font:500 13px var(--mono);padding:3px 10px;border-radius:30px;border:1.5px solid}
+.state.ok{color:#8DF0C8;border-color:#8DF0C8}.state.bad{color:#FF6B6B;border-color:#FF6B6B;box-shadow:0 0 14px rgba(255,107,107,.5)}
+.cell{display:grid;grid-template-columns:110px 1fr;gap:22px;align-items:center;margin-top:22px}
+.cell svg{width:110px;height:auto;display:block}.cell .lvl{transition:height .5s,y .5s,fill .5s}
+.volt{position:relative;height:12px;border-radius:8px;background:linear-gradient(90deg,#7A1F22 0%,#D7263D 13%,#FF8A1F 30%,#8DF0C8 100%)}
+.volt b{position:absolute;top:-6px;width:4px;height:24px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 10px #fff;transition:left .4s}
+.volt em{position:absolute;top:-8px;bottom:-8px;border-left:2px dashed #fff;left:13.3%}
+.vaxis{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--muted);margin-top:8px}
+.topview{width:100%;height:auto;display:block;margin-top:18px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid rgba(255,182,39,.14)}
+.topview text{font:500 11px var(--mono);fill:#C3A79B}.topview .cov{fill:url(#covG);stroke:var(--marigold);stroke-width:1.5;transition:r .35s}
+.topview .pl{fill:#1A0A1E;stroke:#C9A89A;stroke-width:1.5}.topview .pl.ok{fill:var(--marigold);stroke:#fff}
+.topview .wave{fill:none;stroke:#FFE3B0;stroke-width:1.5;animation:tw 2.4s ease-out infinite;transform-origin:60px 90px}
+@keyframes tw{0%{opacity:.8;transform:scale(.2)}100%{opacity:0;transform:scale(1.4)}}
+footer{border-top:1px solid var(--rule);color:#B89C90}footer code{color:#E3CBC0}
 </style>
 </head>
 <body>
+<div class="progress" id="progress"></div>
 <nav><div class="wrap">
   <a class="brand" href="./"><span class="knot"></span>Rakshasutra</a>
   <div class="links"><a href="./">Home</a><a href="explorer.html" aria-current="page">Explorer</a><a href="audit.html">Audit</a>
   <a href="A-Thread-Through-the-Crowd-Rakshasutra.pdf">Book</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div>
 </div></nav>
-<header><div class="wrap">
-  <span class="eyebrow">Explorer</span>
-  <h1>Move a slider. Watch the design bend.</h1>
+<header>
+  <span class="deva" aria-hidden="true">रक्षासूत्र</span>
+  <svg class="hills" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true"><path fill="#2A0E26" d="M0 110 L160 70 L300 96 L460 40 L560 78 L700 22 L760 50 L840 34 L980 84 L1120 52 L1260 90 L1440 64 L1440 140 L0 140Z"/><path fill="#1A0818" d="M0 128 L220 104 L420 124 L640 100 L900 130 L1180 108 L1440 124 L1440 140 L0 140Z"/><g fill="#FFD27A"><circle cx="700" cy="22" r="3"/><circle cx="560" cy="78" r="1.6"/><circle cx="840" cy="34" r="1.6"/><circle cx="460" cy="40" r="1.6"/><circle cx="1120" cy="52" r="1.6"/></g></svg>
+  <div class="wrap">
+  <span class="eyebrow">Explorer · five live instruments</span>
+  <h1>Move a slider. <em>Watch the design bend.</em></h1>
   <p>Five parts of Rakshasutra, computed in your browser by the same formulas as the Python reference; a test keeps the two in step. Everything here is calculated. Nothing has been measured.</p>
+  <div class="jump"><a href="#x-frame"><b>01</b>The signed frame</a><a href="#x-cell"><b>02</b>A cell in a surge</a><a href="#x-bloom"><b>03</b>The heartbeat</a><a href="#x-power"><b>04</b>Battery</a><a href="#x-range"><b>05</b>Range</a></div>
 </div></header>
 <main class="wrap">
 
-<section class="panel" style="padding-top:34px">
+<section class="panel" id="x-frame" data-n="01 · FRAME">
   <div><h2>The signed frame</h2><p class="why">Fifteen bytes, built with real AES-CMAC. Change the slot and every field changes: the slot number itself is never sent. Press SOS and the one clear bit a pole needs is set, while the sealed status and the signature change completely.</p>
     <div class="ctl">
       <label>Tag key, 16 bytes in hex (a demonstration key; never type a real one into a web page)<input type="text" id="fKey" value="000102030405060708090a0b0c0d0e0f" maxlength="32" spellcheck="false" autocomplete="off"></label>
       <label><span>Slot counter <output id="fSlotO"></output></span><input type="range" id="fSlot" min="0" max="96" value="17"></label>
       <div class="seg" role="group" aria-label="SOS"><button id="fSosOff" aria-pressed="true">Button idle</button><button id="fSosOn" aria-pressed="false">SOS pressed</button></div>
     </div></div>
-  <div class="out"><div class="bytes" id="fBytes"></div>
+  <div class="out"><div class="framewrap"><div><div class="bytes" id="fBytes"></div>
+    <div class="blegend" aria-hidden="true"><span style="grid-column:span 2">company</span><span class="l-hd">hdr</span><span class="l-id" style="grid-column:span 4">rolling ID</span><span class="l-nc" style="grid-column:span 2">nonce</span><span class="l-se" style="grid-column:span 2">sealed</span><span class="l-mic" style="grid-column:span 4">signature (MIC)</span></div></div>
+    <div class="dial"><svg viewBox="0 0 150 150" aria-hidden="true"><g id="fTicks"></g><line class="hand" id="fHand" x1="75" y1="75" x2="75" y2="22"/><circle cx="75" cy="75" r="5" fill="#D7263D"/><text class="big2" id="fDialT" x="75" y="104" text-anchor="middle"></text><text x="75" y="118" text-anchor="middle">96 slots a day</text></svg></div></div>
     <dl class="kv"><dt>Rolling ID</dt><dd id="fId"></dd><dt>Radio address</dt><dd id="fMac"></dd><dt>MIC</dt><dd id="fMic"></dd><dt>Time since power-on</dt><dd id="fAge"></dd></dl>
-    <p class="note">Dark cells are AES-CMAC output. A listener without the key sees them as random and cannot link one slot to the next.</p></div>
+    <p class="note">The gold, green, violet and red cells are AES-CMAC output. A listener without the key sees them as random and cannot link one slot to the next.</p></div>
 </section>
 
-<section class="panel">
+<section class="panel" id="x-cell" data-n="02 · CAPACITY">
   <div><h2>A gateway cell in a surge</h2><p class="why">Every report costs LoRa airtime on eight shared channels. Crowd the cell and see which design keeps its frames.</p>
     <div class="ctl">
       <label><span>Wristbands in the cell <output id="cTagsO"></output></span><input type="range" id="cTags" min="100" max="5000" step="100" value="3000"></label>
       <label><span>Poles served by the gateway <output id="cPolesO"></output></span><input type="range" id="cPoles" min="20" max="80" step="1" value="60"></label>
     </div></div>
-  <div class="out"><div class="bars" id="cBars"></div>
+  <div class="out"><canvas class="air" id="cAir" aria-label="Eight LoRa channels as lanes; frames slide past and overlapping frames turn red"></canvas>
+    <div class="airkey"><span><i style="background:#FFB627"></i>a frame that gets through</span><span><i style="background:#FF4D5E"></i>two frames overlap: both lost</span><span id="cAirLab"></span></div>
+    <div class="seg" role="group" aria-label="Design shown in the lanes" id="cPick" style="margin-bottom:18px"><button data-d="0" aria-pressed="false">Single</button><button data-d="1" aria-pressed="false">Batched</button><button data-d="2" aria-pressed="false">As specified</button><button data-d="3" aria-pressed="true">Revised</button></div>
+    <div class="bars" id="cBars"></div>
     <p class="note" id="cNote"></p></div>
 </section>
 
-<section class="panel">
+<section class="panel" id="x-bloom" data-n="03 · HEARTBEAT">
   <div><h2>The 64-byte heartbeat</h2><p class="why">A pole says who is present with 512 bits and three probes per wristband. It never misses someone who is there. As it fills, it starts to say yes for people who are not.</p>
     <div class="ctl"><label><span>Wristbands at the pole <output id="bTagsO"></output></span><input type="range" id="bTags" min="0" max="400" step="5" value="50"></label></div></div>
   <div class="out"><div class="pair"><div><div class="big" id="bFpr"></div><p>false positives</p></div><div><div class="big" id="bFill"></div><p>of the 512 bits set</p></div></div>
@@ -118,7 +174,7 @@ input[type=text]{font:15px var(--mono);padding:9px 10px;border:1.5px solid var(-
     <p class="note">The server only asks a heartbeat about wristbands it already places at that pole, so false positives stay rare in use. Hub poles are on fibre and can send a larger filter.</p></div>
 </section>
 
-<section class="panel">
+<section class="panel" id="x-power" data-n="04 · POWER">
   <div><h2>Battery, and the cold buzzer</h2><p class="why">Coded PHY buys range and pays in airtime. And at −5 °C a coin cell's internal resistance turns a 32 mA buzzer pulse into a brown-out unless the capacitor is large enough.</p>
     <div class="ctl">
       <div class="seg" role="group" aria-label="PHY"><button data-phy="table" aria-pressed="false">1M PHY</button><button data-phy="coded" aria-pressed="true">Coded PHY</button></div>
@@ -128,10 +184,14 @@ input[type=text]{font:15px var(--mono);padding:9px 10px;border:1.5px solid var(-
       <label><span>Buzzer and LED pulse <output id="pMaO"></output></span><input type="range" id="pMa" min="5" max="40" step="1" value="32"></label>
     </div></div>
   <div class="out"><div class="pair"><div><div class="big" id="pLife"></div><p id="pUa"></p></div><div><div class="big" id="pV"></div><p>lowest supply in a 100 ms pulse at −5 °C <span class="state" id="pState"></span></p></div></div>
+    <div class="cell"><svg viewBox="0 0 110 130" aria-hidden="true"><defs><linearGradient id="cellG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB627"/><stop offset="1" stop-color="#D7263D"/></linearGradient></defs>
+      <rect x="10" y="14" width="90" height="110" rx="14" fill="rgba(255,243,220,.06)" stroke="#C9A89A" stroke-width="2"/><rect x="38" y="4" width="34" height="12" rx="4" fill="#C9A89A"/>
+      <rect class="lvl" id="pLvl" x="16" y="120" width="78" height="0" rx="9" fill="url(#cellG)"/><text x="55" y="76" text-anchor="middle" style="font:600 15px var(--serif);fill:#fff" id="pLvlT"></text></svg>
+      <div><div class="volt"><em title="1.70 V reset"></em><b id="pVb"></b></div><div class="vaxis"><span>1.5 V</span><span>1.70 V: chip resets</span><span>3.0 V</span></div></div></div>
     <p class="note">Currents are the white paper's design values for a 620 mAh CR2450. The chip resets below 1.70 V.</p></div>
 </section>
 
-<section class="panel">
+<section class="panel" id="x-range" data-n="05 · RANGE">
   <div><h2>Range under the roof</h2><p class="why">The paper's path-loss model: 40.2 dB at one metre, exponent 2.15, 4.2 dB of shadowing. The bar is the distance at which 98% of frames still clear the receiver's sensitivity.</p>
     <div class="ctl">
       <div class="seg" role="group" aria-label="PHY for range"><button data-sens="-96" aria-pressed="false">1M PHY</button><button data-sens="-103" aria-pressed="true">Coded PHY</button></div>
@@ -140,8 +200,10 @@ input[type=text]{font:15px var(--mono);padding:9px 10px;border:1.5px solid var(-
       <label><span>Body loss in the crowd <output id="lBodyO"></output></span><input type="range" id="lBody" min="0" max="24" step="1" value="14"></label>
     </div></div>
   <div class="out"><div class="big" id="lRange"></div>
-    <div class="rangebar"><i id="lBar"></i><em style="left:36%" title="pole spacing"></em></div>
-    <div class="axis"><span>0</span><span>108 m: pole spacing on the tracks</span><span>300 m</span></div>
+    <svg class="topview" viewBox="0 0 620 180" aria-hidden="true"><defs><radialGradient id="covG"><stop offset="0" stop-color="#FFB627" stop-opacity=".35"/><stop offset="1" stop-color="#FF8A1F" stop-opacity=".06"/></radialGradient></defs>
+      <path d="M0 90 H620" stroke="#5A1A2A" stroke-width="26"/><path d="M0 90 H620" stroke="#FF8A1F" stroke-width="1.5" stroke-dasharray="3 8"/>
+      <circle class="cov" id="lCov" cx="60" cy="90" r="40"/><circle class="wave" cx="60" cy="90" r="40"/>
+      <g id="lPoles"></g><text x="60" y="140" text-anchor="middle">wristband</text><text x="610" y="22" text-anchor="end">poles every 108 m on the tracks · 1 px = 0.6 m</text></svg>
     <p class="note" id="lNote"></p></div>
 </section>
 </main>
@@ -299,20 +361,41 @@ input[type=text]{font:15px var(--mono);padding:9px 10px;border:1.5px solid var(-
   var sos=false;
   function frame(){var hexs=$('fKey').value.replace(/[^0-9a-fA-F]/g,'');if(hexs.length!==32){$('fBytes').innerHTML='';$('fId').textContent='the key must be 32 hex digits';$('fMac').textContent=$('fMic').textContent=$('fAge').textContent='';return}
     var key=RS.unhex(hexs),c=+$('fSlot').value,f=RS.buildFrame(key,c,sos?1:0,150,0);$('fSlotO').textContent=c;
-    $('fBytes').innerHTML=Array.from(f,function(b,i){var k=i>=3&&i<=6?'id':i>=11?'mic':(i===2&&sos?'sos':'');return '<b class="'+k+'">'+b.toString(16).padStart(2,'0')+'</b>'}).join('');
+    var old=$('fBytes').textContent;$('fBytes').innerHTML=Array.from(f,function(b,i){var k=i<2?'co':i===2?(sos?'sos':'hd'):i<7?'id':i<9?'nc':i<11?'se':'mic';return '<b class="'+k+'">'+b.toString(16).padStart(2,'0')+'</b>'}).join('');
+    if(old)Array.from($('fBytes').children).forEach(function(e,i){if(old.substr(2*i,2)!==e.textContent&&e.className!=='sos'){e.classList.add('flip');setTimeout(function(){e.classList.remove('flip')},500+30*i)}});
+    $('fHand').style.transform='rotate('+(360*(c%96)/96)+'deg)';$('fDialT').textContent=String(Math.floor((c%96)/4)).padStart(2,'0')+':'+String(15*(c%4)).padStart(2,'0');
+    Array.from($('fTicks').children).forEach(function(e,i){e.setAttribute('class','tick'+(i===c%96?' on':i<c%96?' past':''))});
     $('fId').textContent=RS.hex(f.slice(3,7));$('fMic').textContent=RS.hex(f.slice(11));
     $('fMac').textContent=Array.from(RS.macAddress(key,c),function(x){return x.toString(16).padStart(2,'0')}).join(':');
     $('fAge').textContent=(c*15>=60?Math.floor(c/4)+' h ':'')+(c*15%60)+' min'}
+  (function(){var g=$('fTicks'),h='';for(var i=0;i<96;i++){var a=2*Math.PI*i/96,r1=i%4?62:56,r2=68;h+='<line class="tick" x1="'+(75+r1*Math.sin(a)).toFixed(1)+'" y1="'+(75-r1*Math.cos(a)).toFixed(1)+'" x2="'+(75+r2*Math.sin(a)).toFixed(1)+'" y2="'+(75-r2*Math.cos(a)).toFixed(1)+'"/>'}g.innerHTML=h})();
   $('fKey').addEventListener('input',frame);$('fSlot').addEventListener('input',frame);
   $('fSosOn').addEventListener('click',function(){sos=true;$('fSosOn').setAttribute('aria-pressed',true);$('fSosOff').setAttribute('aria-pressed',false);frame()});
   $('fSosOff').addEventListener('click',function(){sos=false;$('fSosOff').setAttribute('aria-pressed',true);$('fSosOn').setAttribute('aria-pressed',false);frame()});
   // ---- capacity
-  var DES=[['single','Single-event arrivals','#B8860B',true],['batch','15 s batching','#2F4B9A',true],['rakshasutra','Rakshasutra, as specified','#C0271D',true],['rakshasutra','Rakshasutra, no departure lists','#0E8F84',false]];
+  var DES=[['single','Single-event arrivals','#B89C90',true],['batch','15 s batching','#E7C2FF',true],['rakshasutra','Rakshasutra, as specified','#FF8A1F',true],['rakshasutra','Rakshasutra, no departure lists','#8DF0C8',false]],pick=3,airG=0;
   function cap(){var n=+$('cTags').value,k=+$('cPoles').value;$('cTagsO').textContent=n.toLocaleString();$('cPolesO').textContent=k;
     var rows=DES.map(function(d){return RS.cellLoad(d[0],n,k,d[3])});
     $('cBars').innerHTML=DES.map(function(d,i){var l=rows[i].loss;return '<div class="bar"><span>'+d[1]+'</span><span class="t"><i style="width:'+Math.min(100,100*l)+'%;background:'+d[2]+'"></i></span><span class="n">'+pct(l)+'</span></div>'}).join('');
+    airG=rows[pick].load;$('cAirLab').textContent=DES[pick][1]+': load '+airG.toFixed(2)+' per channel';
     var raw=RS.cellLoad('raw',n,k);
     $('cNote').textContent='Frames lost to collisions (pure ALOHA, no capture). Channel load: '+rows.map(function(r){return pct(r.load)}).join(' · ')+'. Forwarding every ping raw would load the channels to '+pct(raw.load,0)+' and lose '+pct(raw.loss,0)+'.'}
+  seg('#cPick button',function(b){pick=+b.dataset.d;cap()});
+  // the air: eight lanes, frames as bars; any two that overlap on a lane are both lost
+  (function(){var cv=$('cAir'),cx=cv.getContext('2d'),lanes=[],T=0,last=0,still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function size(){var r=window.devicePixelRatio||1;cv.width=cv.offsetWidth*r;cv.height=cv.offsetHeight*r}size();window.addEventListener('resize',size);
+    for(var i=0;i<8;i++)lanes.push([]);
+    function draw(t){var dt=Math.min(64,t-last||16);last=t;var r=window.devicePixelRatio||1,W=cv.width,H=cv.height,L=46*r,v=0.06*r*dt,lh=H/8;
+      cx.clearRect(0,0,W,H);
+      lanes.forEach(function(ln,i){var y=i*lh;cx.fillStyle=i%2?'rgba(255,243,220,.025)':'rgba(255,243,220,.05)';cx.fillRect(0,y,W,lh);
+        cx.fillStyle='rgba(195,167,155,.6)';cx.font=(10*r)+'px IBM Plex Mono, monospace';cx.fillText('ch '+(i+1),6*r,y+lh/2+3*r);
+        if(Math.random()<airG*v/L)ln.push({x:W,len:L*(0.6+0.8*Math.random())});
+        ln.forEach(function(p){p.x-=v});while(ln.length&&ln[0].x+ln[0].len<0)ln.shift();
+        ln.forEach(function(p,j){var hit=ln.some(function(q,k){return k!==j&&q.x<p.x+p.len&&p.x<q.x+q.len});
+          cx.fillStyle=hit?'#FF4D5E':'#FFB627';cx.shadowColor=cx.fillStyle;cx.shadowBlur=hit?12*r:6*r;
+          var x=Math.max(46*r,p.x);if(p.x+p.len>46*r){cx.beginPath();cx.roundRect?cx.roundRect(x,y+lh*.25,p.x+p.len-x,lh*.5,4*r):cx.rect(x,y+lh*.25,p.x+p.len-x,lh*.5);cx.fill()}cx.shadowBlur=0})});
+      if(!still)requestAnimationFrame(draw)}
+    if(still){for(var s=0;s<400;s++)draw(s*16)}else requestAnimationFrame(draw)})();
   $('cTags').addEventListener('input',cap);$('cPoles').addEventListener('input',cap);
   // ---- bloom (a fixed pseudo-random stream of identifiers, so the picture is stable)
   var grid=$('bGrid');for(var i=0;i<512;i++)grid.appendChild(document.createElement('i'));
@@ -330,6 +413,8 @@ input[type=text]{font:15px var(--mono);padding:9px 10px;border:1.5px solid var(-
     $('pHoursO').textContent=h+' h';$('pCapO').textContent=c+' µF';$('pMaO').textContent=ma+' mA';
     $('pLife').innerHTML=r.months.toFixed(1)+'<small>months</small>';$('pUa').textContent='on one cell, at '+r.ua.toFixed(1)+' µA while on the trek';
     var v=RS.pulseVmin(c,ma,100,400);$('pV').innerHTML=v.toFixed(2)+'<small>V</small>';
+    var lv=Math.min(1,r.months/50),hh=100*lv;$('pLvl').setAttribute('y',120-hh);$('pLvl').setAttribute('height',hh);$('pLvlT').textContent=r.months.toFixed(0)+' mo';
+    $('pVb').style.left=Math.max(0,Math.min(100,100*(v-1.5)/1.5))+'%';
     var s=$('pState');s.textContent=v<1.7?'brown-out':'holds';s.className='state '+(v<1.7?'bad':'ok')}
   seg('[data-phy]',function(b){phy=b.dataset.phy;power()});seg('[data-cold]',function(b){cold=b.dataset.cold==='1';power()});
   ['pHours','pCap','pMa'].forEach(function(id){$(id).addEventListener('input',power)});
@@ -337,10 +422,14 @@ input[type=text]{font:15px var(--mono);padding:9px 10px;border:1.5px solid var(-
   var sens=-103,roof=0;
   function link(){var tx=+$('lTx').value,body=+$('lBody').value,d=RS.bleRange(sens,tx,roof,body);
     $('lTxO').textContent=(tx>0?'+':'')+tx+' dBm';$('lBodyO').textContent=body+' dB';
-    $('lRange').innerHTML=(d<10?d.toFixed(1):Math.round(d))+'<small>m</small>';$('lBar').style.width=Math.min(100,d/3)+'%';
+    $('lRange').innerHTML=(d<10?d.toFixed(1):Math.round(d))+'<small>m</small>';var px=d/0.6,poles='';$('lCov').setAttribute('r',Math.max(4,Math.min(900,px)));
+    for(var q=1;q<=3;q++){var x=60+q*108/0.6;poles+='<rect class="pl'+(d>=q*108?' ok':'')+'" x="'+(x-7)+'" y="'+(q%2?52:114)+'" width="14" height="14" rx="3"/><text x="'+x+'" y="'+(q%2?44:146)+'" text-anchor="middle">'+(q*108)+' m</text>'}$('lPoles').innerHTML=poles;
     $('lNote').textContent=d>=108?'Covers poles 108 m apart.':d>=25?'Covers the 25 m spacing of the hubs, not the 108 m of the tracks.':'Too short even for the hubs.'}
   seg('[data-sens]',function(b){sens=+b.dataset.sens;link()});seg('[data-roof]',function(b){roof=+b.dataset.roof;link()});
   $('lTx').addEventListener('input',link);$('lBody').addEventListener('input',link);
+  function fillR(inp){inp.style.setProperty('--p',(100*(inp.value-inp.min)/(inp.max-inp.min))+'%')}
+  document.querySelectorAll('input[type=range]').forEach(function(inp){fillR(inp);inp.addEventListener('input',function(){fillR(inp)})});
+  var bar=$('progress');window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(100*h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight))+'%'},{passive:true});
   frame();cap();bloom();power();link();
 })();
 </script>

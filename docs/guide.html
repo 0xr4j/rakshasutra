@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rakshasutra, explained · Rakshasutra</title>
+<meta name="description" content="A plain-language technical guide: what each part is, how it works, what the numbers say and how sure we are.">
+<meta name="theme-color" content="#14081A"><link rel="icon" href="rs-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F6F1E7;--paper2:#EDE6D6;--ink:#171A2B;--muted:#626880;--red:#C0271D;--rule:#D9D2C2;--night:#14172A;--cream:#F6F1E7;
+--serif:"Fraunces",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}a:hover{color:var(--red)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:56px;font-size:14px}
+nav .brand{font:600 17px var(--serif);letter-spacing:.01em;text-decoration:none;display:flex;align-items:center;gap:9px;margin-right:auto}
+nav a{text-decoration:none;color:var(--muted)}nav a:hover,nav a[aria-current]{color:var(--ink)}
+nav .links{display:flex;gap:20px;overflow-x:auto;white-space:nowrap}
+.knot{width:13px;height:13px;border-radius:50%;border:2.5px solid var(--red);display:inline-block;flex:none}
+h1,h2,h3{font-family:var(--serif);font-weight:560;line-height:1.08;letter-spacing:-.012em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.6vw,48px)}h3{font-size:21px;line-height:1.25}
+p{margin:0 0 1em;max-width:66ch;text-wrap:pretty}
+.eyebrow{font:500 12.5px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--red);margin-bottom:14px;display:block}
+.tag{font:500 11px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--rule);border-radius:3px;padding:1px 6px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:8px;font:500 15px var(--sans);padding:11px 18px;border:1.5px solid var(--ink);text-decoration:none;border-radius:2px;background:transparent;color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}.btn:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+section{padding:92px 0;position:relative}section.alt{background:var(--paper2)}
+section.dark{background:var(--night);color:var(--cream)}section.dark .eyebrow{color:#EF7A6E}section.dark p{color:#C9CBD8}
+section.dark .tag{border-color:#3A3F5C;color:#A9ADC4}
+.mono{font-family:var(--mono)}
+footer{border-top:1px solid var(--rule);padding:36px 0 56px;font-size:14px;color:var(--muted)}
+footer p{max-width:none}
+@media (max-width:640px){body{font-size:16px}section{padding:64px 0}nav .wrap{gap:14px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+:root{--marigold:#FFB627;--saffron:#FF8A1F;--sindoor:#D7263D;--cream2:#FFF3DC}
+body{background:#FFF3DC;color:#2A0F1A}
+nav{background:rgba(20,8,26,.85);border-bottom-color:rgba(255,182,39,.2)}nav a{color:#D9C3B5}nav a:hover{color:var(--marigold)}nav .brand{color:var(--cream2)}nav .knot{border-color:var(--marigold)}nav a[aria-current]{color:var(--marigold)}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--sindoor),var(--saffron),var(--marigold));z-index:20}
+.jhero{position:relative;overflow:hidden;isolation:isolate;color:var(--cream2);padding:80px 0 120px;background:linear-gradient(180deg,#0E0614 0%,#1C0A24 40%,#4A1430 75%,#7A2A22 100%)}
+.jhero .deva{position:absolute;right:-2vw;top:30px;font:400 clamp(90px,15vw,220px)/1 "Tiro Devanagari Hindi",serif;color:transparent;-webkit-text-stroke:1px rgba(255,182,39,.18);z-index:-1;white-space:nowrap}
+.jhero svg{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:150px;z-index:-1}
+.jhero .eyebrow{color:var(--marigold)}
+.jhero h1{font:400 clamp(42px,6.4vw,80px)/1 var(--serif);letter-spacing:-.03em;max-width:15ch;text-shadow:0 4px 40px rgba(0,0,0,.45)}
+.jhero p{color:#E8D5C8;font-size:19px;margin-top:20px;max-width:52ch}
+.jhero .sw{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.jhero .sw a{font:500 13px var(--mono);text-decoration:none;color:#F3DDD0;padding:9px 15px;border-radius:40px;border:1px solid rgba(255,182,39,.4);background:rgba(255,182,39,.08)}
+.jhero .sw a[aria-current]{background:linear-gradient(135deg,var(--marigold),var(--saffron));color:#2A0F1A;border-color:transparent}
+article{max-width:760px;margin:0 auto;padding:50px 24px 90px;font-size:18px;line-height:1.75}
+article>h1:first-child,article>h1:first-child+p{display:none}
+article h2{font:500 clamp(28px,3.6vw,38px)/1.15 var(--serif);margin:2.2em 0 .6em;color:#2A0F1A;padding-top:.4em;position:relative}
+article h2::before{content:"";display:block;width:56px;height:4px;border-radius:4px;margin-bottom:18px;background:linear-gradient(90deg,var(--sindoor),var(--saffron),var(--marigold))}
+article h3{font:600 22px var(--serif);margin:1.6em 0 .5em}
+article p,article li{max-width:none;color:#3A2028}
+article a{color:#B0281F}
+article strong{color:#2A0F1A}
+article blockquote{margin:1.6em 0;padding:18px 22px;border-radius:18px;background:linear-gradient(160deg,#FFF8EA,#FBE6C2);border:1px solid #EBCB93;box-shadow:inset 0 0 0 5px rgba(255,255,255,.45)}
+article blockquote p{margin:0}
+article table{width:100%;border-collapse:collapse;margin:1.4em 0;font-size:15.5px;line-height:1.5}
+article th{text-align:left;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#8A6A5A;border-bottom:2px solid #2A0F1A;padding:8px 10px}
+article td{border-bottom:1px solid #E7CFA6;padding:9px 10px;vertical-align:top}
+article tr:hover td{background:rgba(255,182,39,.08)}
+article code{font:14.5px var(--mono);background:rgba(122,31,34,.08);padding:1px 5px;border-radius:4px}
+article pre{background:#16071C;color:#F3DDD0;padding:18px 22px;border-radius:16px;overflow-x:auto;font:14px/1.6 var(--mono)}
+article pre code{background:none;padding:0;color:inherit}
+article hr{border:0;height:30px;margin:2.4em 0;background:radial-gradient(circle at 50% 50%,var(--marigold) 5px,transparent 6px),radial-gradient(circle at 46% 50%,var(--saffron) 3px,transparent 4px),radial-gradient(circle at 54% 50%,var(--saffron) 3px,transparent 4px)}
+article em{color:#5A4038}
+.story article>h2+p::first-letter{float:left;font:500 4.2em/.8 var(--serif);color:var(--sindoor);margin:.08em .1em 0 0}
+footer{background:#12061A;color:#B89C90;border:0}footer a{color:#E3CBC0}footer strong{color:var(--cream2)}
+figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:auto;border-radius:20px;box-shadow:0 26px 50px -30px rgba(74,14,27,.8)}
+.sfont{font:500 10.5px var(--mono);fill:#FFE3B0;letter-spacing:.06em}
+.wave{fill:none;stroke-width:2;opacity:0;animation:wave 2.6s ease-out infinite}.wave.b{stroke:#FFE3B0}
+@keyframes wave{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1)}}
+.ill .pulse{animation:pulse 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pulse{0%{opacity:1;transform:scale(.5)}100%{opacity:0;transform:scale(1.6)}}
+.ill .march{animation:dash 1.1s linear infinite}@keyframes dash{to{stroke-dashoffset:-20}}
+.ill .kid{animation:kid 5s ease-in-out infinite}.ill .gran{animation:gran 5s ease-in-out infinite}
+@keyframes kid{0%,15%{transform:translate(52px,44px)}70%,100%{transform:translate(0,0)}}@keyframes gran{0%,15%{transform:translate(-58px,42px)}70%,100%{transform:translate(0,0)}}
+.ill .blink,.ill .buzz{animation:flick 1.2s infinite}@keyframes flick{0%,100%{opacity:1}40%{opacity:.55}60%{opacity:.9}}
+.ill .walk{animation:walk 1.6s ease-in-out infinite}@keyframes walk{50%{transform:translateX(8px)}}
+.ill .flick{animation:fl 1.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes fl{100%{transform:scale(1.06,1.14)}}
+@media (prefers-reduced-motion:reduce){.ill *{animation:none!important}}
+@media print{nav,.jhero svg,.progress{display:none}.jhero{background:none;color:#000;padding:20px 0}.jhero p{color:#333}}
+</style></head>
+<body class="guide"><div class="progress" id="progress"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="skyS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C0A24"/><stop offset=".65" stop-color="#4A1430"/><stop offset="1" stop-color="#7A2A22"/></linearGradient>
+<radialGradient id="haloG"><stop offset="0" stop-color="#FFB627" stop-opacity=".75"/><stop offset="1" stop-color="#FFB627" stop-opacity="0"/></radialGradient>
+<radialGradient id="flameg" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#FFFBEA"/><stop offset=".35" stop-color="#FFD27A"/><stop offset=".75" stop-color="#FF8A1F"/><stop offset="1" stop-color="#D7263D" stop-opacity=".2"/></radialGradient></defs></svg>
+<nav><div class="wrap"><a class="brand" href="./"><span class="knot"></span>Rakshasutra</a>
+<div class="links"><a href="./">Home</a><a href="story.html">Story</a><a href="guide.html" aria-current="page">Guide</a><a href="explorer.html">Explorer</a><a href="audit.html">Audit</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div></div></nav>
+<header class="jhero"><span class="deva" aria-hidden="true">रक्षासूत्र</span>
+<svg viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path fill="#3A1230" d="M0 110 L160 70 L300 96 L460 40 L560 78 L700 18 L760 50 L840 34 L980 84 L1120 52 L1260 90 L1440 64 L1440 150 L0 150Z"/><path fill="#FFF3DC" d="M0 132 C 240 112, 480 140, 720 124 S 1200 112, 1440 130 L1440 150 L0 150Z"/><g fill="#FFD27A"><circle cx="700" cy="18" r="3.4"/><circle cx="560" cy="78" r="1.8"/><circle cx="840" cy="34" r="1.8"/><circle cx="460" cy="40" r="1.8"/><circle cx="1120" cy="52" r="1.8"/></g></svg>
+<div class="wrap"><span class="eyebrow">The guide</span><h1>Rakshasutra, explained</h1><p>A plain-language technical guide: what each part is, how it works, what the numbers say and how sure we are.</p>
+<div class="sw"><a href="story.html">The story · for everyone</a><a href="guide.html" aria-current="page">The guide · formal</a></div></div></header>
+<article>
+<h1 id="rakshasutra-a-plain-language-technical-guide">Rakshasutra: a plain-language technical guide</h1>
+<p><em>What the system is, how each part works, what the numbers say and how sure we are of them.</em></p>
+<p><strong>Status.</strong> Rakshasutra is a design study. Nothing described here has been built or measured. Every number is either <strong>calculated</strong> from a stated model or <strong>simulated</strong> by open code in this repository, and is marked as such. The white paper (WP-01) is the formal reference; this guide explains the same design in plain language and points to where each piece lives. A child-friendly version is <a href="story.html">the story</a>.</p>
+<hr />
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#1-purpose">Purpose</a></li>
+<li><a href="#2-the-problem">The problem</a></li>
+<li><a href="#3-the-system-at-a-glance">The system at a glance</a></li>
+<li><a href="#4-the-wristband-and-its-15-byte-message">The wristband and its 15-byte message</a></li>
+<li><a href="#5-the-pole-listening-and-filtering-at-the-edge">The pole: listening and filtering at the edge</a></li>
+<li><a href="#6-the-radio-network">The radio network</a></li>
+<li><a href="#7-the-control-room-server">The control room server</a></li>
+<li><a href="#8-alerts-tether-wake-up-and-sos">Alerts: tether, wake-up and SOS</a></li>
+<li><a href="#9-power">Power</a></li>
+<li><a href="#10-privacy-security-and-law">Privacy, security and law</a></li>
+<li><a href="#11-results-in-one-table">Results in one table</a></li>
+<li><a href="#12-what-is-not-known">What is not known</a></li>
+<li><a href="#13-how-the-work-was-checked">How the work was checked</a></li>
+<li><a href="#14-the-repository-and-how-to-reproduce-it">The repository and how to reproduce it</a></li>
+<li><a href="#15-glossary">Glossary</a></li>
+</ol>
+<hr />
+<h2 id="1-purpose">1. Purpose</h2>
+<p>Rakshasutra aims to help find a child or an elderly pilgrim who is separated from their family on a long, crowded mountain pilgrimage route, without relying on mobile phones or a cellular network. The model route follows the Shri Mata Vaishno Devi trek in Jammu and Kashmir: about 22.5 km of track in six zones, from Banganga at 762 m to Bhairon Ghati at 2,017 m, with 255 listening poles. The work is not commissioned or endorsed by the Shrine Board; the route is a model and an inspiration.</p>
+<p>The name comes from the <em>raksha sutra</em>, the protective thread tied on the wrist.</p>
+<h2 id="2-the-problem">2. The problem</h2>
+<p>Four properties of such a route defeat off-the-shelf tracking:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Why it breaks the usual tools</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Congested or absent cellular coverage</td>
+<td>GPS trackers and phone-based trackers need a data link to report anything. Crowd-sourced Bluetooth tags need other people's phones <em>and</em> their data links.</td>
+</tr>
+<tr>
+<td>Passive RFID registration cards</td>
+<td>A passive card is read only within about 1 to 3 m of a gate. Between gates the system knows nothing.</td>
+</tr>
+<tr>
+<td>Long galvanised-steel rain shelters</td>
+<td>Steel blocks radio. Satellites cannot be seen from below; a wristband under the roof cannot be heard from above.</td>
+</tr>
+<tr>
+<td>Phone-free zones near the sanctum</td>
+<td>Phones are deposited in cloakrooms. A found child cannot be reunited by calling a parent.</td>
+</tr>
+</tbody>
+</table>
+<p>The design therefore makes the <em>route</em> the sensor: wearables broadcast, and fixed infrastructure along the route listens.</p>
+<h2 id="3-the-system-at-a-glance">3. The system at a glance</h2>
+<pre><code> wristband ──BLE, 15 bytes──▶ pole ──LoRaWAN, chunks──▶ hilltop gateway ──IP/MQTT──▶ control room
+ (signed,                     (edge filter,             (8 channels,                (resolve identity,
+  rotating identity)           no keys)                  IN865 band)                 locate, alert)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>What it is</th>
+<th>Main job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Wristband</strong></td>
+<td>A coin-cell Bluetooth Low Energy (BLE) beacon worn by a child or elder.</td>
+<td>Broadcast a signed, rotating pseudonym every 0.8 s (every 0.2 s while SOS is held).</td>
+</tr>
+<tr>
+<td><strong>Parent tag</strong></td>
+<td>The same hardware in the "parent" role, carried by the accompanying adult.</td>
+<td>Be located like a band; optionally listen for its child's band (the tether).</td>
+</tr>
+<tr>
+<td><strong>Pole</strong></td>
+<td>An ESP32-S3 microcontroller with an SX1262 LoRa radio, mounted under a rain shelter.</td>
+<td>Hear bands, report each arrival once, summarise who is present, forward SOS at once. Holds no wearable keys.</td>
+</tr>
+<tr>
+<td><strong>Gateway</strong></td>
+<td>A LoRaWAN gateway on a hilltop (6 in the model).</td>
+<td>Receive pole uplinks on 8 channels and pass them to the network server. Hub poles use fibre instead.</td>
+</tr>
+<tr>
+<td><strong>Server</strong></td>
+<td>Software in the control room.</td>
+<td>Resolve pseudonyms to wearables, place each on the route graph, detect separations, verify and raise SOS alarms, send wake commands.</td>
+</tr>
+<tr>
+<td><strong>Registration pad</strong></td>
+<td>A listener at the counter.</td>
+<td>Pair a band with its parent tag and record the band's clock.</td>
+</tr>
+</tbody>
+</table>
+<p>The key architectural idea is <strong>split antennas</strong>: the pole listens for Bluetooth <em>below</em> the steel roof, where the people are, and leads its LoRa antenna <em>through</em> the roof towards the hills. In the model this avoids about 24.1 dB of roof loss at 2.44 GHz and 18.4 dB at 866 MHz (both design values, not measured).</p>
+<h2 id="4-the-wristband-and-its-15-byte-message">4. The wristband and its 15-byte message</h2>
+<h3 id="41-keys">4.1 Keys</h3>
+<p>Each wearable <em>u</em> receives at manufacture its own 128-bit key, derived from a master key held only by the server:</p>
+<p><em>K<sub>u</sub> = AES-CMAC(K<sub>master</sub>, UID<sub>u</sub> ‖ Salt)</em></p>
+<p>The debug port is then locked. Poles never hold the master key or any wearable key.</p>
+<h3 id="42-time-slots">4.2 Time slots</h3>
+<p>The wearable keeps a 16-bit counter <em>c</em> driven by its 32.768 kHz crystal, incremented every 900 s (15 minutes). The counter is <strong>never transmitted</strong>. It enters every cryptographic derivation, so everything that identifies the band changes every slot.</p>
+<h3 id="43-the-frame">4.3 The frame</h3>
+<table>
+<thead>
+<tr>
+<th>Bytes</th>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–1</td>
+<td>Company ID</td>
+<td><code>0xFF5A</code>, a laboratory value, sent low byte first</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Header</td>
+<td>bits 0–3: protocol version (5); bit 4: SOS pressed (the only status sent in clear)</td>
+</tr>
+<tr>
+<td>3–6</td>
+<td>Rolling ID</td>
+<td>first 32 bits of CMAC(<em>K<sub>u</sub></em>, <code>0x01</code> ‖ <em>c</em>)</td>
+</tr>
+<tr>
+<td>7–8</td>
+<td>Nonce</td>
+<td>16-bit synthetic nonce, CMAC(<em>K<sub>u</sub></em>, <code>0x07</code> ‖ <em>c</em> ‖ status ‖ battery)</td>
+</tr>
+<tr>
+<td>9–10</td>
+<td>Sealed</td>
+<td>status byte and battery code, XORed with a keystream from CMAC(<em>K<sub>u</sub></em>, <code>0x06</code> ‖ <em>c</em> ‖ nonce)</td>
+</tr>
+<tr>
+<td>11–14</td>
+<td>MIC</td>
+<td>first 32 bits of CMAC(<em>K<sub>u</sub></em>, <code>0x04</code> ‖ <em>c</em> ‖ bytes 2–10)</td>
+</tr>
+</tbody>
+</table>
+<p>The Bluetooth radio address also rotates each slot: 46 bits of CMAC(<em>K<sub>u</sub></em>, <code>0x02</code> ‖ <em>c</em>), a <em>non-resolvable private address</em>.</p>
+<p><strong>Why each piece is there:</strong></p>
+<ul>
+<li><strong>Rolling ID</strong> lets the server look the band up quickly, while a listener without the key sees an unrelated random value every 15 minutes.</li>
+<li><strong>Sealed status</strong> hides "tether lost", "low battery", "buzzer on" and the role (child or parent) from listeners. An earlier revision sent a "tether lost" flag in clear, which would have told anyone nearby that a child had just been separated; revision 3 removed it.</li>
+<li><strong>Synthetic nonce</strong> means a change of status draws a fresh keystream, so a listener cannot tell which hidden flag changed.</li>
+<li><strong>MIC</strong> lets the server reject forged frames. A pole cannot check it; the server does.</li>
+<li><strong>SOS in clear</strong> exists because a pole holds no key but must recognise an alarm and forward it ahead of everything else.</li>
+</ul>
+<h3 id="44-pairing-and-resolving">4.4 Pairing and resolving</h3>
+<p>At registration the pad hears one frame. The server, which holds <em>K<sub>u</sub></em>, tries all 65,536 counter values to find the band's current slot (a fraction of a second of work), checks the battery, and records the slot and the time. Afterwards it predicts the slot from elapsed time and keeps the identifiers for the previous, current and next slot of every wearable in a hash map. Among 10,000 wearables there is about a 10% chance at any moment that two entries share a 32-bit identifier; whole frames are separated by their MIC, and an ambiguous short report is dropped.</p>
+<h2 id="5-the-pole-listening-and-filtering-at-the-edge">5. The pole: listening and filtering at the edge</h2>
+<p>A raw list of everyone a pole hears would overflow LoRaWAN's 222-byte frame as soon as about 55 people shelter at one pole, and would flood the shared channels. The pole therefore runs an <strong>edge filter</strong> (WP-01 Algorithm 2; <code>src/rakshasutra/edge.py</code>, mirrored in C in <code>firmware/rakshasutra_pole/rs_core.c</code>):</p>
+<ol>
+<li><strong>Accept</strong> only 15-byte frames with the right company ID and protocol version.</li>
+<li><strong>SOS first.</strong> If the header's SOS bit is set, and rate limits allow (at most 10 per minute of each kind, each distinct frame at most once per 90 s), send the whole frame plus one byte of signal strength immediately, as a confirmed uplink, after a random wait of 0 to 200 ms. Repeat at a slower, longer-range setting (SF9) if not acknowledged.</li>
+<li><strong>Gate by signal strength.</strong> Ignore bands weaker than −75 dBm on tracks (about 22 m) or −65 dBm in hubs, so each pole reports only its own "core zone".</li>
+<li><strong>Count hits</strong> and smooth the signal strength.</li>
+<li><strong>Report an arrival once</strong>, as an 8-byte tuple (identifier, nonce, sealed status, signal strength), when the hit count reaches 1 on tracks or 3 in hubs.</li>
+<li><strong>Every 15 s</strong>: send arrivals in chunks of at most 25 (200 bytes); move bands unheard for 90 s to a departure list.</li>
+<li><strong>Every 60 s</strong>: send a 64-byte <strong>Bloom filter</strong> of who is still present: three bits per band in a 512-bit array, at positions (CRC-16 + <em>j</em> × (FNV-1a OR 1)) mod 512 for <em>j</em> = 0, 1, 2.</li>
+</ol>
+<p>The Bloom filter has a fixed size however dense the crowd. It never misses a band that is present, and says "present" for a band that is not with probability about 1.6% at 50 bands and 8.7% at 100 (calculated).</p>
+<h2 id="6-the-radio-network">6. The radio network</h2>
+<p><strong>Bluetooth (band to pole).</strong> The model uses the BLE link budget of WP-01 Eq. 2: +8 dBm transmit power, 40.2 dB loss at 1 m, path-loss exponent 2.15 under the roof, 14 dB body loss in a crowd and 4.2 dB shadowing at 98% delivery. That gives a range of about <strong>82 m</strong> on the 1M PHY and <strong>174 m</strong> on the long-range Coded PHY (calculated). An SOS must reach one pole from anywhere on the track, which needs 54 m with poles 108 m apart, and ideally two poles (108 m). The range is very sensitive to the unmeasured exponent: from 475 m to 71 m on Coded PHY across the plausible range.</p>
+<p><strong>LoRaWAN (pole to gateway).</strong> Poles send in the Indian 865–867 MHz band on 8 channels. Every uplink occupies airtime; frames that overlap on a channel are lost (the model is pure ALOHA, with an optional capture effect where the stronger frame survives). Time on air: 66.82 ms for an SOS, 138.50 ms for a heartbeat, 338.18 ms for a full 25-arrival chunk.</p>
+<p><strong>Capacity.</strong> For a stress case of 3,000 wristbands in one 60-pole gateway cell (calculated):</p>
+<table>
+<thead>
+<tr>
+<th>Design</th>
+<th>Frames lost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One uplink per arrival</td>
+<td>59.6%</td>
+</tr>
+<tr>
+<td>15 s batching</td>
+<td>26.0%</td>
+</tr>
+<tr>
+<td>Rakshasutra as first specified</td>
+<td>31.5%</td>
+</tr>
+<tr>
+<td>Rakshasutra, departure lists dropped</td>
+<td><strong>22.0%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>In the planned layout (32-pole cells, 5,000 wristbands on the route) the loss is 7.5%, about <strong>6.4%</strong> once capture is counted, and up to 28.2% if a gateway also hears all five neighbouring cells. A lost arrival is not a lost person: the next pole reports again, and the heartbeat corrects stale positions.</p>
+<h2 id="7-the-control-room-server">7. The control room server</h2>
+<p>The reference server is <code>src/rakshasutra/server.py</code> (identity resolution in <code>resolver.py</code>).</p>
+<ul>
+<li><strong>Resolve.</strong> Each report's Rolling ID is looked up among the three slots of every wearable. Whole frames (SOS) are verified by MIC; a forged SOS is counted against its pole and dropped.</li>
+<li><strong>Locate.</strong> A wearable is placed at the pole that last reported it with the strongest signal. In simulation, the pole named is a median <strong>46 m</strong> from where a walker really is (95th percentile 130 m), and the report is a median 59 s old (simulated, 4,000 walks). With no radio loss at all the median error would still be 42 m: most of the error comes from the pole spacing.</li>
+<li><strong>Measure along the route.</strong> The route is a weighted graph. Distance between a band and its parent tag is measured along it, not in a straight line: consecutive pole numbers can be 3.0 km apart on foot across a fork.</li>
+<li><strong>Detect separation.</strong> A separation is raised when the graph distance exceeds 200 m. A location is marked <strong>stale</strong> when the pole's heartbeat no longer lists the band, and no separation is flagged on a stale location. A 30 s confirmation is recommended: in 100 simulated full-stack walks of a family splitting at Adhkuwari, separations were flagged a median <strong>151 s</strong> after the split, with about 0.05 false alarms per family per hour (simulated). Across 2,000 families that would still be about 104 an hour, so a separation alert is a prompt to look, not an emergency.</li>
+<li><strong>Defend.</strong> Five forged SOS frames at one pole within 60 s raise an <strong>SOS_FLOOD</strong> event for that pole (at most one per pole per 5 minutes). Replays cannot move a band's recorded slot backwards.</li>
+</ul>
+<h2 id="8-alerts-tether-wake-up-and-sos">8. Alerts: tether, wake-up and SOS</h2>
+<p><strong>Layer 1: the direct tether.</strong> At pairing the parent tag receives the band's next 96 identifiers (24 hours). It scans periodically and sounds its own buzzer if it misses the band four times in a row, with no network involved. The audit found the first draft's scan (5 ms every 5 s) catches a whole advertisement only 0.48% of the time, so the tag would be in false alarm 98% of the time with the child beside it. A long enough window costs too much battery; synchronised scanning (BLE periodic advertising) is the planned fix and is future work.</p>
+<p><strong>Layer 2: wake tokens.</strong> On a separation or a guard's request, the server sends an 8-byte signed wake token to the poles within two hops of the band, which broadcast it. The band opens a 5 ms listening window every 4 s, so it catches a repeated token only about 19% of the time per window and the median wait is about <strong>16 s</strong> (calculated). The server sends tokens for both the band's last resolved slot and the next, because the band can be one slot ahead of the server's prediction.</p>
+<p><strong>SOS.</strong> Holding the button sets the SOS bit and speeds advertising to every 0.2 s. A pole forwards the whole signed frame ahead of all other traffic, after a random 0–200 ms wait so that several poles' copies do not collide. The server verifies the MIC before raising the alarm. In simulation an SOS reaches the control room in a median <strong>0.7 s</strong>; within 4 s in <strong>89%</strong> of cases with one forwarding pole and <strong>98.3%</strong> with three (simulated). In the simulated walk, 7 poles heard one SOS.</p>
+<h2 id="9-power">9. Power</h2>
+<p>The wearable runs on one CR2450 coin cell (620 mAh). With the long-range Coded PHY it lasts about <strong>12.8 months</strong> at 25 °C and 9.0 months at −5 °C; on the 1M PHY about 48.2 months (calculated, design currents). At −5 °C the cell's internal resistance makes a 32 mA buzzer pulse pull the supply to 1.61 V, below the chip's 1.70 V reset, unless a hold-up capacitor of about 895 µF is fitted. Poles are mains-powered, which is what lets them listen continuously.</p>
+<h2 id="10-privacy-security-and-law">10. Privacy, security and law</h2>
+<p><strong>What a listener on the route can learn:</strong> that some Rakshasutra wearable is nearby, its signal strength, and, while the button is held, that it is calling SOS. <strong>What they cannot learn without the key:</strong> who it is, whether it is a child's or a parent's, its battery or tether state, or that two sightings 15 minutes apart are the same band.</p>
+<p><strong>What the protocol does not protect against:</strong> tracking a band continuously within one 15-minute slot by following it physically; a radio jammer; theft of the server's master key. A stolen pole yields no wearable keys. Ordinary (non-SOS) sightings are reported as short tuples without a MIC, so replaying them can create false sightings; this is listed as still open. A genuine SOS can be replayed within its slot window; the server raises it and flags the impossible jump.</p>
+<p><strong>Law and ethics.</strong> Section 9 of India's Digital Personal Data Protection Act, 2023 requires verifiable consent from a parent or guardian before a child's data are processed, and prohibits tracking of children unless an exemption applies. The 2025 Rules exempt some purposes, child safety among them; whether a shrine authority running this system falls within an exemption is a legal question the white paper does not settle, and it must be settled with counsel before any pilot. Whatever the answer, the design records a guardian's consent at registration, keeps only a first name, a band identifier, a guardian's phone number and the card number, and deletes location trails within 24 to 72 hours of the band's return. Whoever holds the master key and the pairing table can follow every band, so the key stays in hardware under the operator's control and every query is logged. A pilot with children needs ethics-committee approval. Coin cells are dangerous if swallowed, so bands are sealed with no battery door. Lookup kiosks in phone-free zones answer only to the family's own card or tag.</p>
+<p>Physical safety comes first: a separation alert sends a person to look. The system does not replace guards, announcements or lost-and-found counters.</p>
+<h2 id="11-results-in-one-table">11. Results in one table</h2>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Value</th>
+<th>Kind</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Uplink loss, 3,000 bands in one 60-pole cell (revised design)</td>
+<td>22.0%</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td>Uplink loss, planned layout with capture</td>
+<td>6.4%</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td>SOS to control room, median</td>
+<td>0.7 s</td>
+<td>simulated</td>
+</tr>
+<tr>
+<td>SOS within 4 s, one / three forwarding poles</td>
+<td>89% / 98.3%</td>
+<td>simulated</td>
+</tr>
+<tr>
+<td>Location error, median (95th percentile)</td>
+<td>46 m (130 m)</td>
+<td>simulated</td>
+</tr>
+<tr>
+<td>Separation flagged after, median, 30 s confirmation</td>
+<td>151 s</td>
+<td>simulated</td>
+</tr>
+<tr>
+<td>Bluetooth range under the roof, 1M / Coded PHY</td>
+<td>82 m / 174 m</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td>Passenger capture at 20 km/h, 150 / 300 bands nearby</td>
+<td>97.1% / 83.7%</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td>Battery life, Coded PHY, 25 °C / −5 °C</td>
+<td>12.8 / 9.0 months</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td>Bloom false positive, 50 / 100 bands</td>
+<td>1.6% / 8.7%</td>
+<td>calculated</td>
+</tr>
+<tr>
+<td>Wake token, median wait</td>
+<td>16 s</td>
+<td>calculated</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-what-is-not-known">12. What is not known</h2>
+<ul>
+<li><strong>The radio under a real steel shed.</strong> Roof loss, the path-loss exponent and body loss in a crowd are design values. Range, and with it the pole spacing, depend most on the exponent. A single afternoon of measurement under one shelter would settle the biggest uncertainty.</li>
+<li><strong>The radio chip.</strong> The paper's chosen chip is specified to +4 dBm, not the +8 dBm the link budget assumes.</li>
+<li><strong>LoRa ranges</strong> to the hilltop gateways across the real terrain.</li>
+<li><strong>The tether's scan</strong>, which needs synchronised scanning to work without false alarms.</li>
+<li><strong>Replay of ordinary sightings</strong>, which are not individually signed.</li>
+<li><strong>The false-separation rate</strong> in a real crowd, which decides how a control room should treat an alert.</li>
+</ul>
+<h2 id="13-how-the-work-was-checked">13. How the work was checked</h2>
+<p>The white paper's first draft made 42 checkable numerical claims. Each was recomputed by the code in this repository; the first draft could stand behind only 15. After four review rounds, each read the way a strict referee would and each answered point by point in <code>review/</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Claims</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stand as first stated</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Corrected to the model's number</td>
+<td>17</td>
+</tr>
+<tr>
+<td>Fixed in the design or the code</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Fix specified but not built</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Still open</td>
+<td>6</td>
+</tr>
+</tbody>
+</table>
+<p>The full list is in <a href="audit.html">AUDIT.md</a>. The reviews are AI-assisted pre-submission reviews, not journal peer review. 144 automated tests check the Python model, the C firmware core and the browser code against each other.</p>
+<h2 id="14-the-repository-and-how-to-reproduce-it">14. The repository and how to reproduce it</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/rakshasutra/</code></td>
+<td>The Python reference model: protocol, CMAC, edge filter, Bloom filter, LoRa airtime, capacity, capture, link budget, power, kinematics, route graph, resolver, server, simulations, audit.</td>
+</tr>
+<tr>
+<td><code>firmware/rakshasutra_pole/</code></td>
+<td>The pole firmware for ESP32-S3 + SX1262, with a portable C core tested against Python.</td>
+</tr>
+<tr>
+<td><code>data/</code></td>
+<td>Parameters (<code>params.csv</code>, each with its source) and the route: zones and the 255 poles.</td>
+</tr>
+<tr>
+<td><code>experiments/</code></td>
+<td>Scripts that run every study and draw the figures.</td>
+</tr>
+<tr>
+<td><code>results/</code></td>
+<td>The saved outputs every number is read from.</td>
+</tr>
+<tr>
+<td><code>generated/</code></td>
+<td>Script that turns results into the numbers used by the papers, README, site and this guide.</td>
+</tr>
+<tr>
+<td><code>whitepaper/</code>, <code>book/</code></td>
+<td>LaTeX sources of WP-01 and the book.</td>
+</tr>
+<tr>
+<td><code>demo/</code></td>
+<td>Website and explorer templates.</td>
+</tr>
+<tr>
+<td><code>journal/</code></td>
+<td>This guide and the story.</td>
+</tr>
+<tr>
+<td><code>review/</code></td>
+<td>Four review rounds and the responses.</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>The test suite.</td>
+</tr>
+</tbody>
+</table>
+<pre><code>git clone https://github.com/0xr4j/rakshasutra &amp;&amp; cd rakshasutra
+pip install -r requirements.txt &amp;&amp; pip install -e .
+make test        # the test suite
+make results     # every study, seeds fixed
+make generated   # numbers, tables, AUDIT.md and the README
+make site        # the website, this guide and the story
+</code></pre>
+<h2 id="15-glossary">15. Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AES-CMAC</strong></td>
+<td>A standard way of producing a short, unforgeable tag from a key and a message, built on the AES cipher.</td>
+</tr>
+<tr>
+<td><strong>ALOHA</strong></td>
+<td>A channel model in which senders transmit without coordinating; overlapping frames are lost.</td>
+</tr>
+<tr>
+<td><strong>BLE, 1M PHY, Coded PHY</strong></td>
+<td>Bluetooth Low Energy; its normal data rate, and its slower, longer-range mode.</td>
+</tr>
+<tr>
+<td><strong>Bloom filter</strong></td>
+<td>A fixed-size bit array that answers "is this item in the set?" with no false negatives and a small rate of false positives.</td>
+</tr>
+<tr>
+<td><strong>Capture effect</strong></td>
+<td>A LoRa receiver can still decode the stronger of two overlapping frames if it is enough stronger.</td>
+</tr>
+<tr>
+<td><strong>Class A / C</strong></td>
+<td>LoRaWAN device classes: A listens only after sending; C listens continuously (used by poles for wake tokens).</td>
+</tr>
+<tr>
+<td><strong>Core zone</strong></td>
+<td>The area close enough to a pole for it to report a band as its own (signal above the gate).</td>
+</tr>
+<tr>
+<td><strong>Edge filtering</strong></td>
+<td>Reducing data at the pole, before it uses shared airtime.</td>
+</tr>
+<tr>
+<td><strong>Gateway</strong></td>
+<td>A LoRaWAN base station that receives uplinks from many poles.</td>
+</tr>
+<tr>
+<td><strong>LoRa / LoRaWAN</strong></td>
+<td>A long-range, low-power radio modulation, and the network protocol built on it.</td>
+</tr>
+<tr>
+<td><strong>MIC</strong></td>
+<td>Message integrity code: the 4-byte signature at the end of each frame.</td>
+</tr>
+<tr>
+<td><strong>Median, 95th percentile</strong></td>
+<td>The value half of results are below; the value 95% of results are below.</td>
+</tr>
+<tr>
+<td><strong>Nonce</strong></td>
+<td>A number used once, here derived from the content so that identical frames stay identical.</td>
+</tr>
+<tr>
+<td><strong>Pseudonym / Rolling ID</strong></td>
+<td>A changing identifier that only the key holder can link to the wearable.</td>
+</tr>
+<tr>
+<td><strong>SF7, SF9</strong></td>
+<td>LoRa spreading factors: higher is slower but reaches further.</td>
+</tr>
+<tr>
+<td><strong>Slot</strong></td>
+<td>A 15-minute period during which a band's identifiers stay the same.</td>
+</tr>
+<tr>
+<td><strong>Stale location</strong></td>
+<td>A position the server no longer trusts because the pole's heartbeat stopped listing the band.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>Rakshasutra · Raj Jha, independent researcher · code under the MIT licence, text under CC BY 4.0. A design study, not a safety system. This guide is written from <code>journal/guide.tmpl.md</code> with numbers filled from <code>generated/numbers.json</code>.</em></p>
+</article>
+<footer><div class="wrap"><p><strong>Rakshasutra</strong> · Raj Jha, independent researcher · code under the MIT licence, text under CC BY 4.0. A design study, not a safety system. Written from <code>journal/guide.tmpl.md</code> by <code>demo/build_web.py</code>.</p></div></footer>
+<script>(function(){var b=document.getElementById("progress");addEventListener("scroll",function(){var h=document.documentElement;b.style.width=(100*h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight))+"%"},{passive:true})})();</script>
+</body></html>
