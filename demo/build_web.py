@@ -62,6 +62,8 @@ header{padding:54px 0 30px}header h1{font-size:clamp(36px,5.6vw,60px)}header p{m
 .verdict.fix{color:var(--red);border-color:var(--red)}.verdict.open{color:var(--muted);border-color:var(--muted)}
 @media (max-width:760px){.claim{grid-template-columns:40px 1fr 1fr}.claim .what{grid-column:2/-1}.claim .was{grid-column:2}.claim .verdict{grid-column:2}}
 main{padding-bottom:80px}
+.nownote{margin-top:4px}.nowtag{font:500 12px var(--mono);margin-right:6px}
+.nowtag.stands,.nowtag.corrected,.nowtag.fixed{color:#0B6B62}.nowtag.fix-specified{color:#7A5800}.nowtag.still-open{color:var(--red)}
 </style></head><body>
 <nav><div class="wrap"><a class="brand" href="./"><span class="knot"></span>Rakshasutra</a>
 <div class="links"><a href="./">Home</a><a href="explorer.html">Explorer</a><a href="audit.html" aria-current="page">Audit</a>
@@ -70,6 +72,7 @@ main{padding-bottom:80px}
 <h1>{{AuditTotal}} claims, recomputed.</h1>
 <p>The first draft of White Paper WP-01 described its results as empirical. Nothing had been measured. Each checkable number was recomputed by the code in the repository from the paper's own equations and parameters, and the revised paper and the book use the model's values. All values are calculated or simulated.</p>
 <div class="tally"><span><b>{{AuditRep}}</b>reproduced</span><span><b>{{AuditDiff}}</b>differ</span><span><b>{{AuditFix}}</b>need a design fix</span><span><b>{{AuditOpen}}</b>open</span></div>
+<p style="margin-top:18px"><b>After four review rounds:</b> {{NowStands}} stand, {{NowCorrected}} are corrected, {{NowFixed}} are fixed in the design or code, {{NowSpecified}} have a fix specified but not built, and {{NowOpen}} are still open.</p>
 </div></header>
 <main class="wrap">
 <div class="filters" role="group" aria-label="Filter by verdict"><button data-f="all" aria-pressed="true">All</button><button data-f="reproduced" aria-pressed="false">Reproduced</button><button data-f="differs" aria-pressed="false">Differs</button><button data-f="fix" aria-pressed="false">Design fix</button><button data-f="open" aria-pressed="false">Open</button></div>
@@ -89,6 +92,8 @@ def audit_rows(items):
     for e in items:
         cls = "fix" if e["verdict"] == "design fix" else e["verdict"]
         note = f'<p class="note">{html.escape(e["note"])}</p>' if e["note"] else ""
+        note += (f'<p class="note nownote"><b class="nowtag {e["now"].replace(" ", "-")}">After four reviews: '
+                 f'{html.escape(e["now"])}</b> {html.escape(e["now_note"])}</p>')
         out.append(f'<div class="claim" data-v="{cls}"><span class="id">{e["id"]}</span>'
                    f'<span class="what">{html.escape(e["claim"])}<span class="sec">WP-01 section {html.escape(e["section"])}</span></span>'
                    f'<span class="v was">{html.escape(str(e["paper"]))}</span>'
@@ -163,9 +168,13 @@ def main():
     values = json.loads(read(ROOT, "generated", "numbers.json"))
     params = {r[0]: r[1] for r in __import__("csv").reader(open(os.path.join(ROOT, "data", "params.csv")))}
     values.update(CSS=read(HERE, "base.css"), KERNEL=read(HERE, "kernel.js"), GiBle=params["gi_loss_ble_db"],
+                  TrekKm=params["trek_km"], PolesTotal=params["poles_total"],
                   GiLora=params["gi_loss_lora_db"], BookPages=pages("A-Thread-Through-the-Crowd-Rakshasutra.pdf"),
                   WpPages=pages("Rakshasutra-White-Paper-WP01.pdf"))
     items = json.loads(read(ROOT, "results", "audit.json"))
+    slim = [{k: e[k] for k in ("id", "section", "claim", "paper", "model", "unit", "verdict", "now", "now_note")}
+            for e in items]
+    values["AUDIT_JSON"] = json.dumps(slim).replace("</", "<\\/")
     for name, template in (("index.html", read(HERE, "site.html")), ("explorer.html", read(HERE, "template.html")),
                            ("audit.html", AUDIT_PAGE)):
         with open(os.path.join(DOCS, name), "w", encoding="utf-8") as fh:

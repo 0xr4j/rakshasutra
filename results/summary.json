@@ -1155,5 +1155,12 @@
   "differs": 16,
   "design fix": 6,
   "open": 5
+ },
+ "audit_now": {
+  "stands": 15,
+  "corrected": 17,
+  "fixed": 2,
+  "fix specified": 2,
+  "still open": 6
  }
 }

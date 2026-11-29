@@ -12,50 +12,52 @@ within 1% of the first draft's figure, or within 5% for the three Bluetooth rang
 off a curve; otherwise it *differs*. The Section column gives the first draft's section numbers, since that is
 the document audited; revision 3 of the paper is numbered differently.
 
-| | Section | Claim | First draft | This model | Verdict |
-|---|---|---|---|---|---|
-| A01 | V-A | Time on air, SOS frame (15 B, SF7) | 66.82 | 66.82 ms | ✅ reproduced |
-| A02 | V-A | Time on air, Bloom heartbeat (64 B, SF7) | 138.5 | 138.5 ms | ✅ reproduced |
-| A03 | V-A | Time on air, 25-tag chunk (200 B, SF7) | 338.18 | 338.18 ms | ✅ reproduced |
-| A04 | V-B | Pseudonyms that fit one raw 222-byte list | 55 | 55 IDs | ✅ reproduced |
-| A05 | III-B | Maximum allowable LoRa path loss, whip above the roof | 145.4 | 145.4 dB | ✅ reproduced |
-| A06 | III-B | BLE Coded PHY margin at 50 m, heavy crowd | 28.6 | 20.3 dB | ✏️ differs |
-| A07 | VI-A | BLE range at 98% delivery, pole above the roof, 1M PHY, +4 dBm | 4.2 | 4.1 m | ✅ reproduced |
-| A08 | VI-A | BLE range at 98% delivery, pole under the roof, 1M PHY | 28.5 | 82.2 m | ✏️ differs |
-| A09 | VI-A | BLE range at 98% delivery, pole under the roof, Coded PHY | 92.0 | 174.0 m | ✏️ differs |
-| A10 | VI-A | LoRa range, whip above the roof | 5.4-8.8 km | 16.1 dB margin at 8 km  | ❓ open |
-| A11 | VI-A | LoRa range, antenna under the roof | 0.85 km | -4.4 dB margin at 8 km  | ❓ open |
-| A12 | VI-B | Uplink loss, raw forwarding, 500 tags in the cell | 97.7 | 97.1 % | ✅ reproduced |
-| A13 | VI-B | Uplink loss, raw forwarding, 3,000 tags in the cell | 100.0 | 100.0 % | ✅ reproduced |
-| A14 | VI-B | Uplink loss, single-event arrivals, 500 tags in the cell | 12.2 | 14.8 % | ✏️ differs |
-| A15 | VI-B | Uplink loss, single-event arrivals, 3,000 tags in the cell | 54.2 | 59.6 % | ✏️ differs |
-| A16 | VI-B | Uplink loss, 15 s batching, 500 tags in the cell | 5.8 | 8.8 % | ✏️ differs |
-| A17 | VI-B | Uplink loss, 15 s batching, 3,000 tags in the cell | 22.1 | 26.0 % | ✏️ differs |
-| A18 | VI-B | Uplink loss, Rakshasutra, 500 tags in the cell | 4.1 | 14.7 % | ✏️ differs |
-| A19 | VI-B | Uplink loss, Rakshasutra, 3,000 tags in the cell | 15.8 | 31.5 % | ✏️ differs |
-| A20 | VI-B | Uplink loss, Rakshasutra without departure lists, 3,000 tags | 15.8 | 22.0 % | 🔧 design fix |
-| A21 | Abstract | Reduction in LoRa airtime, 3,000 tags | 82.4 | 58.2 % | ✏️ differs |
-| A22 | VI-B | Uplink loss in the deployed layout, 5,000 tags on the trek | < 6 | 11.3 % | ✏️ differs |
-| A23 | V-C | Class A worst-case alert delay | 173 | 173.0 s | ✅ reproduced |
-| A24 | V-C | Distance walked during that delay | 215 | 216 m | ✅ reproduced |
-| A25 | V-C | Time an EV passenger spends in a 25 m core zone | 4.5 | 4.5 s | ✅ reproduced |
-| A26 | V-C | EV capture with one decoded frame required | 99.4 | 97.1% with 150 in range  | ❓ open |
-| A27 | V-C | Tether: chance one 5 ms scan hears the child's band | assumed 1 | 0.48 % | 🔧 design fix |
-| A28 | V-C | Tether: separation at which the alert sounds | 25-30 m | 174 m  | 🔧 design fix |
-| A29 | VI-C | Mean current on the trek (Table V) | 29.74 | 29.74 uA | ✅ reproduced |
-| A30 | VI-C | Battery life at 25 C, from Table V | 14.2 | 48.2 months | ✏️ differs |
-| A31 | VI-C | Battery life at -5 C, from Table V | 11.1 | 33.8 months | ✏️ differs |
-| A32 | VI-C | Transmit time per advertisement on Coded PHY | 1.25 | 5.95 ms | ✏️ differs |
-| A33 | VI-C | Supply during an unbuffered buzzer pulse at -5 C | 1.61 | 1.61 V | ✅ reproduced |
-| A34 | VI-C | Supply during the pulse with the 100 uF capacitor | 2.68 | 1.61 V | 🔧 design fix |
-| A35 | IV-E | Chance of forging an SOS in one try | 2.33e-10 | 2.33e-10  | ✅ reproduced |
-| A36 | IV-E | Chance of forging a wake token in one try | 5.96e-08 | 5.96e-08  | ✅ reproduced |
-| A37 | IV-D | Pseudonyms are unique in the lookup table | assumed | 10% chance of a clash  | 🔧 design fix |
-| A38 | IV-A | Replayed frames are rejected | all | outside the 3-slot window  | 🔧 design fix |
-| A39 | V-B | Bloom heartbeat false-positive rate | not stated | 1.6% at 50 tags, 57% at 300  | ❓ open |
-| A40 | III-A | Pole spacing on the LoRa tracks | 25-100 m | 108 m  | ✏️ differs |
-| A41 | III-B | Wearable transmit power on the nRF52811 | +8 dBm | +4 dBm  | ❓ open |
-| A42 | Abstract | SOS reaches the control room within 4 s (3,000-tag surge) | all | 89% (median 0.7 s)  | ✏️ differs |
+**After four review rounds:** 15 stand, 17 are corrected in the revised paper, 2 are fixed in the design or the code, 2 have a fix specified but not built, and 6 are still open. The last column says which.
+
+| | Section | Claim | First draft | This model | Verdict | After four reviews |
+|---|---|---|---|---|---|---|
+| A01 | V-A | Time on air, SOS frame (15 B, SF7) | 66.82 | 66.82 ms | ✅ reproduced | stands |
+| A02 | V-A | Time on air, Bloom heartbeat (64 B, SF7) | 138.5 | 138.5 ms | ✅ reproduced | stands |
+| A03 | V-A | Time on air, 25-tag chunk (200 B, SF7) | 338.18 | 338.18 ms | ✅ reproduced | stands |
+| A04 | V-B | Pseudonyms that fit one raw 222-byte list | 55 | 55 IDs | ✅ reproduced | stands |
+| A05 | III-B | Maximum allowable LoRa path loss, whip above the roof | 145.4 | 145.4 dB | ✅ reproduced | stands |
+| A06 | III-B | BLE Coded PHY margin at 50 m, heavy crowd | 28.6 | 20.3 dB | ✏️ differs | corrected |
+| A07 | VI-A | BLE range at 98% delivery, pole above the roof, 1M PHY, +4 dBm | 4.2 | 4.1 m | ✅ reproduced | stands |
+| A08 | VI-A | BLE range at 98% delivery, pole under the roof, 1M PHY | 28.5 | 82.2 m | ✏️ differs | corrected |
+| A09 | VI-A | BLE range at 98% delivery, pole under the roof, Coded PHY | 92.0 | 174.0 m | ✏️ differs | corrected |
+| A10 | VI-A | LoRa range, whip above the roof | 5.4-8.8 km | 16.1 dB margin at 8 km  | ❓ open | still open |
+| A11 | VI-A | LoRa range, antenna under the roof | 0.85 km | -4.4 dB margin at 8 km  | ❓ open | still open |
+| A12 | VI-B | Uplink loss, raw forwarding, 500 tags in the cell | 97.7 | 97.1 % | ✅ reproduced | stands |
+| A13 | VI-B | Uplink loss, raw forwarding, 3,000 tags in the cell | 100.0 | 100.0 % | ✅ reproduced | stands |
+| A14 | VI-B | Uplink loss, single-event arrivals, 500 tags in the cell | 12.2 | 14.8 % | ✏️ differs | corrected |
+| A15 | VI-B | Uplink loss, single-event arrivals, 3,000 tags in the cell | 54.2 | 59.6 % | ✏️ differs | corrected |
+| A16 | VI-B | Uplink loss, 15 s batching, 500 tags in the cell | 5.8 | 8.8 % | ✏️ differs | corrected |
+| A17 | VI-B | Uplink loss, 15 s batching, 3,000 tags in the cell | 22.1 | 26.0 % | ✏️ differs | corrected |
+| A18 | VI-B | Uplink loss, Rakshasutra, 500 tags in the cell | 4.1 | 14.7 % | ✏️ differs | corrected |
+| A19 | VI-B | Uplink loss, Rakshasutra, 3,000 tags in the cell | 15.8 | 31.5 % | ✏️ differs | corrected |
+| A20 | VI-B | Uplink loss, Rakshasutra without departure lists, 3,000 tags | 15.8 | 22.0 % | 🔧 design fix | fixed |
+| A21 | Abstract | Reduction in LoRa airtime, 3,000 tags | 82.4 | 58.2 % | ✏️ differs | corrected |
+| A22 | VI-B | Uplink loss in the deployed layout, 5,000 tags on the trek | < 6 | 11.3 % | ✏️ differs | corrected |
+| A23 | V-C | Class A worst-case alert delay | 173 | 173.0 s | ✅ reproduced | stands |
+| A24 | V-C | Distance walked during that delay | 215 | 216 m | ✅ reproduced | stands |
+| A25 | V-C | Time an EV passenger spends in a 25 m core zone | 4.5 | 4.5 s | ✅ reproduced | stands |
+| A26 | V-C | EV capture with one decoded frame required | 99.4 | 97.1% with 150 in range  | ❓ open | still open |
+| A27 | V-C | Tether: chance one 5 ms scan hears the child's band | assumed 1 | 0.48 % | 🔧 design fix | still open |
+| A28 | V-C | Tether: separation at which the alert sounds | 25-30 m | 174 m  | 🔧 design fix | fix specified |
+| A29 | VI-C | Mean current on the trek (Table V) | 29.74 | 29.74 uA | ✅ reproduced | stands |
+| A30 | VI-C | Battery life at 25 C, from Table V | 14.2 | 48.2 months | ✏️ differs | corrected |
+| A31 | VI-C | Battery life at -5 C, from Table V | 11.1 | 33.8 months | ✏️ differs | corrected |
+| A32 | VI-C | Transmit time per advertisement on Coded PHY | 1.25 | 5.95 ms | ✏️ differs | corrected |
+| A33 | VI-C | Supply during an unbuffered buzzer pulse at -5 C | 1.61 | 1.61 V | ✅ reproduced | stands |
+| A34 | VI-C | Supply during the pulse with the 100 uF capacitor | 2.68 | 1.61 V | 🔧 design fix | fix specified |
+| A35 | IV-E | Chance of forging an SOS in one try | 2.33e-10 | 2.33e-10  | ✅ reproduced | stands |
+| A36 | IV-E | Chance of forging a wake token in one try | 5.96e-08 | 5.96e-08  | ✅ reproduced | stands |
+| A37 | IV-D | Pseudonyms are unique in the lookup table | assumed | 10% chance of a clash  | 🔧 design fix | fixed |
+| A38 | IV-A | Replayed frames are rejected | all | outside the 3-slot window  | 🔧 design fix | still open |
+| A39 | V-B | Bloom heartbeat false-positive rate | not stated | 1.6% at 50 tags, 57% at 300  | ❓ open | corrected |
+| A40 | III-A | Pole spacing on the LoRa tracks | 25-100 m | 108 m  | ✏️ differs | corrected |
+| A41 | III-B | Wearable transmit power on the nRF52811 | +8 dBm | +4 dBm  | ❓ open | still open |
+| A42 | Abstract | SOS reaches the control room within 4 s (3,000-tag surge) | all | 89% (median 0.7 s)  | ✏️ differs | corrected |
 
 ## Notes
 
@@ -88,6 +90,20 @@ the document audited; revision 3 of the paper is numbered differently.
 - **A40** 195 poles over 21.0 km of track is one pole per 108 m. Still inside the Coded PHY range of Eq. 2.
 - **A41** The nRF52811 is specified up to +4 dBm. +8 dBm needs a part such as the nRF52820 or nRF52833. To be confirmed against the datasheet before the bill of materials is fixed.
 - **A42** Simulation. The first LoRa attempt is lost 23% of the time under the surge, and a repeat waits an assumed 3 s. On fibre poles every SOS arrives in under a second.
+
+## Where each claim stands now
+
+- **A10** still open: No path-loss model for the valley; needs a terrain survey or a measurement.
+- **A11** still open: As A10. The split antenna is kept because it removes the roof loss either way.
+- **A20** fixed: Departure lists are dropped from the recommended design; the model and the code support it.
+- **A26** still open: The first draft gave no crowd size. The model now states the figure for 150 and 300 in range, including the cost of following extended advertisements.
+- **A27** still open: Synchronised scanning is the planned fix and is not yet specified or simulated.
+- **A28** fix specified: An RSSI gate of about -78 dBm is specified; the tether itself is not built.
+- **A34** fix specified: At least 895 uF, or a pulse under 29.8 mA; not yet built or measured.
+- **A37** fixed: The server keeps a list per identifier: a whole frame is separated by its MIC, an ambiguous tuple is dropped. Tested.
+- **A38** still open: Partly addressed: alarms are fully verified and impossible jumps are flagged, but an ordinary sighting can still be replayed inside its slot window. Stated as a limit.
+- **A39** corrected: The first draft did not state it; the revised paper computes and states it.
+- **A41** still open: The radio chip is still to be chosen against its datasheet.
 
 ## What the verdicts mean
 

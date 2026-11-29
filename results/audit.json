@@ -7,7 +7,9 @@
   "model": 66.82,
   "unit": "ms",
   "verdict": "reproduced",
-  "note": ""
+  "note": "",
+  "now": "stands",
+  "now_note": "The first draft's number holds."
  },
  {
   "id": "A02",
@@ -17,7 +19,9 @@
   "model": 138.5,
   "unit": "ms",
   "verdict": "reproduced",
-  "note": ""
+  "note": "",
+  "now": "stands",
+  "now_note": "The first draft's number holds."
  },
  {
   "id": "A03",
@@ -27,7 +31,9 @@
   "model": 338.18,
   "unit": "ms",
   "verdict": "reproduced",
-  "note": ""
+  "note": "",
+  "now": "stands",
+  "now_note": "The first draft's number holds."
  },
  {
   "id": "A04",
@@ -37,7 +43,9 @@
   "model": 55,
   "unit": "IDs",
   "verdict": "reproduced",
-  "note": ""
+  "note": "",
+  "now": "stands",
+  "now_note": "The first draft's number holds."
  },
  {
   "id": "A05",
@@ -47,7 +55,9 @@
   "model": 145.4,
   "unit": "dB",
   "verdict": "reproduced",
-  "note": ""
+  "note": "",
+  "now": "stands",
+  "now_note": "The first draft's number holds."
  },
  {
   "id": "A06",
@@ -57,7 +67,9 @@
   "model": 20.3,
   "unit": "dB",
   "verdict": "differs",
-  "note": "Eq. 2 with the stated parameters gives 20.3 dB. The first draft's figure needs 8.3 dB of antenna gain that the paper does not specify."
+  "note": "Eq. 2 with the stated parameters gives 20.3 dB. The first draft's figure needs 8.3 dB of antenna gain that the paper does not specify.",
+  "now": "corrected",
+  "now_note": "The revised paper uses the model's number."
  },
  {
   "id": "A07",
@@ -67,7 +79,9 @@
   "model": 4.1,
   "unit": "m",
   "verdict": "reproduced",
-  "note": ""
+  "note": "",
+  "now": "stands",
+  "now_note": "The first draft's number holds."
  },
  {
   "id": "A08",
@@ -77,7 +91,9 @@
   "model": 82.2,
   "unit": "m",
   "verdict": "differs",
-  "note": "Eq. 2 gives a longer range than the first draft's table. What range is needed depends on the criterion: half the pole spacing to reach one pole from anywhere, the full spacing to reach two."
+  "note": "Eq. 2 gives a longer range than the first draft's table. What range is needed depends on the criterion: half the pole spacing to reach one pole from anywhere, the full spacing to reach two.",
+  "now": "corrected",
+  "now_note": "The revised paper uses the model's number."
  },
  {
   "id": "A09",
@@ -87,7 +103,9 @@
   "model": 174.0,
   "unit": "m",
   "verdict": "differs",
-  "note": "Eq. 2 gives a longer range than the first draft's table. What range is needed depends on the criterion: half the pole spacing to reach one pole from anywhere, the full spacing to reach two."
+  "note": "Eq. 2 gives a longer range than the first draft's table. What range is needed depends on the criterion: half the pole spacing to reach one pole from anywhere, the full spacing to reach two.",
+  "now": "corrected",
+  "now_note": "The revised paper uses the model's number."
  },
  {
   "id": "A10",
@@ -97,7 +115,9 @@
   "model": "16.1 dB margin at 8 km",
   "unit": "",
   "verdict": "open",
-  "note": "The paper states no pole-to-gateway path-loss model, so a range cannot be recomputed. With free-space loss and one assumed 20 dB ridge the split antenna keeps a positive margin at 8 km."
+  "note": "The paper states no pole-to-gateway path-loss model, so a range cannot be recomputed. With free-space loss and one assumed 20 dB ridge the split antenna keeps a positive margin at 8 km.",
+  "now": "still open",
+  "now_note": "No path-loss model for the valley; needs a terrain survey or a measurement."
  },
  {
   "id": "A11",
@@ -107,7 +127,9 @@
   "model": "-4.4 dB margin at 8 km",
   "unit": "",
   "verdict": "open",
-  "note": "Same model: the 18.4 dB roof loss and 3 dB body loss leave a negative margin at 8 km."
+  "note": "Same model: the 18.4 dB roof loss and 3 dB body loss leave a negative margin at 8 km.",
+  "now": "still open",
+  "now_note": "As A10. The split antenna is kept because it removes the roof loss either way."
  },
  {
   "id": "A12",
@@ -117,7 +139,9 @@
   "model": 97.1,
   "unit": "%",
   "verdict": "reproduced",
-  "note": "Same order of magnitude; the paper does not give the size of a forwarded ping (7 B assumed here)."
+  "note": "Same order of magnitude; the paper does not give the size of a forwarded ping (7 B assumed here).",
+  "now": "stands",
+  "now_note": "The first draft's number holds."
  },
  {
   "id": "A13",
@@ -127,7 +151,9 @@
   "model": 100.0,
   "unit": "%",
   "verdict": "reproduced",
-  "note": "Same order of magnitude; the paper does not give the size of a forwarded ping (7 B assumed here)."
+  "note": "Same order of magnitude; the paper does not give the size of a forwarded ping (7 B assumed here).",
+  "now": "stands",
+  "now_note": "The first draft's number holds."
  },
  {
   "id": "A14",
@@ -137,7 +163,9 @@
   "model": 14.8,
   "unit": "%",
   "verdict": "differs",
-  "note": "The first draft counted arrivals only; the model also counts the 60 s raw heartbeat."
+  "note": "The first draft counted arrivals only; the model also counts the 60 s raw heartbeat.",
+  "now": "corrected",
+  "now_note": "The revised paper uses the model's number."
  },
  {
   "id": "A15",
@@ -147,7 +175,9 @@
   "model": 59.6,
   "unit": "%",
   "verdict": "differs",
-  "note": "The first draft counted arrivals only; the model also counts the 60 s raw heartbeat."
+  "note": "The first draft counted arrivals only; the model also counts the 60 s raw heartbeat.",
+  "now": "corrected",
+  "now_note": "The revised paper uses the model's number."
  },
  {
   "id": "A16",
@@ -157,7 +187,9 @@
   "model": 8.8,
   "unit": "%",
   "verdict": "differs",
-  "note": "The first draft counted arrivals only; the model also counts the 60 s raw heartbeat."
+  "note": "The first draft counted arrivals only; the model also counts the 60 s raw heartbeat.",
+  "now": "corrected",
+  "now_note": "The revised paper uses the model's number."
  },
  {
   "id": "A17",
@@ -167,7 +199,9 @@
   "model": 26.0,
   "unit": "%",
   "verdict": "differs",
-  "note": "The first draft counted arrivals only; the model also counts the 60 s raw heartbeat."
+  "note": "The first draft counted arrivals only; the model also counts the 60 s raw heartbeat.",
+  "now": "corrected",
+  "now_note": "The revised paper uses the model's number."
  },
  {
   "id": "A18",
@@ -177,7 +211,9 @@
   "model": 14.7,
   "unit": "%",
   "verdict": "differs",
-  "note": "The model counts all three streams of Algorithm 2: arrival chunks, departure lists and the Bloom heartbeat. The first draft's figures are not reached by any of them."
+  "note": "The model counts all three streams of Algorithm 2: arrival chunks, departure lists and the Bloom heartbeat. The first draft's figures are not reached by any of them.",
+  "now": "corrected",
+  "now_note": "The revised paper uses the model's number."
  },
  {
   "id": "A19",
@@ -187,7 +223,9 @@
   "model": 31.5,
   "unit": "%",
   "verdict": "differs",
-  "note": "The model counts all three streams of Algorithm 2: arrival chunks, departure lists and the Bloom heartbeat. The first draft's figures are not reached by any of them."
+  "note": "The model counts all three streams of Algorithm 2: arrival chunks, departure lists and the Bloom heartbeat. The first draft's figures are not reached by any of them.",
+  "now": "corrected",
+  "now_note": "The revised paper uses the model's number."
  },
  {
   "id": "A20",
@@ -197,7 +235,9 @@
   "model": 22.0,
   "unit": "%",
   "verdict": "design fix",
-  "note": "Departure lists (FPort 2) cost more airtime than the Bloom heartbeat saves. Dropping them, and inferring departure from the next arrival and the heartbeat, cuts the load by a third."
+  "note": "Departure lists (FPort 2) cost more airtime than the Bloom heartbeat saves. Dropping them, and inferring departure from the next arrival and the heartbeat, cuts the load by a third.",
+  "now": "fixed",
+  "now_note": "Departure lists are dropped from the recommended design; the model and the code support it."
  },
  {
   "id": "A21",
@@ -207,7 +247,9 @@
   "model": 58.2,
   "unit": "%",
   "verdict": "differs",
-  "note": "Against single-event forwarding. Without departure lists the reduction is 72.5%."
+  "note": "Against single-event forwarding. Without departure lists the reduction is 72.5%.",
+  "now": "corrected",
+  "now_note": "The revised paper uses the model's number."
  },
  {
   "id": "A22",
@@ -217,7 +259,9 @@
   "model": 11.3,
   "unit": "%",
   "verdict": "differs",
-  "note": "637 tags and 32 poles per gateway cell."
+  "note": "637 tags and 32 poles per gateway cell.",
+  "now": "corrected",
+  "now_note": "The revised paper uses the model's number."
  },
  {
   "id": "A23",
@@ -227,7 +271,9 @@
   "model": 173.0,
   "unit": "s",
   "verdict": "reproduced",
-  "note": ""
+  "note": "",
+  "now": "stands",
+  "now_note": "The first draft's number holds."
  },
  {
   "id": "A24",
@@ -237,7 +283,9 @@
   "model": 216,
   "unit": "m",
   "verdict": "reproduced",
-  "note": ""
+  "note": "",
+  "now": "stands",
+  "now_note": "The first draft's number holds."
  },
  {
   "id": "A25",
@@ -247,7 +295,9 @@
   "model": 4.5,
   "unit": "s",
   "verdict": "reproduced",
-  "note": ""
+  "note": "",
+  "now": "stands",
+  "now_note": "The first draft's number holds."
  },
  {
   "id": "A26",
@@ -257,7 +307,9 @@
   "model": "97.1% with 150 in range",
   "unit": "",
   "verdict": "open",
-  "note": "The first draft gave no crowd size, so its figure cannot be checked: any value can be matched by choosing the crowd. With the cost of following extended advertisements (third review) the model gives this with 150 other wearables in range of the pole and 83.7% with 300."
+  "note": "The first draft gave no crowd size, so its figure cannot be checked: any value can be matched by choosing the crowd. With the cost of following extended advertisements (third review) the model gives this with 150 other wearables in range of the pole and 83.7% with 300.",
+  "now": "still open",
+  "now_note": "The first draft gave no crowd size. The model now states the figure for 150 and 300 in range, including the cost of following extended advertisements."
  },
  {
   "id": "A27",
@@ -267,7 +319,9 @@
   "model": 0.48,
   "unit": "%",
   "verdict": "design fix",
-  "note": "A 5 ms window every 5 s almost never coincides with an advertisement sent every 800 ms: four scans in a row all miss 98% of the time with the child beside the parent. A window of 811 ms cannot miss; it costs 746 uA."
+  "note": "A 5 ms window every 5 s almost never coincides with an advertisement sent every 800 ms: four scans in a row all miss 98% of the time with the child beside the parent. A window of 811 ms cannot miss; it costs 746 uA.",
+  "now": "still open",
+  "now_note": "Synchronised scanning is the planned fix and is not yet specified or simulated."
  },
  {
   "id": "A28",
@@ -277,7 +331,9 @@
   "model": "174 m",
   "unit": "",
   "verdict": "design fix",
-  "note": "Losing the signal happens at the edge of radio range, not at 25-30 m. To alert at 30 m the parent tag must treat an RSSI below about -78 dBm as a miss."
+  "note": "Losing the signal happens at the edge of radio range, not at 25-30 m. To alert at 30 m the parent tag must treat an RSSI below about -78 dBm as a miss.",
+  "now": "fix specified",
+  "now_note": "An RSSI gate of about -78 dBm is specified; the tether itself is not built."
  },
  {
   "id": "A29",
@@ -287,7 +343,9 @@
   "model": 29.74,
   "unit": "uA",
   "verdict": "reproduced",
-  "note": ""
+  "note": "",
+  "now": "stands",
+  "now_note": "The first draft's number holds."
  },
  {
   "id": "A30",
@@ -297,7 +355,9 @@
   "model": 48.2,
   "unit": "months",
   "verdict": "differs",
-  "note": "Table V as printed gives a much longer life than the first draft stated."
+  "note": "Table V as printed gives a much longer life than the first draft stated.",
+  "now": "corrected",
+  "now_note": "The revised paper uses the model's number."
  },
  {
   "id": "A31",
@@ -307,7 +367,9 @@
   "model": 33.8,
   "unit": "months",
   "verdict": "differs",
-  "note": "As above."
+  "note": "As above.",
+  "now": "corrected",
+  "now_note": "The revised paper uses the model's number."
  },
  {
   "id": "A32",
@@ -317,7 +379,9 @@
   "model": 5.95,
   "unit": "ms",
   "verdict": "differs",
-  "note": "1.25 ms fits a 1M PHY event. On Coded PHY S=8 the same 15 bytes take 5.95 ms, which gives 12.8 months at 25 C and 9.0 months at -5 C."
+  "note": "1.25 ms fits a 1M PHY event. On Coded PHY S=8 the same 15 bytes take 5.95 ms, which gives 12.8 months at 25 C and 9.0 months at -5 C.",
+  "now": "corrected",
+  "now_note": "The revised paper uses the model's number."
  },
  {
   "id": "A33",
@@ -327,7 +391,9 @@
   "model": 1.61,
   "unit": "V",
   "verdict": "reproduced",
-  "note": ""
+  "note": "",
+  "now": "stands",
+  "now_note": "The first draft's number holds."
  },
  {
   "id": "A34",
@@ -337,7 +403,9 @@
   "model": 1.61,
   "unit": "V",
   "verdict": "design fix",
-  "note": "100 uF behind 42 ohm has a time constant of 4.2 ms, far shorter than the 100 ms pulse, so it does not hold the supply up. Either the capacitor must be at least 895 uF or the pulse current at most 29.8 mA."
+  "note": "100 uF behind 42 ohm has a time constant of 4.2 ms, far shorter than the 100 ms pulse, so it does not hold the supply up. Either the capacitor must be at least 895 uF or the pulse current at most 29.8 mA.",
+  "now": "fix specified",
+  "now_note": "At least 895 uF, or a pulse under 29.8 mA; not yet built or measured."
  },
  {
   "id": "A35",
@@ -347,7 +415,9 @@
   "model": "2.33e-10",
   "unit": "",
   "verdict": "reproduced",
-  "note": ""
+  "note": "",
+  "now": "stands",
+  "now_note": "The first draft's number holds."
  },
  {
   "id": "A36",
@@ -357,7 +427,9 @@
   "model": "5.96e-08",
   "unit": "",
   "verdict": "reproduced",
-  "note": ""
+  "note": "",
+  "now": "stands",
+  "now_note": "The first draft's number holds."
  },
  {
   "id": "A37",
@@ -367,7 +439,9 @@
   "model": "10% chance of a clash",
   "unit": "",
   "verdict": "design fix",
-  "note": "With 10,000 tags and a three-slot window, two entries share a 32-bit pseudonym about one time in ten. The table therefore maps a pseudonym to a list. Since protocol version 5 the counter is not on air: a whole frame is separated by its MIC, and an unsigned arrival tuple that matches two bands is dropped as ambiguous."
+  "note": "With 10,000 tags and a three-slot window, two entries share a 32-bit pseudonym about one time in ten. The table therefore maps a pseudonym to a list. Since protocol version 5 the counter is not on air: a whole frame is separated by its MIC, and an unsigned arrival tuple that matches two bands is dropped as ambiguous.",
+  "now": "fixed",
+  "now_note": "The server keeps a list per identifier: a whole frame is separated by its MIC, an ambiguous tuple is dropped. Tested."
  },
  {
   "id": "A38",
@@ -377,7 +451,9 @@
   "model": "outside the 3-slot window",
   "unit": "",
   "verdict": "design fix",
-  "note": "Arrival tuples carry no MIC and poles hold no keys, so a frame replayed at another pole within its own slot window (up to 45 minutes) is accepted as a sighting. Only SOS frames are fully verified."
+  "note": "Arrival tuples carry no MIC and poles hold no keys, so a frame replayed at another pole within its own slot window (up to 45 minutes) is accepted as a sighting. Only SOS frames are fully verified.",
+  "now": "still open",
+  "now_note": "Partly addressed: alarms are fully verified and impossible jumps are flagged, but an ordinary sighting can still be replayed inside its slot window. Stated as a limit."
  },
  {
   "id": "A39",
@@ -387,7 +463,9 @@
   "model": "1.6% at 50 tags, 57% at 300",
   "unit": "",
   "verdict": "open",
-  "note": "64 bytes hold about 78 wearables at a 5% error rate. Dense hub poles are on fibre and can send a larger filter."
+  "note": "64 bytes hold about 78 wearables at a 5% error rate. Dense hub poles are on fibre and can send a larger filter.",
+  "now": "corrected",
+  "now_note": "The first draft did not state it; the revised paper computes and states it."
  },
  {
   "id": "A40",
@@ -397,7 +475,9 @@
   "model": "108 m",
   "unit": "",
   "verdict": "differs",
-  "note": "195 poles over 21.0 km of track is one pole per 108 m. Still inside the Coded PHY range of Eq. 2."
+  "note": "195 poles over 21.0 km of track is one pole per 108 m. Still inside the Coded PHY range of Eq. 2.",
+  "now": "corrected",
+  "now_note": "The revised paper uses the model's number."
  },
  {
   "id": "A41",
@@ -407,7 +487,9 @@
   "model": "+4 dBm",
   "unit": "",
   "verdict": "open",
-  "note": "The nRF52811 is specified up to +4 dBm. +8 dBm needs a part such as the nRF52820 or nRF52833. To be confirmed against the datasheet before the bill of materials is fixed."
+  "note": "The nRF52811 is specified up to +4 dBm. +8 dBm needs a part such as the nRF52820 or nRF52833. To be confirmed against the datasheet before the bill of materials is fixed.",
+  "now": "still open",
+  "now_note": "The radio chip is still to be chosen against its datasheet."
  },
  {
   "id": "A42",
@@ -417,6 +499,8 @@
   "model": "89% (median 0.7 s)",
   "unit": "",
   "verdict": "differs",
-  "note": "Simulation. The first LoRa attempt is lost 23% of the time under the surge, and a repeat waits an assumed 3 s. On fibre poles every SOS arrives in under a second."
+  "note": "Simulation. The first LoRa attempt is lost 23% of the time under the surge, and a repeat waits an assumed 3 s. On fibre poles every SOS arrives in under a second.",
+  "now": "corrected",
+  "now_note": "The revised paper uses the model's number."
  }
 ]

@@ -266,8 +266,9 @@ def main():
     S["walk"]["sos_spread_m"] = r(max(t.distance(a, b) for a in sos_poles for b in sos_poles), 0)
 
     # 12. the audit
-    items = audit.entries(S)
+    items = audit.with_status(audit.entries(S))
     S["audit_summary"] = audit.summary(items)
+    S["audit_now"] = audit.summary_now(items)
     with open(os.path.join(RES, "audit.json"), "w") as fh:
         json.dump(items, fh, indent=1)
     with open(os.path.join(RES, "summary.json"), "w") as fh:

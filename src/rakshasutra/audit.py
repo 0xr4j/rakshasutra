@@ -165,3 +165,46 @@ def entries(sim: dict | None = None) -> list[dict]:
 
 def summary(items: list[dict]) -> dict:
     return {v: sum(1 for e in items if e["verdict"] == v) for v in (REPRODUCED, DIFFERS, FIX, OPEN)}
+
+
+# Where each claim stands now, after the fourth review (the paper is revision 3), as opposed to the verdict on the
+# first draft. A reproduced number stands and a differing one is corrected, unless listed here.
+STANDS, CORRECTED, FIXED, SPECIFIED, STILL_OPEN = "stands", "corrected", "fixed", "fix specified", "still open"
+NOW_ORDER = (STANDS, CORRECTED, FIXED, SPECIFIED, STILL_OPEN)
+REVISION3 = {
+    "A10": (STILL_OPEN, "No path-loss model for the valley; needs a terrain survey or a measurement."),
+    "A11": (STILL_OPEN, "As A10. The split antenna is kept because it removes the roof loss either way."),
+    "A20": (FIXED, "Departure lists are dropped from the recommended design; the model and the code support it."),
+    "A26": (STILL_OPEN, "The first draft gave no crowd size. The model now states the figure for 150 and 300 in range, "
+                        "including the cost of following extended advertisements."),
+    "A27": (STILL_OPEN, "Synchronised scanning is the planned fix and is not yet specified or simulated."),
+    "A28": (SPECIFIED, "An RSSI gate of about -78 dBm is specified; the tether itself is not built."),
+    "A34": (SPECIFIED, "At least 895 uF, or a pulse under 29.8 mA; not yet built or measured."),
+    "A37": (FIXED, "The server keeps a list per identifier: a whole frame is separated by its MIC, an ambiguous tuple "
+                   "is dropped. Tested."),
+    "A38": (STILL_OPEN, "Partly addressed: alarms are fully verified and impossible jumps are flagged, but an ordinary "
+                        "sighting can still be replayed inside its slot window. Stated as a limit."),
+    "A39": (CORRECTED, "The first draft did not state it; the revised paper computes and states it."),
+    "A41": (STILL_OPEN, "The radio chip is still to be chosen against its datasheet."),
+}
+
+
+def now(item: dict) -> tuple[str, str]:
+    """Status of one audit item after the fourth review, with a note."""
+    if item["id"] in REVISION3:
+        return REVISION3[item["id"]]
+    if item["verdict"] == REPRODUCED:
+        return STANDS, "The first draft's number holds."
+    if item["verdict"] == DIFFERS:
+        return CORRECTED, "The revised paper uses the model's number."
+    return STILL_OPEN, ""
+
+
+def with_status(items: list[dict]) -> list[dict]:
+    for e in items:
+        e["now"], e["now_note"] = now(e)
+    return items
+
+
+def summary_now(items: list[dict]) -> dict:
+    return {s: sum(1 for e in items if now(e)[0] == s) for s in NOW_ORDER}

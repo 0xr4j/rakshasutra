@@ -604,7 +604,9 @@ The first draft of this paper (October 2026) called the system SurakshaNet in it
 empirical. Neither was right: the name is Rakshasutra, and nothing has been measured. For this revision every
 checkable number was recomputed by the open code. Of \AuditTotal{} claims, \AuditRep{} were reproduced, \AuditDiff{}
 differ and now carry the model's value, \AuditFix{} need a design fix, and \AuditOpen{} cannot be settled without a
-datasheet or a measurement. The full list is in \code{AUDIT.md} in the repository. The main changes:
+datasheet or a measurement. After four review rounds, \NowStands{} of them stand, \NowCorrected{} are corrected,
+\NowFixed{} are fixed in the design or the code, \NowSpecified{} have a fix specified but not built, and \NowOpen{}
+are still open. The full list, with the status of each, is in \code{AUDIT.md} in the repository. The main changes:
 \begin{itemize}
 \item Loss in a 3,000-wearable surge is \LossRakNd--\LossRak\%, not 15.8\%; the first draft counted only part of the
 traffic of Algorithm~2. Departure lists should be dropped.

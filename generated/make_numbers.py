@@ -107,6 +107,11 @@ def numbers():
         "BranchExample": f'{S["trek"]["branch_example_m"] / 1000:.1f}',
         "AuditRep": S["audit_summary"]["reproduced"], "AuditDiff": S["audit_summary"]["differs"],
         "AuditFix": S["audit_summary"]["design fix"], "AuditOpen": S["audit_summary"]["open"], "AuditTotal": len(AUDIT),
+        "NowStands": S["audit_now"]["stands"], "NowCorrected": S["audit_now"]["corrected"],
+        "NowFixed": S["audit_now"]["fixed"], "NowSpecified": S["audit_now"]["fix specified"],
+        "NowOpen": S["audit_now"]["still open"],
+        "NowSettled": S["audit_now"]["stands"] + S["audit_now"]["corrected"] + S["audit_now"]["fixed"],
+        "NowAddressed": len(AUDIT) - S["audit_now"]["still open"],
         "Ntests": count_tests(), "Nparams": len(TABLE), "Nassumed": sum(1 for t in TABLE if t[3] == "ASSUMED"),
         "Ndefined": sum(1 for t in TABLE if t[3] == "DEFINED"),
         "Npaper": sum(1 for t in TABLE if t[3] == "PAPER"), "Nstandard": sum(1 for t in TABLE if t[3] == "STANDARD"),
@@ -263,12 +268,19 @@ def audit_md(n):
         "within 1% of the first draft's figure, or within 5% for the three Bluetooth ranges, which the first draft read",
         "off a curve; otherwise it *differs*. The Section column gives the first draft's section numbers, since that is",
         "the document audited; revision 3 of the paper is numbered differently.", "",
-        "| | Section | Claim | First draft | This model | Verdict |", "|---|---|---|---|---|---|"]
+        f"**After four review rounds:** {n['NowStands']} stand, {n['NowCorrected']} are corrected in the revised paper, "
+        f"{n['NowFixed']} are fixed in the design or the code, {n['NowSpecified']} have a fix specified but not built, and "
+        f"{n['NowOpen']} are still open. The last column says which.", "",
+        "| | Section | Claim | First draft | This model | Verdict | After four reviews |",
+        "|---|---|---|---|---|---|---|"]
     for e in AUDIT:
         lines.append(f"| {e['id']} | {e['section']} | {e['claim']} | {e['paper']} | {e['model']} {e['unit']} | "
-                     f"{mark[e['verdict']]} |")
+                     f"{mark[e['verdict']]} | {e['now']} |")
     lines += ["", "## Notes", ""]
     lines += [f"- **{e['id']}** {e['note']}" for e in AUDIT if e["note"]]
+    lines += ["", "## Where each claim stands now", ""]
+    lines += [f"- **{e['id']}** {e['now']}: {e['now_note']}" for e in AUDIT
+              if e["now"] not in ("stands", "corrected") or e["id"] == "A39"]
     lines += ["", "## What the verdicts mean", "",
               "- **reproduced**: the model gives the first draft's number.",
               "- **differs**: the model gives a different number; the revised paper uses the model's.",
