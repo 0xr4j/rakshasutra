@@ -13,3 +13,4 @@ whitepaper/*.pdf
 **/*.fls
 **/*.fdb_latexmk
 host_test
+video/build/

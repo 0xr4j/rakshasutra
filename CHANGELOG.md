@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.11-r4.3: the film
+
+- **The rescue cut** (`docs/video/rakshasutra-rescue-cut.mp4`, about 2 min 16 s): the storyboard rewritten as one lost
+  child's night against a running clock (the ping over the ridge, the secret name, the separation, the tether, a
+  silent SOS beat, the guard running, the honest ending), rendered by code from the site and the model's numbers.
+  On the website under "The film".
+- `video/capture.py` captures the website shots with headless Edge or Chrome; `video/make_film.py` makes the
+  narration (a synthetic draft voice), the synthesised soundtrack, the frames and the MP4.
+- The storyboard keeps the calm four-minute documentary cut beside the rescue cut.
+
 ## 2026.11-r4.2: the weak points, and a video storyboard
 
 - **Listening in step** (`sync.py`), the fix for the tether and for every command to a band, modelled with standard

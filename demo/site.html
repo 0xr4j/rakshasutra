@@ -430,6 +430,10 @@ section.sosnight .section-head p{color:#E3CBC0}section.sosnight p{color:#D6C3BD}
 .spacestats span{display:block;margin-top:6px;font:500 11.5px var(--mono);color:#C3A79B}
 section.sosnight figcaption{color:#C3A79B}
 
+/* ---------- the film */
+.filmbox{margin-top:40px;border-radius:24px;overflow:hidden;border:1px solid rgba(255,182,39,.25);box-shadow:0 50px 90px -40px rgba(0,0,0,.9);background:#0E0614}
+.filmbox video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0E0614}
+.filmnote{font:500 12px var(--mono);color:#B89C90!important;margin-top:14px;max-width:90ch}.filmnote a{color:#FFE3B0}.filmnote code{color:#E3CBC0}
 /* ---------- 3D */
 .mtn{margin-top:40px;border-radius:26px;overflow:hidden;border:1px solid rgba(255,182,39,.2);background:radial-gradient(120% 90% at 50% 0%,#2E1030,#0E0614 75%);box-shadow:0 50px 90px -50px rgba(0,0,0,.9)}
 .mtn3d{height:min(72vh,640px);cursor:grab}.mtn3d:active{cursor:grabbing}
@@ -455,7 +459,7 @@ section.sosnight figcaption{color:#C3A79B}
 
 <nav><div class="wrap">
   <a class="brand" href="./"><span class="knot"></span>Rakshasutra</a>
-  <div class="links"><a href="#story">Story</a><a href="#route">The route</a><a href="#how">How it works</a><a href="#radio">Radio</a><a href="#inside">Inside</a><a href="#emergency">SOS</a><a href="#numbers">Numbers</a><a href="#audit">Audit</a><a href="#reviews">Reviews</a>
+  <div class="links"><a href="#story">Story</a><a href="#film">Film</a><a href="#route">The route</a><a href="#how">How it works</a><a href="#radio">Radio</a><a href="#inside">Inside</a><a href="#emergency">SOS</a><a href="#numbers">Numbers</a><a href="#audit">Audit</a><a href="#reviews">Reviews</a>
   <a href="explorer.html">Explorer</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div>
 </div></nav>
 
@@ -492,7 +496,7 @@ section.sosnight figcaption{color:#C3A79B}
     <span class="kicker rv"><i></i>Inspired by the night yatra to the Trikuta hills</span>
     <h1 class="rv d1">A <span class="thread">thread<svg class="mauli" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path class="base" d="M2 10 C 30 2, 50 18, 80 10 S 130 2, 160 10 S 190 16, 198 8"/><path class="twist" d="M2 10 C 30 2, 50 18, 80 10 S 130 2, 160 10 S 190 16, 198 8"/></svg></span> through the <span class="crowd">crowd.</span></h1>
     <p class="lede rv d2">About 9.5 million pilgrims a year climb this kind of path. A child lets go of a hand in the crowd. Phones are in a locker, the network is down in the valley, and the path forks twice. Rakshasutra, the protective thread, is a wristband that announces itself and poles that listen.</p>
-    <div class="cta rv d3"><a class="btn primary" href="explorer.html">Open the explorer →</a><a class="btn" href="#route">Watch the route</a><a class="btn" href="A-Thread-Through-the-Crowd-Rakshasutra.pdf">Read the book</a></div>
+    <div class="cta rv d3"><a class="btn primary" href="explorer.html">Open the explorer →</a><a class="btn" href="#film">Watch the film</a><a class="btn" href="A-Thread-Through-the-Crowd-Rakshasutra.pdf">Read the book</a></div>
     <p class="note rv d3">An open design study. Nothing has been built or measured yet; every number on this page says whether it is calculated or simulated.</p>
   </div>
   <div class="milestones" aria-hidden="true">Banganga <b>762 m</b><br>Adhkuwari<br>Sanjichhat · Himkoti<br>Bhawan<br>Bhairon Ghati <b>2,017 m</b></div>
@@ -618,6 +622,15 @@ section.sosnight figcaption{color:#C3A79B}
     </li>
   </ol>
   <p class="rv strip-note">An illustration of the design, not a record of a real event. Nothing has been built yet; the times are the model's.</p>
+</div></section>
+
+<!-- ============================================================ THE FILM -->
+<section class="night" id="film" style="padding:70px 0 80px"><div class="wrap">
+  <div class="section-head"><div><span class="eyebrow rv">The film · 2 minutes</span><h2 class="rv">The clock starts when she lets go.</h2></div>
+  <p class="rv d1">The whole system as one lost child's night, against a running clock: the ping over the ridge, the secret name, the separation, the silent SOS, the guard running. Made from this site and the model's numbers.</p></div>
+  <div class="filmbox rv"><video controls preload="none" playsinline poster="video/rakshasutra-rescue-cut.jpg" aria-label="The rescue cut: a two-minute film of how Rakshasutra would find a lost child">
+    <source src="video/rakshasutra-rescue-cut.mp4" type="video/mp4"></video></div>
+  <p class="filmnote rv">Mini and Dadi are invented; the clock is illustrative, built from simulated medians. Synthetic narration, a draft voice; sound made in code. <a href="storyboard.html">The storyboard</a> · rebuilt by <code>video/make_film.py</code>.</p>
 </div></section>
 
 <!-- ============================================================ LIVE ROUTE -->
