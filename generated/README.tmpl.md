@@ -18,7 +18,6 @@
 <a href="https://0xr4j.github.io/rakshasutra/explorer.html"><b>Open the explorer</b></a> ·
 <a href="journal/STORY.md"><b>The story</b></a> ·
 <a href="journal/GUIDE.md"><b>The guide</b></a> ·
-<a href="https://0xr4j.github.io/rakshasutra/#film"><b>Watch the film</b></a> ·
 <a href="journal/STORYBOARD.md"><b>Video storyboard</b></a> ·
 <a href="docs/A-Thread-Through-the-Crowd-Rakshasutra.pdf"><b>The book</b></a> ·
 <a href="docs/Rakshasutra-White-Paper-WP01.pdf"><b>White Paper WP-01</b></a> ·

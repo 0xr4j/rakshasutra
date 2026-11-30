@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.11-r4.5: the films taken out of the repository
+
+- The rendered films (`docs/video/`) and the website's film section are removed; `docs/video/` is ignored. The scripts
+  in `video/` and the storyboard stay, so the films can be rendered locally. Earlier commits still contain the files.
+
 ## 2026.11-r4.4: the film in 1080p, in English and Hindi
 
 - Both films are 1920×1080: every drawing call scales from the layout to the output, so text and lines stay sharp.
