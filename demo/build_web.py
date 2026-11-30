@@ -222,7 +222,6 @@ article pre{background:#16071C;color:#F3DDD0;padding:18px 22px;border-radius:16p
 article pre code{background:none;padding:0;color:inherit}
 article hr{border:0;height:30px;margin:2.4em 0;background:radial-gradient(circle at 50% 50%,var(--marigold) 5px,transparent 6px),radial-gradient(circle at 46% 50%,var(--saffron) 3px,transparent 4px),radial-gradient(circle at 54% 50%,var(--saffron) 3px,transparent 4px)}
 article em{color:#5A4038}
-.storyboard article{max-width:1180px}.storyboard article table{font-size:14.5px;display:block;overflow-x:auto}.storyboard article td:nth-child(2){white-space:nowrap;font-family:var(--mono);font-size:13px}
 .story article>h2+p::first-letter{float:left;font:500 4.2em/.8 var(--serif);color:var(--sindoor);margin:.08em .1em 0 0}
 footer{background:#12061A;color:#B89C90;border:0}footer a{color:#E3CBC0}footer strong{color:var(--cream2)}
 figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:auto;border-radius:20px;box-shadow:0 26px 50px -30px rgba(74,14,27,.8)}
@@ -245,11 +244,11 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 <radialGradient id="haloG"><stop offset="0" stop-color="#FFB627" stop-opacity=".75"/><stop offset="1" stop-color="#FFB627" stop-opacity="0"/></radialGradient>
 <radialGradient id="flameg" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#FFFBEA"/><stop offset=".35" stop-color="#FFD27A"/><stop offset=".75" stop-color="#FF8A1F"/><stop offset="1" stop-color="#D7263D" stop-opacity=".2"/></radialGradient></defs></svg>
 <nav><div class="wrap"><a class="brand" href="./"><span class="knot"></span>Rakshasutra</a>
-<div class="links"><a href="./">Home</a><a href="story.html"{{CUR_STORY}}>Story</a><a href="guide.html"{{CUR_GUIDE}}>Guide</a><a href="storyboard.html"{{CUR_BOARD}}>Storyboard</a><a href="explorer.html">Explorer</a><a href="audit.html">Audit</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div></div></nav>
+<div class="links"><a href="./">Home</a><a href="story.html"{{CUR_STORY}}>Story</a><a href="guide.html"{{CUR_GUIDE}}>Guide</a><a href="explorer.html">Explorer</a><a href="audit.html">Audit</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div></div></nav>
 <header class="jhero"><span class="deva" aria-hidden="true">रक्षासूत्र</span>
 <svg viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path fill="#3A1230" d="M0 110 L160 70 L300 96 L460 40 L560 78 L700 18 L760 50 L840 34 L980 84 L1120 52 L1260 90 L1440 64 L1440 150 L0 150Z"/><path fill="#FFF3DC" d="M0 132 C 240 112, 480 140, 720 124 S 1200 112, 1440 130 L1440 150 L0 150Z"/><g fill="#FFD27A"><circle cx="700" cy="18" r="3.4"/><circle cx="560" cy="78" r="1.8"/><circle cx="840" cy="34" r="1.8"/><circle cx="460" cy="40" r="1.8"/><circle cx="1120" cy="52" r="1.8"/></g></svg>
 <div class="wrap"><span class="eyebrow">{{EYEBROW}}</span><h1>{{TITLE}}</h1><p>{{DESC}}</p>
-<div class="sw"><a href="story.html"{{CUR_STORY}}>The story · for everyone</a><a href="guide.html"{{CUR_GUIDE}}>The guide · formal</a><a href="storyboard.html"{{CUR_BOARD}}>The storyboard · video</a></div></div></header>
+<div class="sw"><a href="story.html"{{CUR_STORY}}>The story · for everyone</a><a href="guide.html"{{CUR_GUIDE}}>The guide · formal</a></div></div></header>
 <article>
 {{BODY}}
 </article>
@@ -276,16 +275,14 @@ def journal(values):
     pages_ = [("story", "STORY.md", "Mini and the Listening Lamps", "The story",
                "The whole of Rakshasutra told as a story a child can follow: a lost girl, a red thread, and the poles that listen."),
               ("guide", "GUIDE.md", "Rakshasutra, explained", "The guide",
-               "A plain-language technical guide: what each part is, how it works, what the numbers say and how sure we are."),
-              ("storyboard", "STORYBOARD.md", "The film, scene by scene", "The storyboard",
-               "A storyboard for a four-minute video of how the whole system works, with narration, shots and every number.")]
+               "A plain-language technical guide: what each part is, how it works, what the numbers say and how sure we are.")]
+
     for kind, md_name, title, eyebrow, desc in pages_:
         text = fill(read(jdir, kind + ".tmpl.md"), values)
         with open(os.path.join(jdir, md_name), "w", encoding="utf-8", newline="\n") as fh:
             fh.write("<!-- Written by demo/build_web.py from journal/" + kind + ".tmpl.md. Do not edit. -->\n" + text)
         body = markdown.markdown(text, extensions=["tables", "fenced_code", "toc"])
         for a, b in (('href="GUIDE.md', 'href="guide.html'), ('href="STORY.md', 'href="story.html'),
-                     ('href="STORYBOARD.md', 'href="storyboard.html'),
                      ('href="../AUDIT.md"', 'href="audit.html"'),
                      ('href="https://0xr4j.github.io/rakshasutra/explorer.html"', 'href="explorer.html"'),
                      ('href="https://0xr4j.github.io/rakshasutra/"', 'href="./"')):
@@ -295,8 +292,7 @@ def journal(values):
         page = fill(JOURNAL_PAGE, dict(CSS=values["CSS"], TITLE=title, DESC=desc, EYEBROW=eyebrow, KIND=kind, BODY=body,
                                        SRC=kind + ".tmpl.md",
                                        CUR_STORY=' aria-current="page"' if kind == "story" else "",
-                                       CUR_GUIDE=' aria-current="page"' if kind == "guide" else "",
-                                       CUR_BOARD=' aria-current="page"' if kind == "storyboard" else ""))
+                                       CUR_GUIDE=' aria-current="page"' if kind == "guide" else ""))
         with open(os.path.join(DOCS, kind + ".html"), "w", encoding="utf-8") as fh:
             fh.write(page)
 

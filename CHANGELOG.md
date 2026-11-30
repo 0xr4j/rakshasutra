@@ -1,28 +1,6 @@
 # Changelog
 
-## 2026.11-r4.5: the films taken out of the repository
-
-- The rendered films (`docs/video/`) and the website's film section are removed; `docs/video/` is ignored. The scripts
-  in `video/` and the storyboard stay, so the films can be rendered locally. Earlier commits still contain the files.
-
-## 2026.11-r4.4: the film in 1080p, in English and Hindi
-
-- Both films are 1920×1080: every drawing call scales from the layout to the output, so text and lines stay sharp.
-- Narration by neural text-to-speech instead of the robotic Windows voice: Prabhat (English) and Madhur (Hindi),
-  through `edge-tts`. The Hindi film has Hindi captions, shaped by the browser.
-- The website's film section has an English / हिन्दी switch.
-
-## 2026.11-r4.3: the film
-
-- **The rescue cut** (`docs/video/rakshasutra-rescue-cut.mp4`, about 2 min 16 s): the storyboard rewritten as one lost
-  child's night against a running clock (the ping over the ridge, the secret name, the separation, the tether, a
-  silent SOS beat, the guard running, the honest ending), rendered by code from the site and the model's numbers.
-  On the website under "The film".
-- `video/capture.py` captures the website shots with headless Edge or Chrome; `video/make_film.py` makes the
-  narration (a synthetic draft voice), the synthesised soundtrack, the frames and the MP4.
-- The storyboard keeps the calm four-minute documentary cut beside the rescue cut.
-
-## 2026.11-r4.2: the weak points, and a video storyboard
+## 2026.11-r4.2: the weak points
 
 - **Listening in step** (`sync.py`), the fix for the tether and for every command to a band, modelled with standard
   Bluetooth 5 features: the child's band adds a periodic advertising train every 4 s and the parent tag wakes only for
@@ -36,8 +14,6 @@
 - **Signed sightings** as an option: 14-byte sightings with the frame's MIC on FPort 4, verified by the server, which
   drops forged or altered ones; loss in a surge 32.9% against 22.0%. Replay inside a slot is still possible.
 - **Deletion:** `ControlRoom.return_band` and `purge` forget a returned band after 72 h, as the papers promised.
-- **Video storyboard** (`journal/STORYBOARD.md`, `docs/storyboard.html`): fourteen scenes, about four minutes, with
-  narration, shots from the website and explorer, sound, and what the film must not claim.
 - Nine new tests; the papers, journals, site, README and roadmap updated.
 
 ## 2026.11-r4.1: fifth review, 3D, and a tidier repository
