@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.11-r4.4: the film in 1080p, in English and Hindi
+
+- Both films are 1920×1080: every drawing call scales from the layout to the output, so text and lines stay sharp.
+- Narration by neural text-to-speech instead of the robotic Windows voice: Prabhat (English) and Madhur (Hindi),
+  through `edge-tts`. The Hindi film has Hindi captions, shaped by the browser.
+- The website's film section has an English / हिन्दी switch.
+
 ## 2026.11-r4.3: the film
 
 - **The rescue cut** (`docs/video/rakshasutra-rescue-cut.mp4`, about 2 min 16 s): the storyboard rewritten as one lost
