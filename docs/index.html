@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rakshasutra · A thread through the crowd</title>
 <meta name="description" content="Rakshasutra is an open design for finding separated children and elders on a mountain pilgrimage route without phones or cellular coverage: a signed Bluetooth wristband, poles that filter at the edge, and LoRaWAN. Design and calculation; nothing built or measured yet.">
-<meta name="theme-color" content="#14081A">
+<meta name="theme-color" content="#F4F5F1">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rakshasutra">
 <meta property="og:title" content="Rakshasutra · A thread through the crowd">
@@ -17,7 +17,7 @@
 <link rel="icon" href="rs-icon.svg" type="image/svg+xml"><link rel="icon" href="rs-icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="rs-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#F6F1E7;--paper2:#EDE6D6;--ink:#171A2B;--muted:#626880;--red:#C0271D;--rule:#D9D2C2;--night:#14172A;--cream:#F6F1E7;
 --serif:"Fraunces",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
@@ -57,16 +57,16 @@ footer p{max-width:none}
 .s3.live .s3-fallback{display:none}
 
 /* =========================================================== a night yatra in the Trikuta hills */
-:root{--sky:#14081A;--plum:#2A0F2A;--maroon:#4A0E1B;--sindoor:#D7263D;--saffron:#FF8A1F;--marigold:#FFB627;--gold:#F6C453;--diya:#FFD27A;
---cream2:#FFF3DC;--ash:#B8A9B9;--deva:"Tiro Devanagari Hindi",serif}
+:root{--sky:#121A23;--plum:#1B2531;--maroon:#22303D;--sindoor:#B5121B;--saffron:#D99A1E;--marigold:#E3AC3B;--gold:#E3B456;--diya:#EBC77A;
+--cream2:#F4F5F1;--ash:#B8A9B9;--deva:"Tiro Devanagari Hindi",serif}
 body.home{background:var(--cream2)}
-body.home nav{background:rgba(20,8,26,.55);border-bottom-color:rgba(255,182,39,.14);transition:background .35s,border-color .35s}
-body.home nav a{color:#D9C3B5}body.home nav a:hover{color:var(--marigold)}body.home nav .brand{color:var(--cream2)}
+body.home nav{background:rgba(20,8,26,.55);border-bottom-color:rgba(227,172,59,.14);transition:background .35s,border-color .35s}
+body.home nav a{color:#AEB8C1}body.home nav a:hover{color:var(--marigold)}body.home nav .brand{color:var(--cream2)}
 body.home nav .knot{border-color:var(--marigold)}
-body.home.scrolled nav{background:color-mix(in srgb,var(--cream2) 90%,transparent);border-bottom-color:#E9D3AE}
-body.home.scrolled nav a{color:#6B4A3E}body.home.scrolled nav a:hover{color:var(--sindoor)}body.home.scrolled nav .brand{color:#2A0F1A}
+body.home.scrolled nav{background:color-mix(in srgb,var(--cream2) 90%,transparent);border-bottom-color:#D5D9D0}
+body.home.scrolled nav a{color:#4A5560}body.home.scrolled nav a:hover{color:var(--sindoor)}body.home.scrolled nav .brand{color:#17202A}
 body.home.scrolled nav .knot{border-color:var(--sindoor)}
-.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--sindoor),var(--saffron),var(--marigold));z-index:20;box-shadow:0 0 12px rgba(255,138,31,.8)}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--sindoor),var(--saffron),var(--marigold));z-index:20;box-shadow:0 0 12px rgba(217,154,30,.8)}
 .rv{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
 .rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
@@ -74,7 +74,7 @@ body.home.scrolled nav .knot{border-color:var(--sindoor)}
 
 /* ---------- hero */
 .hero{position:relative;min-height:min(100svh,1000px);margin-top:-57px;padding-top:57px;overflow:hidden;isolation:isolate;color:var(--cream2);
-  background:linear-gradient(180deg,#0E0614 0%,#1C0A24 34%,#3A0E26 62%,#7A1F22 82%,#C2491B 100%)}
+  background:linear-gradient(180deg,#0F161E 0%,#16202B 34%,#3A0E26 62%,#7C1A1E 82%,#8F1018 100%)}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
 .hills{position:absolute;inset:auto 0 0 0;width:100%;height:78%;z-index:-3}
 .hills .rays{transform-origin:968px 318px;animation:spin 60s linear infinite}
@@ -82,13 +82,13 @@ body.home.scrolled nav .knot{border-color:var(--sindoor)}
 .hills .halo{animation:breathe 4s ease-in-out infinite;transform-origin:968px 318px}
 @keyframes breathe{50%{opacity:.65;transform:scale(1.08)}}
 .hills .lamp{fill:var(--diya);filter:url(#lampglow)}
-.hills .pilgrim{fill:#FFF3DC}
+.hills .pilgrim{fill:#F4F5F1}
 .toran{position:absolute;top:56px;left:-2%;width:104%;height:96px;z-index:1;pointer-events:none}
 .toran g.sway{transform-origin:50% 0;animation:sway 6s ease-in-out infinite}
 @keyframes sway{50%{transform:rotate(.6deg)}}
-.big-deva{position:absolute;left:-1vw;top:16%;font:400 clamp(110px,19vw,300px)/1 var(--deva);color:transparent;-webkit-text-stroke:1px rgba(255,182,39,.16);white-space:nowrap;z-index:-1;letter-spacing:-.02em;user-select:none}
+.big-deva{position:absolute;left:-1vw;top:16%;font:400 clamp(110px,19vw,300px)/1 var(--deva);color:transparent;-webkit-text-stroke:1px rgba(227,172,59,.16);white-space:nowrap;z-index:-1;letter-spacing:-.02em;user-select:none}
 .hero .wrap{position:relative;padding-top:clamp(110px,15vh,170px);padding-bottom:40px}
-.hero .kicker{display:inline-flex;align-items:center;gap:10px;font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--marigold);padding:8px 15px;border:1px solid rgba(255,182,39,.4);border-radius:40px;background:rgba(255,182,39,.08);margin-bottom:22px;backdrop-filter:blur(6px)}
+.hero .kicker{display:inline-flex;align-items:center;gap:10px;font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--marigold);padding:8px 15px;border:1px solid rgba(227,172,59,.4);border-radius:40px;background:rgba(227,172,59,.08);margin-bottom:22px;backdrop-filter:blur(6px)}
 .hero .kicker i{width:8px;height:8px;border-radius:50%;background:var(--marigold);box-shadow:0 0 12px var(--marigold);animation:flick 1.6s infinite}
 @keyframes flick{0%,100%{opacity:1}40%{opacity:.55}60%{opacity:.9}}
 .hero h1{font:400 clamp(50px,7vw,108px)/.95 var(--serif);letter-spacing:-.035em;font-variation-settings:"opsz" 144;max-width:11.5ch;text-shadow:0 4px 40px rgba(0,0,0,.45)}
@@ -98,19 +98,19 @@ body.home.scrolled nav .knot{border-color:var(--sindoor)}
 .mauli .twist{fill:none;stroke:var(--gold);stroke-width:7;stroke-linecap:round;stroke-dasharray:3 9;opacity:0;animation:twistin .4s 1.9s forwards,twist 1.4s 2s linear infinite}
 @keyframes drawin{to{stroke-dashoffset:0}}@keyframes twistin{to{opacity:1}}@keyframes twist{to{stroke-dashoffset:-24}}
 .hero h1 .crowd{display:block}
-.hero .lede{font-size:clamp(16px,1.5vw,19.5px);color:#E8D5C8;max-width:48ch;margin:28px 0 28px}
+.hero .lede{font-size:clamp(16px,1.5vw,19.5px);color:#D3D9DE;max-width:48ch;margin:28px 0 28px}
 .hero .cta{display:flex;flex-wrap:wrap;gap:12px}
-.hero .btn{border-color:rgba(255,243,220,.4);color:var(--cream2);border-radius:40px;padding:12px 22px}
-.hero .btn:hover{background:var(--cream2);color:#2A0F1A;border-color:var(--cream2)}
-.hero .btn.primary{background:linear-gradient(135deg,var(--marigold),var(--saffron) 55%,var(--sindoor));border-color:transparent;color:#2A0F1A;font-weight:600;box-shadow:0 12px 34px -10px rgba(255,138,31,.85)}
-.hero .btn.primary:hover{transform:translateY(-2px);box-shadow:0 18px 44px -10px rgba(255,138,31,1);color:#1A0610}
-.hero .note{margin-top:26px;font:500 12px var(--mono);color:#C9AFA6;letter-spacing:.04em;max-width:60ch}
-.hero .milestones{position:absolute;right:3%;bottom:4%;font:500 11px var(--mono);color:#F3D9B8;letter-spacing:.1em;text-transform:uppercase;text-align:right;line-height:2;opacity:.85}
+.hero .btn{border-color:rgba(244,245,241,.4);color:var(--cream2);border-radius:40px;padding:12px 22px}
+.hero .btn:hover{background:var(--cream2);color:#17202A;border-color:var(--cream2)}
+.hero .btn.primary{background:linear-gradient(135deg,var(--marigold),var(--saffron) 55%,var(--sindoor));border-color:transparent;color:#17202A;font-weight:600;box-shadow:0 12px 34px -10px rgba(217,154,30,.85)}
+.hero .btn.primary:hover{transform:translateY(-2px);box-shadow:0 18px 44px -10px rgba(217,154,30,1);color:#1A0610}
+.hero .note{margin-top:26px;font:500 12px var(--mono);color:#A2ADB7;letter-spacing:.04em;max-width:60ch}
+.hero .milestones{position:absolute;right:3%;bottom:4%;font:500 11px var(--mono);color:#D9DDD8;letter-spacing:.1em;text-transform:uppercase;text-align:right;line-height:2;opacity:.85}
 .hero .milestones b{color:var(--marigold);font-weight:500}
 @media (max-width:900px){.hero .milestones{display:none}.hills{height:62%;opacity:.75}}
 
 /* ---------- mauli marquee */
-.marquee{position:relative;background:linear-gradient(90deg,#8E1B22,var(--sindoor) 50%,#8E1B22);color:#FFF3DC;overflow:hidden}
+.marquee{position:relative;background:linear-gradient(90deg,#8F1018,var(--sindoor) 50%,#8F1018);color:#F4F5F1;overflow:hidden}
 .marquee::before,.marquee::after{content:"";position:absolute;left:0;right:0;height:4px;background:repeating-linear-gradient(90deg,var(--marigold) 0 10px,transparent 10px 16px)}
 .marquee::before{top:0}.marquee::after{bottom:0}
 .marquee .row{display:flex;gap:40px;width:max-content;padding:17px 0;animation:marq 52s linear infinite;font:500 13px var(--mono);letter-spacing:.12em;text-transform:uppercase}
@@ -121,157 +121,157 @@ body.home.scrolled nav .knot{border-color:var(--sindoor)}
 
 /* ---------- shared */
 .section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 60px;align-items:end}
-.section-head p{color:#5A4038;font-size:18px;margin:0}
+.section-head p{color:#46505A;font-size:18px;margin:0}
 @media (max-width:860px){.section-head{grid-template-columns:1fr}}
 section{padding:100px 0}
 section.cream{background:var(--cream2)}
-section.sand{background:linear-gradient(180deg,#FBE9C9,#F7DDB2)}
-section.night{background:radial-gradient(90% 70% at 20% 0%,#3B1230 0%,#1E0A1E 50%,#12061A 100%);color:var(--cream2)}
-section.night h2,section.night h3{color:var(--cream2)}section.night .eyebrow{color:var(--marigold)}section.night p{color:#D6C3BD}
-section.night .section-head p{color:#D6C3BD}
-section.night .tag{border-color:rgba(255,182,39,.3);color:#E9C98A}
+section.sand{background:linear-gradient(180deg,#EEF0EA,#E6E9E2)}
+section.night{background:radial-gradient(90% 70% at 20% 0%,#1E2A36 0%,#16202B 50%,#121A23 100%);color:var(--cream2)}
+section.night h2,section.night h3{color:var(--cream2)}section.night .eyebrow{color:var(--marigold)}section.night p{color:#B9C2CA}
+section.night .section-head p{color:#B9C2CA}
+section.night .tag{border-color:rgba(227,172,59,.3);color:#E9C98A}
 section .eyebrow{color:var(--sindoor);display:flex;align-items:center;gap:10px}
 section .eyebrow::before{content:"";width:22px;height:2px;background:currentColor}
 .garland{height:46px;background:
   radial-gradient(circle at 12px 14px,var(--marigold) 9px,transparent 10px) 0 0/24px 30px repeat-x,
   radial-gradient(circle at 12px 14px,var(--saffron) 6px,transparent 7px) 12px 0/24px 30px repeat-x;
-  filter:drop-shadow(0 3px 2px rgba(120,40,10,.25));opacity:.95}
+  filter:drop-shadow(0 3px 2px rgba(23,32,42,.25));opacity:.95}
 .garland.on-night{background:
   radial-gradient(circle at 12px 14px,var(--marigold) 9px,transparent 10px) 0 0/24px 30px repeat-x,
-  radial-gradient(circle at 12px 14px,var(--saffron) 6px,transparent 7px) 12px 0/24px 30px repeat-x,#12061A}
+  radial-gradient(circle at 12px 14px,var(--saffron) 6px,transparent 7px) 12px 0/24px 30px repeat-x,#121A23}
 
 /* ---------- headline stats */
-.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:0;border-block:1px solid #E7CFA6;background:var(--cream2)}
-.facts div{padding:30px 24px;border-right:1px solid #E7CFA6;text-align:center}.facts div:last-child{border:0}
-.facts b{display:block;font:400 clamp(36px,4.4vw,58px)/1 var(--serif);color:#3A0E1F;letter-spacing:-.02em}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:0;border-block:1px solid #D5D9D0;background:var(--cream2)}
+.facts div{padding:30px 24px;border-right:1px solid #D5D9D0;text-align:center}.facts div:last-child{border:0}
+.facts b{display:block;font:400 clamp(36px,4.4vw,58px)/1 var(--serif);color:#1E2A36;letter-spacing:-.02em}
 .facts b small{font-size:.42em;color:var(--sindoor);margin-left:3px}
-.facts span{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#8A6A5A}
-@media (max-width:760px){.facts{grid-template-columns:repeat(2,1fr)}.facts div:nth-child(2){border-right:0}.facts div{border-bottom:1px solid #E7CFA6}}
+.facts span{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#6B7680}
+@media (max-width:760px){.facts{grid-template-columns:repeat(2,1fr)}.facts div:nth-child(2){border-right:0}.facts div{border-bottom:1px solid #D5D9D0}}
 
 /* ---------- problem plaques */
 .plaques{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:50px}
 @media (max-width:980px){.plaques{grid-template-columns:repeat(2,1fr)}}@media (max-width:560px){.plaques{grid-template-columns:1fr}}
-.plaque{position:relative;border-radius:22px;padding:24px 22px;background:linear-gradient(160deg,#FFF8EA,#FBE6C2);border:1px solid #EBCB93;box-shadow:inset 0 0 0 6px rgba(255,255,255,.45);transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
-.plaque:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:inset 0 0 0 6px rgba(255,255,255,.45),0 26px 44px -24px rgba(122,31,34,.55)}
-.plaque .ic{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#4A0E1B,#8E1B22);display:grid;place-items:center;margin-bottom:18px;box-shadow:0 10px 24px -10px rgba(74,14,27,.8)}
+.plaque{position:relative;border-radius:22px;padding:24px 22px;background:linear-gradient(160deg,#FAFBF8,#EEF0EA);border:1px solid #D5D9D0;box-shadow:inset 0 0 0 6px rgba(255,255,255,.45);transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+.plaque:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:inset 0 0 0 6px rgba(255,255,255,.45),0 26px 44px -24px rgba(124,26,30,.55)}
+.plaque .ic{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#22303D,#8F1018);display:grid;place-items:center;margin-bottom:18px;box-shadow:0 10px 24px -10px rgba(23,32,42,.8)}
 .plaque .n{font:500 12px var(--mono);color:var(--sindoor);letter-spacing:.1em}
-.plaque h3{margin:6px 0 8px;color:#2A0F1A}.plaque p{font-size:15px;color:#5A4038;margin:0}
+.plaque h3{margin:6px 0 8px;color:#17202A}.plaque p{font-size:15px;color:#46505A;margin:0}
 
 /* ---------- live route */
 .routebox{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.9fr);gap:24px;margin-top:48px;align-items:stretch}
 @media (max-width:980px){.routebox{grid-template-columns:1fr}}
-.routecard{border-radius:24px;background:radial-gradient(120% 120% at 70% 0%,#3A1230,#16071C 70%);border:1px solid rgba(255,182,39,.18);padding:22px 18px;position:relative;overflow:hidden;display:flex;align-items:center}
+.routecard{border-radius:24px;background:radial-gradient(120% 120% at 70% 0%,#1E2A36,#141C25 70%);border:1px solid rgba(227,172,59,.18);padding:22px 18px;position:relative;overflow:hidden;display:flex;align-items:center}
 .route{display:block;width:100%;height:auto;overflow:visible}
 .route .track{fill:none;stroke:url(#thread);stroke-width:2.8;stroke-linecap:round}
 .route .trackglow{fill:none;stroke:var(--saffron);stroke-width:10;stroke-linecap:round;opacity:.18;filter:url(#blur)}
-.route .pole{fill:#1A0A1E;stroke:#C9A89A;stroke-width:1.3}.route .pole.fib{stroke:var(--marigold)}
+.route .pole{fill:#16202B;stroke:#A9B2BA;stroke-width:1.3}.route .pole.fib{stroke:var(--marigold)}
 .route .pole.lit{stroke:#fff;fill:var(--marigold)}
-.route text{font:500 11px var(--mono);fill:#C9A89A;letter-spacing:.08em}
+.route text{font:500 11px var(--mono);fill:#A9B2BA;letter-spacing:.08em}
 .route .ring{fill:none;stroke:var(--marigold);stroke-width:1.4}
-.route .band{fill:#FFE3B0;opacity:.85}
-.route .parent{fill:#FFF3DC;filter:url(#glow)}.route .child{fill:var(--sindoor);filter:url(#glow)}
+.route .band{fill:#EFE2C4;opacity:.85}
+.route .parent{fill:#F4F5F1;filter:url(#glow)}.route .child{fill:var(--sindoor);filter:url(#glow)}
 .route .callout{font:600 11px var(--mono);fill:var(--marigold);letter-spacing:.06em}
-.hud{border-radius:24px;padding:20px 18px 14px;background:linear-gradient(160deg,rgba(255,243,220,.08),rgba(255,243,220,.02));border:1px solid rgba(255,182,39,.2);font:13px/1.5 var(--mono);color:#E9D6CB;backdrop-filter:blur(10px)}
-.hud header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#C3A79B}
-.hud header b{color:#8DF0C8;font-weight:500;display:flex;align-items:center;gap:7px}.hud header b::before{content:"";width:7px;height:7px;border-radius:50%;background:#8DF0C8;box-shadow:0 0 10px #8DF0C8}
+.hud{border-radius:24px;padding:20px 18px 14px;background:linear-gradient(160deg,rgba(244,245,241,.08),rgba(244,245,241,.02));border:1px solid rgba(227,172,59,.2);font:13px/1.5 var(--mono);color:#D3D9DE;backdrop-filter:blur(10px)}
+.hud header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9AA5AF}
+.hud header b{color:#7FC8A9;font-weight:500;display:flex;align-items:center;gap:7px}.hud header b::before{content:"";width:7px;height:7px;border-radius:50%;background:#7FC8A9;box-shadow:0 0 10px #7FC8A9}
 .hud .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.hud .kpi{background:rgba(255,255,255,.05);border:1px solid rgba(255,182,39,.12);border-radius:12px;padding:9px 10px}
-.hud .kpi span{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#B89C90}
+.hud .kpi{background:rgba(255,255,255,.05);border:1px solid rgba(227,172,59,.12);border-radius:12px;padding:9px 10px}
+.hud .kpi span{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8D99A4}
 .hud .kpi b{font:500 22px var(--serif);color:var(--cream2)}
 .hud ol{list-style:none;margin:0;padding:0;height:190px;overflow:hidden;mask-image:linear-gradient(to bottom,#000 70%,transparent)}
-.hud li{display:grid;grid-template-columns:66px 92px 1fr;gap:8px;padding:5px 0;border-top:1px dashed rgba(255,182,39,.12);animation:slidein .5s ease-out}
-.hud li .t{color:#9C8077}.hud li .k{font-weight:500}.hud li .k.ARRIVED{color:#FFE3B0}.hud li .k.SEPARATION{color:var(--marigold)}.hud li .k.SOS{color:#FF6B6B}.hud li .k.REUNITED{color:#8DF0C8}
+.hud li{display:grid;grid-template-columns:66px 92px 1fr;gap:8px;padding:5px 0;border-top:1px dashed rgba(227,172,59,.12);animation:slidein .5s ease-out}
+.hud li .t{color:#7D8893}.hud li .k{font-weight:500}.hud li .k.ARRIVED{color:#EFE2C4}.hud li .k.SEPARATION{color:var(--marigold)}.hud li .k.SOS{color:#E0584F}.hud li .k.REUNITED{color:#7FC8A9}
 @keyframes slidein{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .hud .foot{margin-top:10px;font-size:11px;color:#A88C82}
 @media (max-width:640px){.route text{display:none}.hud li{grid-template-columns:58px 84px 1fr;font-size:11px}}
 
 /* ---------- data path + frame */
 .pipeline{margin-top:52px}.pipeline svg{width:100%;height:auto;display:block}
-.pipe-node rect{fill:#FFF8EA;stroke:#7A1F22;stroke-width:1.5}
-.pipe-node text{font:600 15px var(--serif);fill:#2A0F1A}.pipe-node .sub{font:500 11px var(--mono);fill:#8A6A5A}
-.pipe-link{stroke:#7A1F22;stroke-width:1.5;stroke-dasharray:4 6;fill:none;animation:dash 1.2s linear infinite}
+.pipe-node rect{fill:#FAFBF8;stroke:#7C1A1E;stroke-width:1.5}
+.pipe-node text{font:600 15px var(--serif);fill:#17202A}.pipe-node .sub{font:500 11px var(--mono);fill:#6B7680}
+.pipe-link{stroke:#7C1A1E;stroke-width:1.5;stroke-dasharray:4 6;fill:none;animation:dash 1.2s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-20}}
 .pipe-label{font:500 11px var(--mono);fill:var(--sindoor);letter-spacing:.06em}
-.framebox{margin-top:52px;border-radius:26px;padding:30px 28px 24px;color:var(--cream2);position:relative;overflow:hidden;background:radial-gradient(110% 140% at 85% -10%,#7A1F22 0%,#3A0E1F 40%,#1A0812 100%);box-shadow:0 40px 80px -40px rgba(58,14,31,.9)}
-.framebox h3{color:var(--cream2);margin-bottom:6px}.framebox .sub{font:13px var(--mono);color:#D2B4A8}
+.framebox{margin-top:52px;border-radius:26px;padding:30px 28px 24px;color:var(--cream2);position:relative;overflow:hidden;background:radial-gradient(110% 140% at 85% -10%,#7C1A1E 0%,#1E2A36 40%,#121A23 100%);box-shadow:0 40px 80px -40px rgba(23,32,42,.9)}
+.framebox h3{color:var(--cream2);margin-bottom:6px}.framebox .sub{font:13px var(--mono);color:#AEB8C1}
 .frame{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px;margin:22px 0 10px}
-.frame b{font:500 clamp(10px,1.5vw,16px) var(--mono);background:rgba(255,255,255,.05);border:1px solid rgba(255,243,220,.14);border-radius:9px;padding:12px 0;text-align:center;transition:background .45s,color .45s,box-shadow .45s,transform .45s}
-.frame b.co{color:#B89C90}.frame b.hd{color:var(--marigold);border-color:rgba(255,182,39,.45)}
-.frame b.id{background:rgba(255,182,39,.12);border-color:rgba(255,182,39,.5);color:#FFE3B0}
-.frame b.nc{color:#8DF0C8;border-color:rgba(141,240,200,.4)}.frame b.se{color:#E7C2FF;border-color:rgba(231,194,255,.4)}
-.frame b.mic{background:rgba(215,38,61,.2);border-color:rgba(255,107,107,.55);color:#FFD0D0}
-.frame b.flip{background:var(--marigold);color:#2A0F1A;box-shadow:0 0 22px rgba(255,182,39,.9);transform:translateY(-3px)}
-.legend{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px;font:500 11px var(--mono);color:#B89C90}
+.frame b{font:500 clamp(10px,1.5vw,16px) var(--mono);background:rgba(255,255,255,.05);border:1px solid rgba(244,245,241,.14);border-radius:9px;padding:12px 0;text-align:center;transition:background .45s,color .45s,box-shadow .45s,transform .45s}
+.frame b.co{color:#8D99A4}.frame b.hd{color:var(--marigold);border-color:rgba(227,172,59,.45)}
+.frame b.id{background:rgba(227,172,59,.12);border-color:rgba(227,172,59,.5);color:#EFE2C4}
+.frame b.nc{color:#7FC8A9;border-color:rgba(127,200,169,.4)}.frame b.se{color:#C2C6EE;border-color:rgba(194,198,238,.4)}
+.frame b.mic{background:rgba(181,18,27,.2);border-color:rgba(224,88,79,.55);color:#F4CFCB}
+.frame b.flip{background:var(--marigold);color:#17202A;box-shadow:0 0 22px rgba(227,172,59,.9);transform:translateY(-3px)}
+.legend{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px;font:500 11px var(--mono);color:#8D99A4}
 .legend span{border-top:2px solid currentColor;padding-top:7px;line-height:1.3}
-.legend .l-hd,.legend .l-id{color:var(--marigold)}.legend .l-nc{color:#8DF0C8}.legend .l-se{color:#E7C2FF}.legend .l-mic{color:#FF8C8C}
-.slot{font:500 13px var(--mono);color:#D2B4A8;margin-top:18px}
+.legend .l-hd,.legend .l-id{color:var(--marigold)}.legend .l-nc{color:#7FC8A9}.legend .l-se{color:#C2C6EE}.legend .l-mic{color:#E58A82}
+.slot{font:500 13px var(--mono);color:#AEB8C1;margin-top:18px}
 @media (max-width:640px){.legend{font-size:9px}.frame b{padding:8px 0;border-radius:5px}}
 .fourup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px;margin-top:46px}
 @media (max-width:900px){.fourup{grid-template-columns:repeat(2,1fr)}}@media (max-width:520px){.fourup{grid-template-columns:1fr}}
 .fourup .num{font:500 12px var(--mono);color:var(--sindoor);display:block;margin-bottom:8px;letter-spacing:.08em;text-transform:uppercase}
-.fourup h3{margin-bottom:8px;color:#2A0F1A}.fourup p{font-size:15.5px;color:#5A4038;margin:0}
+.fourup h3{margin-bottom:8px;color:#17202A}.fourup p{font-size:15.5px;color:#46505A;margin:0}
 
 /* ---------- radio */
 .cutaway{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:30px;align-items:center;margin-top:30px}
 @media (max-width:900px){.cutaway{grid-template-columns:1fr}}
 .cutaway svg{width:100%;height:auto;display:block;border-radius:22px}
 .wave{fill:none;stroke-width:2;opacity:0;animation:wave 2.6s ease-out infinite}
-.wave.b{stroke:#FFE3B0}.wave.l{stroke:var(--saffron)}
+.wave.b{stroke:#EFE2C4}.wave.l{stroke:var(--saffron)}
 @keyframes wave{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1)}}
 .callouts{display:grid;gap:14px}
-.callout-card{border:1px solid rgba(255,182,39,.2);border-radius:18px;padding:18px 20px;background:rgba(255,243,220,.05)}
-.callout-card b{font:500 36px var(--serif);color:var(--marigold);display:block;line-height:1}.callout-card b small{font-size:.5em;margin-left:3px;color:#FFE3B0}
+.callout-card{border:1px solid rgba(227,172,59,.2);border-radius:18px;padding:18px 20px;background:rgba(244,245,241,.05)}
+.callout-card b{font:500 36px var(--serif);color:var(--marigold);display:block;line-height:1}.callout-card b small{font-size:.5em;margin-left:3px;color:#EFE2C4}
 .callout-card p{margin:8px 0 0;font-size:15px}
 .play{margin-top:44px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;align-items:stretch}
 @media (max-width:900px){.play{grid-template-columns:1fr}}
-.controls{background:linear-gradient(160deg,#FFF8EA,#FBE6C2);border-radius:22px;padding:24px;color:#2A0F1A}
-.controls h3{color:#2A0F1A!important;margin-bottom:6px}.controls p{color:#5A4038!important;font-size:15px}
-.controls label{display:block;font:500 13px var(--mono);color:#7A5A4C;margin-bottom:22px}
-.controls label span{display:flex;justify-content:space-between;margin-bottom:10px}.controls output{color:#2A0F1A;font-weight:600}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:7px;border-radius:6px;background:linear-gradient(90deg,var(--sindoor),var(--saffron) var(--p,50%),#E7CFA6 var(--p,50%));outline-offset:6px}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#FFE3B0 30%,var(--marigold) 70%);border:3px solid #fff;box-shadow:0 0 0 2px var(--saffron),0 4px 14px rgba(215,38,61,.45);cursor:grab}
+.controls{background:linear-gradient(160deg,#FAFBF8,#EEF0EA);border-radius:22px;padding:24px;color:#17202A}
+.controls h3{color:#17202A!important;margin-bottom:6px}.controls p{color:#46505A!important;font-size:15px}
+.controls label{display:block;font:500 13px var(--mono);color:#5D6872;margin-bottom:22px}
+.controls label span{display:flex;justify-content:space-between;margin-bottom:10px}.controls output{color:#17202A;font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:7px;border-radius:6px;background:linear-gradient(90deg,var(--sindoor),var(--saffron) var(--p,50%),#D5D9D0 var(--p,50%));outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#EFE2C4 30%,var(--marigold) 70%);border:3px solid #fff;box-shadow:0 0 0 2px var(--saffron),0 4px 14px rgba(181,18,27,.45);cursor:grab}
 input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--marigold);border:3px solid #fff;cursor:grab}
-.verdict{font:15px var(--sans);padding:14px 16px;border-radius:14px;background:#2A0F1A;color:#F3DDD0}.verdict b{color:var(--marigold)}
-.rangeviz{border-radius:22px;padding:22px 22px 16px;background:rgba(255,243,220,.05);border:1px solid rgba(255,182,39,.18)}
+.verdict{font:15px var(--sans);padding:14px 16px;border-radius:14px;background:#17202A;color:#DCE1E5}.verdict b{color:var(--marigold)}
+.rangeviz{border-radius:22px;padding:22px 22px 16px;background:rgba(244,245,241,.05);border:1px solid rgba(227,172,59,.18)}
 .rangeviz svg{width:100%;height:auto;display:block}
-.rangeviz text{font:500 12px var(--mono);fill:#D2B4A8}.rangeviz .big{font:500 22px var(--serif);fill:var(--cream2)}
-.rangeviz .mark{stroke:#8DF0C8;stroke-dasharray:3 4;stroke-width:1.4}.rangeviz .mark2{stroke:var(--marigold);stroke-dasharray:3 4;stroke-width:1.4}
-.rangeviz .foot{font-size:12px;color:#B89C90;margin-top:6px}
+.rangeviz text{font:500 12px var(--mono);fill:#AEB8C1}.rangeviz .big{font:500 22px var(--serif);fill:var(--cream2)}
+.rangeviz .mark{stroke:#7FC8A9;stroke-dasharray:3 4;stroke-width:1.4}.rangeviz .mark2{stroke:var(--marigold);stroke-dasharray:3 4;stroke-width:1.4}
+.rangeviz .foot{font-size:12px;color:#8D99A4;margin-top:6px}
 
 /* ---------- numbers */
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:48px}
 @media (max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}}@media (max-width:540px){.stats{grid-template-columns:1fr}}
-.stat{position:relative;border-radius:22px;padding:24px 22px 20px;background:linear-gradient(160deg,rgba(255,243,220,.08),rgba(255,243,220,.02));border:1px solid rgba(255,182,39,.16);overflow:hidden}
-.stat::after{content:"";position:absolute;inset:auto -30% -60% auto;width:70%;height:90%;background:radial-gradient(circle,rgba(255,138,31,.22),transparent 65%)}
+.stat{position:relative;border-radius:22px;padding:24px 22px 20px;background:linear-gradient(160deg,rgba(244,245,241,.08),rgba(244,245,241,.02));border:1px solid rgba(227,172,59,.16);overflow:hidden}
+.stat::after{content:"";position:absolute;inset:auto -30% -60% auto;width:70%;height:90%;background:radial-gradient(circle,rgba(217,154,30,.22),transparent 65%)}
 .stat .v{font:400 clamp(44px,5vw,64px)/1 var(--serif);letter-spacing:-.03em;color:var(--cream2)}.stat .v small{font-size:.42em;margin-left:4px;color:var(--marigold)}
 .stat p{font-size:15px;margin:12px 0 10px}
 .twochart{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}@media (max-width:900px){.twochart{grid-template-columns:1fr}}
-.chart{background:rgba(255,243,220,.04);border:1px solid rgba(255,182,39,.14);border-radius:22px;padding:24px 24px 16px}
-.chart h3{font-size:20px}.chart .sub{font:13px var(--mono);color:#B89C90;margin:4px 0 16px}
+.chart{background:rgba(244,245,241,.04);border:1px solid rgba(227,172,59,.14);border-radius:22px;padding:24px 24px 16px}
+.chart h3{font-size:20px}.chart .sub{font:13px var(--mono);color:#8D99A4;margin:4px 0 16px}
 .hbar{display:grid;grid-template-columns:190px minmax(0,1fr) 64px;gap:14px;align-items:center;margin:12px 0}
 @media (max-width:640px){.hbar{grid-template-columns:110px minmax(0,1fr) 54px;font-size:13px}}
-.hbar .lab{font-size:14px;color:#EBD8CE}.hbar .track{height:14px;background:rgba(255,255,255,.07);border-radius:10px;overflow:hidden}
+.hbar .lab{font-size:14px;color:#D3D9DE}.hbar .track{height:14px;background:rgba(255,255,255,.07);border-radius:10px;overflow:hidden}
 .hbar .fill{height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,var(--sindoor),var(--saffron));transition:width 1.6s cubic-bezier(.2,.7,.2,1)}
-.hbar.good .fill{background:linear-gradient(90deg,var(--saffron),var(--marigold),#FFE3B0)}
+.hbar.good .fill{background:linear-gradient(90deg,var(--saffron),var(--marigold),#EFE2C4)}
 .hbar .val{font:500 15px var(--mono);color:var(--cream2);text-align:right}
 figure{margin:28px 0 0}figure img{width:100%;height:auto;display:block;background:#fff;border-radius:16px}
-figcaption{font-size:14px;color:#8A6A5A;margin-top:10px;max-width:72ch}
-section.night figcaption{color:#C3A79B}
+figcaption{font-size:14px;color:#6B7680;margin-top:10px;max-width:72ch}
+section.night figcaption{color:#9AA5AF}
 
 /* ---------- 42 diyas */
-.audit{background:radial-gradient(120% 90% at 50% 0%,#5A1424 0%,#2A0A18 45%,#12061A 100%);color:var(--cream2);position:relative;overflow:hidden}
-.audit h2{color:var(--cream2)}.audit .section-head p{color:#E3CBC0}
-.switch{display:inline-flex;margin-top:34px;padding:5px;border-radius:40px;background:rgba(255,243,220,.07);border:1px solid rgba(255,182,39,.25)}
-.switch button{font:500 13px var(--mono);letter-spacing:.06em;color:#E3CBC0;background:transparent;border:0;border-radius:40px;padding:10px 18px;cursor:pointer;min-height:40px}
-.switch button[aria-pressed=true]{background:linear-gradient(135deg,var(--marigold),var(--saffron));color:#2A0F1A;box-shadow:0 6px 20px -6px rgba(255,138,31,.8)}
+.audit{background:radial-gradient(120% 90% at 50% 0%,#1F2B38 0%,#17212C 45%,#121A23 100%);color:var(--cream2);position:relative;overflow:hidden}
+.audit h2{color:var(--cream2)}.audit .section-head p{color:#C9D0D6}
+.switch{display:inline-flex;margin-top:34px;padding:5px;border-radius:40px;background:rgba(244,245,241,.07);border:1px solid rgba(227,172,59,.25)}
+.switch button{font:500 13px var(--mono);letter-spacing:.06em;color:#C9D0D6;background:transparent;border:0;border-radius:40px;padding:10px 18px;cursor:pointer;min-height:40px}
+.switch button[aria-pressed=true]{background:linear-gradient(135deg,var(--marigold),var(--saffron));color:#17202A;box-shadow:0 6px 20px -6px rgba(217,154,30,.8)}
 .diyagrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:30px;margin-top:30px;align-items:start}
 @media (max-width:980px){.diyagrid{grid-template-columns:1fr}}
 .lamps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 4px}
 @media (max-width:560px){.lamps{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.lamp{position:relative;background:none;border:0;padding:4px 0 2px;cursor:pointer;color:#C3A79B;font:500 10.5px var(--mono);border-radius:12px;transition:background .2s}
-.lamp:hover,.lamp:focus-visible,.lamp.sel{background:rgba(255,182,39,.1)}
+.lamp{position:relative;background:none;border:0;padding:4px 0 2px;cursor:pointer;color:#9AA5AF;font:500 10.5px var(--mono);border-radius:12px;transition:background .2s}
+.lamp:hover,.lamp:focus-visible,.lamp.sel{background:rgba(227,172,59,.1)}
 .lamp svg{display:block;width:100%;max-width:62px;height:auto;margin:0 auto;overflow:visible}
-.lamp .bowl{fill:url(#clay)}.lamp .rim{fill:#E0A35A}.lamp .wick{stroke:#3A2018;stroke-width:1.6}
+.lamp .bowl{fill:url(#clay)}.lamp .rim{fill:#C9A26A}.lamp .wick{stroke:#3A2A20;stroke-width:1.6}
 .lamp .flame{transform-origin:20px 27px;transition:opacity .5s,transform .5s;opacity:0;transform:scale(.2)}
 .lamp .halo{opacity:0;transition:opacity .6s}
 .lamp[data-s=bright] .flame,.lamp[data-s=lit] .flame{opacity:1;transform:scale(1);animation:flame 1.3s ease-in-out infinite alternate}
@@ -279,67 +279,67 @@ section.night figcaption{color:#C3A79B}
 .lamp[data-s=dim] .flame{opacity:.85;transform:scale(.55);animation:flamedim 1.1s ease-in-out infinite alternate}
 .lamp[data-s=dim] .halo{opacity:.15}
 .lamp[data-s=ember] .flame{opacity:.9;transform:scale(.45);filter:hue-rotate(-25deg) saturate(1.4);animation:flameember .5s ease-in-out infinite alternate}
-.lamp[data-s=off] .flame{opacity:0}.lamp[data-s=off] .bowl{fill:#5A4038}.lamp[data-s=off] .rim{fill:#7A5A4C}
+.lamp[data-s=off] .flame{opacity:0}.lamp[data-s=off] .bowl{fill:#46505A}.lamp[data-s=off] .rim{fill:#5D6872}
 @keyframes flame{0%{transform:scale(1) skewX(-2deg)}100%{transform:scale(1.06,1.12) skewX(3deg)}}
 @keyframes flamedim{0%{transform:scale(.55)}100%{transform:scale(.6,.66)}}
 @keyframes flameember{0%{transform:scale(.4)}100%{transform:scale(.5)}}
 .lamp span{display:block;margin-top:2px;letter-spacing:.04em}
-.panel{position:sticky;top:80px;border-radius:22px;padding:22px;background:rgba(255,243,220,.06);border:1px solid rgba(255,182,39,.22);backdrop-filter:blur(8px)}
+.panel{position:sticky;top:80px;border-radius:22px;padding:22px;background:rgba(244,245,241,.06);border:1px solid rgba(227,172,59,.22);backdrop-filter:blur(8px)}
 .meter{display:flex;align-items:center;gap:18px;margin-bottom:18px}
 .meter svg{width:110px;height:110px;flex:none;transform:rotate(-90deg)}
-.meter circle{fill:none;stroke-width:10}.meter .bg{stroke:rgba(255,243,220,.1)}.meter .fg{stroke:url(#meterg);stroke-linecap:round;transition:stroke-dasharray 1.2s cubic-bezier(.2,.7,.2,1)}
-.meter b{font:400 46px/1 var(--serif);color:var(--marigold)}.meter b small{font-size:.45em;color:#E3CBC0}
-.meter p{margin:6px 0 0;font-size:14px;color:#E3CBC0}
+.meter circle{fill:none;stroke-width:10}.meter .bg{stroke:rgba(244,245,241,.1)}.meter .fg{stroke:url(#meterg);stroke-linecap:round;transition:stroke-dasharray 1.2s cubic-bezier(.2,.7,.2,1)}
+.meter b{font:400 46px/1 var(--serif);color:var(--marigold)}.meter b small{font-size:.45em;color:#C9D0D6}
+.meter p{margin:6px 0 0;font-size:14px;color:#C9D0D6}
 .counts{display:grid;gap:6px;font:500 13px var(--mono);margin-bottom:18px}
 .counts div{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.04)}
 .counts i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:-1px}
-.claimcard{border-top:1px solid rgba(255,182,39,.2);padding-top:16px;min-height:170px}
+.claimcard{border-top:1px solid rgba(227,172,59,.2);padding-top:16px;min-height:170px}
 .claimcard .cid{font:500 12px var(--mono);color:var(--marigold);letter-spacing:.08em}
 .claimcard h3{font-size:18px;margin:4px 0 10px;color:var(--cream2)}
 .claimcard .vals{display:grid;grid-template-columns:1fr 1fr;gap:10px;font:13px var(--mono);margin-bottom:10px}
-.claimcard .vals span{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#B89C90}
+.claimcard .vals span{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8D99A4}
 .claimcard .vals b{color:var(--cream2);font-weight:500}
 .claimcard .st{display:inline-block;font:500 11.5px var(--mono);padding:3px 9px;border-radius:20px;margin:0 6px 8px 0;border:1px solid}
-.claimcard p{font-size:14px;color:#E3CBC0;margin:0}
+.claimcard p{font-size:14px;color:#C9D0D6;margin:0}
 
 /* ---------- yatra of reviews */
 .yatra{position:relative;margin-top:56px}
 .stops{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;align-items:end}
 @media (max-width:980px){.stops{grid-template-columns:1fr}}
-.stop{border-radius:20px;padding:20px;background:#FFF8EA;border:1px solid #EBCB93;box-shadow:0 16px 34px -24px rgba(74,14,27,.6)}
+.stop{border-radius:20px;padding:20px;background:#FAFBF8;border:1px solid #D5D9D0;box-shadow:0 16px 34px -24px rgba(23,32,42,.6)}
 .stop:nth-child(2){margin-bottom:34px}.stop:nth-child(3){margin-bottom:68px}.stop:nth-child(4){margin-bottom:102px}.stop:nth-child(5){margin-bottom:136px}
 @media (max-width:980px){.stop:nth-child(n){margin-bottom:0}}
 .stop .place{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sindoor)}
-.stop .alt{font:400 13px var(--mono);color:#8A6A5A;white-space:nowrap}
-.stop h3{font-size:18px;margin:8px 0 6px;color:#2A0F1A}.stop p{font-size:14.5px;color:#5A4038;margin:0 0 8px}
+.stop .alt{font:400 13px var(--mono);color:#6B7680;white-space:nowrap}
+.stop h3{font-size:18px;margin:8px 0 6px;color:#17202A}.stop p{font-size:14.5px;color:#46505A;margin:0 0 8px}
 .stop a{font:500 13px var(--mono);color:var(--sindoor)}
-.stop.next{background:linear-gradient(160deg,#4A0E1B,#2A0A18);border-color:#7A1F22;color:var(--cream2)}
-.stop.next h3{color:var(--marigold)}.stop.next p{color:#E3CBC0}.stop.next .alt{color:#C3A79B}.stop.next .place{color:var(--marigold)}
+.stop.next{background:linear-gradient(160deg,#22303D,#17212C);border-color:#7C1A1E;color:var(--cream2)}
+.stop.next h3{color:var(--marigold)}.stop.next p{color:#C9D0D6}.stop.next .alt{color:#9AA5AF}.stop.next .place{color:var(--marigold)}
 
 /* ---------- read + footer */
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:44px}
-.card{position:relative;display:flex;flex-direction:column;gap:8px;padding:24px;border-radius:22px;text-decoration:none;background:#FFF8EA;border:1px solid #EBCB93;overflow:hidden;transition:transform .3s,box-shadow .3s}
-.card::before{content:"";position:absolute;inset:0;background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(255,138,31,.16),transparent 40%);opacity:0;transition:opacity .3s}
-.card:hover{transform:translateY(-5px);box-shadow:0 24px 50px -28px rgba(74,14,27,.6);color:#2A0F1A}.card:hover::before{opacity:1}
-.card .ico{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#4A0E1B,#8E1B22);display:grid;place-items:center;margin-bottom:6px}
-.card h3{color:#2A0F1A}.card p{font-size:15px;color:#5A4038;margin:0}.card .go{margin-top:auto;padding-top:10px;font:500 13px var(--mono);color:var(--sindoor)}
-pre{font:14px/1.7 var(--mono);background:#16071C;color:#F3DDD0;padding:22px 24px;overflow-x:auto;margin:28px 0 0;border-radius:18px;border:1px solid rgba(255,182,39,.18)}
-pre .c{color:#9C8077}pre .p{color:var(--marigold)}
-.cta-band{margin-top:40px;border-radius:26px;padding:34px;background:linear-gradient(135deg,#4A0E1B,#8E1B22 60%,#C2491B);color:var(--cream2);display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;box-shadow:0 30px 60px -30px rgba(74,14,27,.8)}
-.cta-band p{margin:0;color:#FFE9D6;font-size:18px;max-width:52ch}
-.cta-band .btn{border-color:rgba(255,243,220,.5);color:var(--cream2);border-radius:40px}.cta-band .btn:hover{background:var(--cream2);color:#2A0F1A}
-footer{background:#12061A;color:#B89C90;border:0;padding-top:0}footer strong{color:var(--cream2)}footer a{color:#E3CBC0}
-footer .deva{display:block;font-size:clamp(48px,9vw,120px);color:transparent;-webkit-text-stroke:1px rgba(255,182,39,.25);text-align:center;padding:30px 0 10px;line-height:1.2}
+.card{position:relative;display:flex;flex-direction:column;gap:8px;padding:24px;border-radius:22px;text-decoration:none;background:#FAFBF8;border:1px solid #D5D9D0;overflow:hidden;transition:transform .3s,box-shadow .3s}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(217,154,30,.16),transparent 40%);opacity:0;transition:opacity .3s}
+.card:hover{transform:translateY(-5px);box-shadow:0 24px 50px -28px rgba(23,32,42,.6);color:#17202A}.card:hover::before{opacity:1}
+.card .ico{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#22303D,#8F1018);display:grid;place-items:center;margin-bottom:6px}
+.card h3{color:#17202A}.card p{font-size:15px;color:#46505A;margin:0}.card .go{margin-top:auto;padding-top:10px;font:500 13px var(--mono);color:var(--sindoor)}
+pre{font:14px/1.7 var(--mono);background:#141C25;color:#DCE1E5;padding:22px 24px;overflow-x:auto;margin:28px 0 0;border-radius:18px;border:1px solid rgba(227,172,59,.18)}
+pre .c{color:#7D8893}pre .p{color:var(--marigold)}
+.cta-band{margin-top:40px;border-radius:26px;padding:34px;background:linear-gradient(135deg,#22303D,#8F1018 60%,#8F1018);color:var(--cream2);display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;box-shadow:0 30px 60px -30px rgba(23,32,42,.8)}
+.cta-band p{margin:0;color:#EFE6D6;font-size:18px;max-width:52ch}
+.cta-band .btn{border-color:rgba(244,245,241,.5);color:var(--cream2);border-radius:40px}.cta-band .btn:hover{background:var(--cream2);color:#17202A}
+footer{background:#121A23;color:#8D99A4;border:0;padding-top:0}footer strong{color:var(--cream2)}footer a{color:#C9D0D6}
+footer .deva{display:block;font-size:clamp(48px,9vw,120px);color:transparent;-webkit-text-stroke:1px rgba(227,172,59,.25);text-align:center;padding:30px 0 10px;line-height:1.2}
 /* ---------- story strip */
 .strip{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 22px;counter-reset:fr;position:relative}
 @media (max-width:980px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:600px){.strip{grid-template-columns:1fr}}
-.frame6{position:relative;counter-increment:fr;background:#FFF8EA;border:1px solid #EBCB93;border-radius:22px;padding:12px 12px 20px;box-shadow:0 18px 40px -28px rgba(74,14,27,.65);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.frame6{position:relative;counter-increment:fr;background:#FAFBF8;border:1px solid #D5D9D0;border-radius:22px;padding:12px 12px 20px;box-shadow:0 18px 40px -28px rgba(23,32,42,.65);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .frame6:hover{transform:translateY(-5px) rotate(.3deg)}
-.frame6::before{content:counter(fr);position:absolute;top:-12px;left:-10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--sindoor),var(--saffron));color:#FFF3DC;font:600 15px var(--serif);box-shadow:0 6px 16px -6px rgba(215,38,61,.8);z-index:1}
+.frame6::before{content:counter(fr);position:absolute;top:-12px;left:-10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--sindoor),var(--saffron));color:#F4F5F1;font:600 15px var(--serif);box-shadow:0 6px 16px -6px rgba(181,18,27,.8);z-index:1}
 .frame6 svg{display:block;width:100%;height:auto;border-radius:14px}
 .frame6 .when{display:block;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sindoor);margin:14px 8px 4px}
-.frame6 h3{margin:0 8px 6px;color:#2A0F1A;font-size:20px}.frame6 p{margin:0 8px;font-size:15px;color:#5A4038}
-.sfont{font:500 10.5px var(--mono);fill:#FFE3B0;letter-spacing:.06em}
+.frame6 h3{margin:0 8px 6px;color:#17202A;font-size:20px}.frame6 p{margin:0 8px;font-size:15px;color:#46505A}
+.sfont{font:500 10.5px var(--mono);fill:#EFE2C4;letter-spacing:.06em}
 .frame6 .pulse{animation:pulse 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pulse{0%{opacity:1;transform:scale(.5)}100%{opacity:0;transform:scale(1.6)}}
 .frame6 .march{animation:dash 1.1s linear infinite}
@@ -349,326 +349,367 @@ footer .deva{display:block;font-size:clamp(48px,9vw,120px);color:transparent;-we
 .frame6 .blink{animation:flick 1.2s infinite}
 .frame6 .walk{animation:walk 1.6s ease-in-out infinite}@keyframes walk{50%{transform:translateX(8px)}}
 .frame6 .buzz{animation:flick .35s infinite}.frame6 .flick{animation:flame 1.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
-.strip-note{font:500 12px var(--mono);color:#8A6A5A;margin-top:26px}
+.strip-note{font:500 12px var(--mono);color:#6B7680;margin-top:26px}
 @media (prefers-reduced-motion:reduce){.frame6 *{animation:none!important}}
 
 /* ---------- the climb */
-.climbcard{margin-top:44px;border-radius:24px;padding:20px 18px 16px;background:radial-gradient(120% 120% at 30% 0%,#3A1230,#16071C 70%);border:1px solid rgba(255,182,39,.18)}
+.climbcard{margin-top:44px;border-radius:24px;padding:20px 18px 16px;background:radial-gradient(120% 120% at 30% 0%,#1E2A36,#141C25 70%);border:1px solid rgba(227,172,59,.18)}
 .climb{display:block;width:100%;height:auto;overflow:visible}
 .climb .area{fill:url(#climbFill)}.climb .line{fill:none;stroke:url(#thread2);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.climb .alt{fill:none;stroke:#B89C90;stroke-width:1.4;stroke-dasharray:4 5;opacity:.75}
-.climb .grid line{stroke:rgba(255,243,220,.08)}.climb .grid text,.climb .ax{font:500 11px var(--mono);fill:#9C8077}
-.climb .p{fill:#1A0A1E;stroke:#C9A89A;stroke-width:1.1;transition:fill .3s,stroke .3s}.climb .p.fib{stroke:var(--marigold)}
+.climb .alt{fill:none;stroke:#8D99A4;stroke-width:1.4;stroke-dasharray:4 5;opacity:.75}
+.climb .grid line{stroke:rgba(244,245,241,.08)}.climb .grid text,.climb .ax{font:500 11px var(--mono);fill:#7D8893}
+.climb .p{fill:#16202B;stroke:#A9B2BA;stroke-width:1.1;transition:fill .3s,stroke .3s}.climb .p.fib{stroke:var(--marigold)}
 .climb .p.on{fill:var(--marigold);stroke:#fff}
-.climb .pa{fill:#1A0A1E;stroke:#7A6070;stroke-width:1}
+.climb .pa{fill:#16202B;stroke:#7A6070;stroke-width:1}
 .climb .lm text{font:600 11.5px var(--mono);fill:var(--cream2);letter-spacing:.06em}.climb .lm .h{font-weight:400;fill:var(--marigold)}
-.climb .lm line{stroke:rgba(255,182,39,.4);stroke-dasharray:2 3}
+.climb .lm line{stroke:rgba(227,172,59,.4);stroke-dasharray:2 3}
 .climb .walker{fill:var(--sindoor);filter:url(#glow2)}
 .climb .wring{fill:none;stroke:var(--marigold);stroke-width:1.4}
-.climbkey{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;font:500 12px var(--mono);color:#C3A79B}
+.climbkey{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;font:500 12px var(--mono);color:#9AA5AF}
 .climbkey i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1.5px solid}
-.climbkey .k-lora{border-color:#C9A89A}.climbkey .k-fib{border-color:var(--marigold)}.climbkey .k-alt{border:0;border-top:2px dashed #B89C90;border-radius:0;height:0;width:18px;vertical-align:3px}
+.climbkey .k-lora{border-color:#A9B2BA}.climbkey .k-fib{border-color:var(--marigold)}.climbkey .k-alt{border:0;border-top:2px dashed #8D99A4;border-radius:0;height:0;width:18px;vertical-align:3px}
 .climbread{margin-left:auto;color:var(--marigold)}
-.climbnote{font:500 12px var(--mono);color:#9C8077;margin-top:14px;max-width:90ch}.climbnote code{color:#E3CBC0}
+.climbnote{font:500 12px var(--mono);color:#7D8893;margin-top:14px;max-width:90ch}.climbnote code{color:#C9D0D6}
 
 /* ---------- inside: two views */
-.views{margin-top:46px;border-radius:26px;padding:26px 24px 18px;background:linear-gradient(160deg,#FFF8EA,#FBE6C2);border:1px solid #EBCB93;box-shadow:inset 0 0 0 6px rgba(255,255,255,.45)}
+.views{margin-top:46px;border-radius:26px;padding:26px 24px 18px;background:linear-gradient(160deg,#FAFBF8,#EEF0EA);border:1px solid #D5D9D0;box-shadow:inset 0 0 0 6px rgba(255,255,255,.45)}
 .vrow{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:center}
 @media (max-width:760px){.vrow{grid-template-columns:1fr}}
-.vlab b{display:block;font:600 18px var(--serif);color:#2A0F1A}.vlab span{font:500 12px var(--mono);color:#8A6A5A}
+.vlab b{display:block;font:600 18px var(--serif);color:#17202A}.vlab span{font:500 12px var(--mono);color:#6B7680}
 .vcells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 @media (max-width:760px){.vcells{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .vcell{border-radius:14px;padding:10px 10px 9px;font:500 12.5px var(--mono);transition:transform .45s,box-shadow .45s,opacity .45s;opacity:.45}
 .vcell small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;opacity:.75}
 .vcell.on{opacity:1;transform:translateY(-3px)}
-.stranger .vcell{background:#2A0F1A;color:#B89C90;border:1px dashed #7A5A4C}
-.stranger .vcell b{display:block;color:#E9D6CB;font-weight:500;word-break:break-all}.stranger .vcell.on{box-shadow:0 12px 26px -14px rgba(42,15,26,.9)}
-.control .vcell{background:#fff;color:#5A4038;border:1.5px solid var(--sindoor)}
-.control .vcell b{display:block;color:#2A0F1A;font:600 14px var(--serif)}.control .vcell.on{box-shadow:0 12px 26px -14px rgba(215,38,61,.7)}
+.stranger .vcell{background:#17202A;color:#8D99A4;border:1px dashed #5D6872}
+.stranger .vcell b{display:block;color:#D3D9DE;font-weight:500;word-break:break-all}.stranger .vcell.on{box-shadow:0 12px 26px -14px rgba(42,15,26,.9)}
+.control .vcell{background:#fff;color:#46505A;border:1.5px solid var(--sindoor)}
+.control .vcell b{display:block;color:#17202A;font:600 14px var(--serif)}.control .vcell.on{box-shadow:0 12px 26px -14px rgba(181,18,27,.7)}
 .vthread{margin:10px 0 10px 216px;height:34px}
 @media (max-width:760px){.vthread{margin-left:0}}
 .vthread svg{width:100%;height:100%;display:block;overflow:visible}
 .vthread path{fill:none;stroke:var(--sindoor);stroke-width:4;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;transition:stroke-dashoffset 1.2s cubic-bezier(.6,0,.2,1)}
-.vfoot{font:500 12px var(--mono);color:#8A6A5A;margin:14px 0 0}
+.vfoot{font:500 12px var(--mono);color:#6B7680;margin:14px 0 0}
 
 /* ---------- inside: bloom and SOS */
 .twin{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:22px;margin-top:22px}
 @media (max-width:980px){.twin{grid-template-columns:1fr}}
-.bloombox,.sosbox{border-radius:24px;padding:24px;background:radial-gradient(110% 140% at 85% -10%,#5A1424 0%,#2A0A18 45%,#12061A 100%);color:var(--cream2)}
-.bloombox h3,.sosbox h3{color:var(--cream2)}.bloombox .sub,.sosbox .sub{font-size:14.5px;color:#D6C3BD;margin:6px 0 16px}
+.bloombox,.sosbox{border-radius:24px;padding:24px;background:radial-gradient(110% 140% at 85% -10%,#1F2B38 0%,#17212C 45%,#121A23 100%);color:var(--cream2)}
+.bloombox h3,.sosbox h3{color:var(--cream2)}.bloombox .sub,.sosbox .sub{font-size:14.5px;color:#B9C2CA;margin:6px 0 16px}
 .bits{display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:2px;margin-bottom:18px}
-.bits i{aspect-ratio:1;border-radius:2px;background:rgba(255,243,220,.07);transition:background .3s,box-shadow .3s}
-.bits i.s{background:var(--saffron)}.bits i.q{background:#fff;box-shadow:0 0 8px #fff;position:relative;z-index:1}.bits i.qm{background:#6B2A3A;box-shadow:0 0 0 1.5px #FF6B6B}
-.bl{display:block;font:500 13px var(--mono);color:#E3CBC0;margin-bottom:16px}.bl span{display:flex;justify-content:space-between;margin-bottom:10px}.bl output{color:var(--marigold)}
+.bits i{aspect-ratio:1;border-radius:2px;background:rgba(244,245,241,.07);transition:background .3s,box-shadow .3s}
+.bits i.s{background:var(--saffron)}.bits i.q{background:#fff;box-shadow:0 0 8px #fff;position:relative;z-index:1}.bits i.qm{background:#3A4A57;box-shadow:0 0 0 1.5px #E0584F}
+.bl{display:block;font:500 13px var(--mono);color:#C9D0D6;margin-bottom:16px}.bl span{display:flex;justify-content:space-between;margin-bottom:10px}.bl output{color:var(--marigold)}
 .bstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.bstats div{background:rgba(255,255,255,.05);border:1px solid rgba(255,182,39,.15);border-radius:12px;padding:10px 12px}
-.bstats b{display:block;font:400 28px var(--serif);color:var(--marigold)}.bstats span{font:500 11px var(--mono);color:#B89C90}
-.bask{display:flex;flex-wrap:wrap;gap:8px}.bask .btn{border-color:rgba(255,243,220,.4);color:var(--cream2);border-radius:40px;font-size:13px;padding:9px 14px;background:transparent;cursor:pointer}
-.bask .btn:hover{background:var(--cream2);color:#2A0F1A}
-.banswer{font:500 13.5px var(--mono);color:#E3CBC0;margin:12px 0 0;min-height:2.6em}.banswer b{color:var(--marigold)}
+.bstats div{background:rgba(255,255,255,.05);border:1px solid rgba(227,172,59,.15);border-radius:12px;padding:10px 12px}
+.bstats b{display:block;font:400 28px var(--serif);color:var(--marigold)}.bstats span{font:500 11px var(--mono);color:#8D99A4}
+.bask{display:flex;flex-wrap:wrap;gap:8px}.bask .btn{border-color:rgba(244,245,241,.4);color:var(--cream2);border-radius:40px;font-size:13px;padding:9px 14px;background:transparent;cursor:pointer}
+.bask .btn:hover{background:var(--cream2);color:#17202A}
+.banswer{font:500 13.5px var(--mono);color:#C9D0D6;margin:12px 0 0;min-height:2.6em}.banswer b{color:var(--marigold)}
 .race{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.race li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,182,39,.1);transition:background .4s,border-color .4s,transform .4s}
-.race li b{font:500 14px var(--mono);color:var(--marigold)}.race li span{font-size:14.5px;color:#E3CBC0}
-.race li.on{background:rgba(255,138,31,.16);border-color:rgba(255,182,39,.55);transform:translateX(4px)}
+.race li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(227,172,59,.1);transition:background .4s,border-color .4s,transform .4s}
+.race li b{font:500 14px var(--mono);color:var(--marigold)}.race li span{font-size:14.5px;color:#C9D0D6}
+.race li.on{background:rgba(217,154,30,.16);border-color:rgba(227,172,59,.55);transform:translateX(4px)}
 .racebar{position:relative;height:6px;border-radius:6px;margin:30px 4px 26px;background:linear-gradient(90deg,var(--sindoor),var(--saffron),var(--marigold))}
 .racebar i{position:absolute;top:50%;left:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;box-shadow:0 0 14px #fff,0 0 30px var(--marigold)}
-.racebar span{position:absolute;top:14px;transform:translateX(-50%);font:500 11px var(--mono);color:#C3A79B;white-space:nowrap}
-.racebar span::before{content:"";position:absolute;left:50%;top:-16px;width:1.5px;height:12px;background:rgba(255,243,220,.5)}
+.racebar span{position:absolute;top:14px;transform:translateX(-50%);font:500 11px var(--mono);color:#9AA5AF;white-space:nowrap}
+.racebar span::before{content:"";position:absolute;left:50%;top:-16px;width:1.5px;height:12px;background:rgba(244,245,241,.5)}
 .racebar span:last-child{transform:translateX(-100%)}.racebar span:last-child::before{left:100%}
 
 /* ---------- emergencies */
-section.sosnight{background:radial-gradient(80% 60% at 18% 30%,rgba(215,38,61,.28),transparent 60%),radial-gradient(120% 90% at 80% 0%,#3B0F1E 0%,#1A0612 55%,#0E0410 100%);color:var(--cream2);position:relative;overflow:hidden}
-section.sosnight h2{color:var(--cream2)}section.sosnight h2 em{color:#FF6B6B;font-style:italic;font-weight:400}
-section.sosnight .section-head p{color:#E3CBC0}section.sosnight p{color:#D6C3BD}
+section.sosnight{background:radial-gradient(80% 60% at 18% 30%,rgba(181,18,27,.28),transparent 60%),radial-gradient(120% 90% at 80% 0%,#1B2531 0%,#121A23 55%,#0D131A 100%);color:var(--cream2);position:relative;overflow:hidden}
+section.sosnight h2{color:var(--cream2)}section.sosnight h2 em{color:#E0584F;font-style:italic;font-weight:400}
+section.sosnight .section-head p{color:#C9D0D6}section.sosnight p{color:#B9C2CA}
 .sosgrid{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:24px;margin-top:44px;align-items:stretch}
 @media (max-width:980px){.sosgrid{grid-template-columns:1fr}}
-.sospad{border-radius:26px;padding:26px 22px;background:linear-gradient(160deg,rgba(255,107,107,.1),rgba(255,243,220,.02));border:1px solid rgba(255,107,107,.3);display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
-.bigsos{position:relative;width:190px;height:190px;border-radius:50%;border:0;cursor:pointer;padding:0;background:radial-gradient(circle at 40% 35%,#FF6B6B,#D7263D 55%,#7A0E1E);color:#fff;box-shadow:0 0 0 10px rgba(215,38,61,.15),0 0 60px rgba(255,77,94,.55),inset 0 -10px 30px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .15s;animation:sosbeat 2.2s ease-in-out infinite}
-@keyframes sosbeat{50%{box-shadow:0 0 0 22px rgba(215,38,61,.06),0 0 90px rgba(255,77,94,.75),inset 0 -10px 30px rgba(0,0,0,.35)}}
-.bigsos.holding{transform:scale(.95)}.bigsos.fired{background:radial-gradient(circle at 40% 35%,#FFE3B0,#FFB627 55%,#C2491B);color:#2A0F1A}
+.sospad{border-radius:26px;padding:26px 22px;background:linear-gradient(160deg,rgba(224,88,79,.1),rgba(244,245,241,.02));border:1px solid rgba(224,88,79,.3);display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.bigsos{position:relative;width:190px;height:190px;border-radius:50%;border:0;cursor:pointer;padding:0;background:radial-gradient(circle at 40% 35%,#E0584F,#B5121B 55%,#7C1A1E);color:#fff;box-shadow:0 0 0 10px rgba(181,18,27,.15),0 0 60px rgba(224,66,58,.55),inset 0 -10px 30px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .15s;animation:sosbeat 2.2s ease-in-out infinite}
+@keyframes sosbeat{50%{box-shadow:0 0 0 22px rgba(181,18,27,.06),0 0 90px rgba(224,66,58,.75),inset 0 -10px 30px rgba(0,0,0,.35)}}
+.bigsos.holding{transform:scale(.95)}.bigsos.fired{background:radial-gradient(circle at 40% 35%,#EFE2C4,#E3AC3B 55%,#8F1018);color:#17202A}
 .bigsos svg{position:absolute;inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px);transform:rotate(-90deg)}
-.bigsos .trk{fill:none;stroke:rgba(255,255,255,.12);stroke-width:5}.bigsos .arc{fill:none;stroke:#FFE3B0;stroke-width:5;stroke-linecap:round}
+.bigsos .trk{fill:none;stroke:rgba(255,255,255,.12);stroke-width:5}.bigsos .arc{fill:none;stroke:#EFE2C4;stroke-width:5;stroke-linecap:round}
 .bigsos span{position:relative;display:flex;flex-direction:column;align-items:center}.bigsos b{font:600 46px/1 var(--serif);letter-spacing:.04em}
 .bigsos small{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-top:6px;opacity:.9}
-.sosread{font:500 13.5px var(--mono);color:#F3DDD0!important;min-height:3em;margin:0}.sosread b{color:#FF8C8C}
+.sosread{font:500 13.5px var(--mono);color:#DCE1E5!important;min-height:3em;margin:0}.sosread b{color:#E58A82}
 .kinds{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.kinds button,.seg2 button,.cancelbox button{font:500 13px var(--mono);padding:9px 14px;border-radius:40px;border:1px solid rgba(255,182,39,.4);background:rgba(255,182,39,.07);color:#F3DDD0;cursor:pointer;transition:background .2s,transform .2s}
-.kinds button:hover,.seg2 button:hover{background:rgba(255,182,39,.2);transform:translateY(-2px)}
-.cancelbox{font-size:14px;color:#FFE3B0;background:rgba(255,182,39,.12);border:1px solid rgba(255,182,39,.5);border-radius:14px;padding:12px 14px;animation:flick .5s infinite}
-.cancelbox button{margin-top:8px;background:var(--marigold);color:#2A0F1A;border-color:transparent;font-weight:600}
-.dispatch{border-radius:26px;padding:14px 14px 16px;background:radial-gradient(120% 120% at 50% 0%,#2A0A1E,#12061A 70%);border:1px solid rgba(255,182,39,.18);display:grid;grid-template-rows:auto 1fr;gap:12px}
+.kinds button,.seg2 button,.cancelbox button{font:500 13px var(--mono);padding:9px 14px;border-radius:40px;border:1px solid rgba(227,172,59,.4);background:rgba(227,172,59,.07);color:#DCE1E5;cursor:pointer;transition:background .2s,transform .2s}
+.kinds button:hover,.seg2 button:hover{background:rgba(227,172,59,.2);transform:translateY(-2px)}
+.cancelbox{font-size:14px;color:#EFE2C4;background:rgba(227,172,59,.12);border:1px solid rgba(227,172,59,.5);border-radius:14px;padding:12px 14px;animation:flick .5s infinite}
+.cancelbox button{margin-top:8px;background:var(--marigold);color:#17202A;border-color:transparent;font-weight:600}
+.dispatch{border-radius:26px;padding:14px 14px 16px;background:radial-gradient(120% 120% at 50% 0%,#2A0A1E,#121A23 70%);border:1px solid rgba(227,172,59,.18);display:grid;grid-template-rows:auto 1fr;gap:12px}
 .dmap{display:block;width:100%;height:auto}
-.dmap .dp{fill:#1A0A1E;stroke:#7A6070;stroke-width:1}
-.dmap .dlab{font:500 11px var(--mono);fill:#9C8077;letter-spacing:.06em}
-.dmap .gpost path{fill:#22325A;stroke:#8DF0C8;stroke-width:1.4}.dmap .gpost text{font:600 10px var(--mono);fill:#8DF0C8}
-.dmap .mpost rect{fill:#fff;stroke:#D7263D;stroke-width:1.5}.dmap .mpost path{stroke:#D7263D;stroke-width:3}
-.dmap .ring1{fill:none;stroke:#FF4D5E;stroke-width:2;animation:ring1 1.1s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.dmap .dp{fill:#16202B;stroke:#7A6070;stroke-width:1}
+.dmap .dlab{font:500 11px var(--mono);fill:#7D8893;letter-spacing:.06em}
+.dmap .gpost path{fill:#22303D;stroke:#7FC8A9;stroke-width:1.4}.dmap .gpost text{font:600 10px var(--mono);fill:#7FC8A9}
+.dmap .mpost rect{fill:#fff;stroke:#B5121B;stroke-width:1.5}.dmap .mpost path{stroke:#B5121B;stroke-width:3}
+.dmap .ring1{fill:none;stroke:#E0423A;stroke-width:2;animation:ring1 1.1s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes ring1{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(2.4)}}
 .dmap #dUp,.dmap #dDown{animation:dash 1s linear infinite}
 .dhud{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:640px){.dhud{grid-template-columns:1fr}}
-.clock{border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,107,107,.3)}
-.clock span{display:block;font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#B89C90}
-.clock b{font:400 44px/1.1 var(--serif);color:#FF8C8C;font-variant-numeric:tabular-nums}
+.clock{border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.05);border:1px solid rgba(224,88,79,.3)}
+.clock span{display:block;font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#8D99A4}
+.clock b{font:400 44px/1.1 var(--serif);color:#E58A82;font-variant-numeric:tabular-nums}
 .dlog{list-style:none;margin:0;padding:0;max-height:210px;overflow:auto;font-size:14px}
-.dlog li{display:grid;grid-template-columns:48px 1fr;gap:10px;padding:6px 4px;border-top:1px dashed rgba(255,182,39,.14);color:#E3CBC0;animation:slidein .45s ease-out}
-.dlog li span{font:500 12px var(--mono);color:#9C8077}.dlog li b{color:var(--cream2)}
-.dlog li.sos b{color:#FF8C8C}.dlog li.warn b{color:var(--marigold)}.dlog li.ok b{color:#8DF0C8}.dlog li.big{font-size:15.5px}
-.spacing{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;margin-top:26px;align-items:center;border-radius:24px;padding:24px;background:rgba(255,243,220,.05);border:1px solid rgba(255,182,39,.16)}
+.dlog li{display:grid;grid-template-columns:48px 1fr;gap:10px;padding:6px 4px;border-top:1px dashed rgba(227,172,59,.14);color:#C9D0D6;animation:slidein .45s ease-out}
+.dlog li span{font:500 12px var(--mono);color:#7D8893}.dlog li b{color:var(--cream2)}
+.dlog li.sos b{color:#E58A82}.dlog li.warn b{color:var(--marigold)}.dlog li.ok b{color:#7FC8A9}.dlog li.big{font-size:15.5px}
+.spacing{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;margin-top:26px;align-items:center;border-radius:24px;padding:24px;background:rgba(244,245,241,.05);border:1px solid rgba(227,172,59,.16)}
 @media (max-width:900px){.spacing{grid-template-columns:1fr}}
 .spacing h3{color:var(--cream2);margin-bottom:8px}.spacing p b{color:var(--marigold)}
 .seg2{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.seg2 button[aria-pressed=true]{background:linear-gradient(135deg,var(--marigold),var(--saffron));color:#2A0F1A;border-color:transparent}
+.seg2 button[aria-pressed=true]{background:linear-gradient(135deg,var(--marigold),var(--saffron));color:#17202A;border-color:transparent}
 .spacestats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media (max-width:560px){.spacestats{grid-template-columns:1fr}}
-.spacestats div{border-radius:16px;padding:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,182,39,.15)}
-.spacestats b{display:block;font:400 40px/1 var(--serif);color:var(--marigold)}.spacestats b small{font-size:.55em;color:#8DF0C8;margin-left:4px}
-.spacestats span{display:block;margin-top:6px;font:500 11.5px var(--mono);color:#C3A79B}
-section.sosnight figcaption{color:#C3A79B}
+.spacestats div{border-radius:16px;padding:14px;background:rgba(255,255,255,.05);border:1px solid rgba(227,172,59,.15)}
+.spacestats b{display:block;font:400 40px/1 var(--serif);color:var(--marigold)}.spacestats b small{font-size:.55em;color:#7FC8A9;margin-left:4px}
+.spacestats span{display:block;margin-top:6px;font:500 11.5px var(--mono);color:#9AA5AF}
+section.sosnight figcaption{color:#9AA5AF}
 
 /* ---------- 3D */
-.mtn{margin-top:40px;border-radius:26px;overflow:hidden;border:1px solid rgba(255,182,39,.2);background:radial-gradient(120% 90% at 50% 0%,#2E1030,#0E0614 75%);box-shadow:0 50px 90px -50px rgba(0,0,0,.9)}
+.mtn{margin-top:40px;border-radius:26px;overflow:hidden;border:1px solid rgba(227,172,59,.2);background:radial-gradient(120% 90% at 50% 0%,#1C2733,#0F161E 75%);box-shadow:0 50px 90px -50px rgba(0,0,0,.9)}
 .mtn3d{height:min(72vh,640px);cursor:grab}.mtn3d:active{cursor:grabbing}
-.mtnbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid rgba(255,182,39,.15);font:500 12px var(--mono);color:#B89C90}
-.mtnbtns{display:flex;gap:6px}.mtnbtns button{font:500 13px var(--mono);min-width:38px;min-height:34px;padding:6px 12px;border-radius:30px;border:1px solid rgba(255,182,39,.4);background:rgba(255,182,39,.08);color:#F3DDD0;cursor:pointer}
-.mtnbtns button:hover{background:rgba(255,182,39,.2)}.mtnbtns .rot{display:none}
-@media (pointer:coarse){.mtnbtns .rot{display:inline-block}.mtnbtns .rot[aria-pressed=true]{background:var(--marigold);color:#2A0F1A}}
-.bandbox{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:26px;align-items:center;margin-top:52px;border-radius:26px;padding:10px 26px 10px 10px;background:radial-gradient(110% 140% at 15% 50%,#3A0E1F 0%,#1A0812 70%);color:var(--cream2);box-shadow:0 40px 80px -40px rgba(58,14,31,.9)}
+.mtnbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid rgba(227,172,59,.15);font:500 12px var(--mono);color:#8D99A4}
+.mtnbtns{display:flex;gap:6px}.mtnbtns button{font:500 13px var(--mono);min-width:38px;min-height:34px;padding:6px 12px;border-radius:30px;border:1px solid rgba(227,172,59,.4);background:rgba(227,172,59,.08);color:#DCE1E5;cursor:pointer}
+.mtnbtns button:hover{background:rgba(227,172,59,.2)}.mtnbtns .rot{display:none}
+@media (pointer:coarse){.mtnbtns .rot{display:inline-block}.mtnbtns .rot[aria-pressed=true]{background:var(--marigold);color:#17202A}}
+.bandbox{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:26px;align-items:center;margin-top:52px;border-radius:26px;padding:10px 26px 10px 10px;background:radial-gradient(110% 140% at 15% 50%,#1E2A36 0%,#121A23 70%);color:var(--cream2);box-shadow:0 40px 80px -40px rgba(23,32,42,.9)}
 @media (max-width:860px){.bandbox{grid-template-columns:1fr;padding:10px 10px 22px}}
 .band3d{height:430px;border-radius:20px;cursor:grab}
-.bandtext h3{color:var(--cream2);margin-bottom:10px}.bandtext p{color:#E3CBC0;font-size:16px}.bandtext .mut{color:#B89C90;font-size:14px}.bandtext .eyebrow{color:var(--marigold)}
+.bandtext h3{color:var(--cream2);margin-bottom:10px}.bandtext p{color:#C9D0D6;font-size:16px}.bandtext .mut{color:#8D99A4;font-size:14px}.bandtext .eyebrow{color:var(--marigold)}
+
+/* =========================================================== professional layer: survey sheet, ink instruments */
+:root{--paper:#F4F5F1;--paper2:#EAEDE7;--ink:#17202A;--ink2:#121A23;--muted:#56616B;--rule:#D3D8CF;--red:#B5121B;--thread:#B5121B;
+  --amber:#D99A1E;--contour:#9C7A52;--serif:"Archivo",system-ui,sans-serif;--sans:"Archivo",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+body.home{background:var(--paper);color:var(--ink);font:400 17px/1.62 var(--sans)}
+body.home .deva{font-family:"Tiro Devanagari Hindi",serif}
+h1,h2,h3{font-family:var(--sans);font-stretch:118%;font-weight:720;letter-spacing:-.022em;line-height:1.04;color:inherit}
+h2{font-size:clamp(28px,3vw,40px);max-width:24ch}
+h3{font-size:21px;font-stretch:108%;font-weight:650;letter-spacing:-.01em;line-height:1.2}
+p{max-width:66ch}
+a{text-decoration-color:var(--thread);text-underline-offset:3px}
+.rv,.rv.in{opacity:1!important;transform:none!important;transition:none!important}
+.eyebrow,.progress{display:none!important}
+.tag{font:500 12px/1.4 var(--sans);text-transform:none;letter-spacing:0;color:var(--muted);border:1px solid var(--rule);border-radius:20px;padding:1px 8px}
+section.night .tag,section.sosnight .tag,section.audit .tag{color:#9AA5AF;border-color:#2C3A47}
+:focus-visible{outline:2px solid var(--thread)!important;outline-offset:3px}
+
+/* nav */
+body.home nav,body.home.scrolled nav{background:color-mix(in srgb,var(--paper) 94%,transparent);border-bottom:1px solid var(--rule);backdrop-filter:blur(10px)}
+body.home nav .wrap{height:60px}
+body.home nav .brand,body.home.scrolled nav .brand{color:var(--ink);font:700 17px var(--sans);font-stretch:112%;letter-spacing:-.01em;gap:10px}
+body.home nav .brand .deva{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--thread);color:#fff;font-size:17px;line-height:1;padding-top:3px}
+body.home nav a,body.home.scrolled nav a{color:var(--muted);font:500 14.5px var(--sans)}
+body.home nav a:hover,body.home.scrolled nav a:hover{color:var(--ink)}
+
+/* buttons */
+.btn{font:600 15px var(--sans);border-radius:8px;padding:11px 18px;border:1.5px solid var(--ink);color:var(--ink);background:transparent;gap:8px}
+.btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);box-shadow:none}
+.btn.primary:hover{background:var(--thread);border-color:var(--thread);color:#fff}
+.btn.quiet{border-color:transparent;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:5px}
+.btn.quiet:hover{background:transparent;color:var(--thread);text-decoration-color:var(--thread)}
+
+/* hero */
+.hero .btn{border:1.5px solid var(--ink);color:var(--ink);background:transparent;border-radius:8px;padding:11px 18px;box-shadow:none;font:600 15px var(--sans)}
+.hero .btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink);transform:none;box-shadow:none}
+.hero .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);box-shadow:none;font-weight:600}
+.hero .btn.primary:hover{background:var(--thread);border-color:var(--thread);color:#fff;transform:none;box-shadow:none}
+.hero .btn.quiet{border-color:transparent;background:transparent;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:5px}
+.hero .btn.quiet:hover{color:var(--thread);background:transparent;border-color:transparent}
+.hero{margin:0;padding:72px 0 0;min-height:0;background:var(--paper);color:var(--ink);overflow:visible;isolation:auto}
+.hero .wrap{padding-top:0;padding-bottom:0}
+.hero-text{max-width:900px}
+.hero h1{font-size:clamp(40px,5.4vw,74px);font-stretch:122%;font-weight:760;letter-spacing:-.03em;line-height:.98;max-width:21ch;text-shadow:none;color:var(--ink)}
+.hero .lede{font-size:clamp(17px,1.35vw,19.5px);color:#3A4550;max-width:60ch;margin:26px 0 28px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hero-map{margin:56px 0 0}
+.hero-map figcaption{font-size:14.5px;color:var(--muted);max-width:80ch;margin-top:12px}
+.routebox{margin-top:0;gap:14px}
+.routecard{background:var(--ink2);border:1px solid #1F2A36;border-radius:14px;padding:18px 14px}
+.route .contour{fill:none;stroke:#2A3644;stroke-width:1}.route .contour.major{stroke:#36485A;stroke-width:1.3}
+.route .track{stroke:var(--thread);stroke-width:3}.route .trackglow{stroke:#E0423A;opacity:.22}
+.route text{font:500 12px var(--sans);fill:#9AA5AF;letter-spacing:0}
+.route .callout{font:600 12px var(--sans);fill:#EFE2C4}
+.hud{background:var(--ink2);border:1px solid #1F2A36;border-radius:14px;backdrop-filter:none;font-family:var(--sans)}
+.hud header{text-transform:none;letter-spacing:0;font:600 13px var(--sans);color:#C9D0D6}
+.hud header b{color:#9AA5AF;font-weight:500}.hud header b::before{background:#7FC8A9;box-shadow:none}
+.hud .kpi span{text-transform:none;letter-spacing:0;font-size:12px}
+.hud .kpi b{font:650 22px var(--sans);font-variant-numeric:tabular-nums}
+.hud li{font:13px/1.45 var(--mono)}
+.keyline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.6fr);margin:44px 0 0;padding:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
+.keyline>div{padding:16px 18px 18px 0;border-right:1px solid var(--rule);margin-right:18px}
+.keyline>div:last-child{border-right:0;margin-right:0}
+.keyline dt{font:500 13px var(--sans);color:var(--muted)}
+.keyline dd{margin:4px 0 0;font:700 26px/1.1 var(--sans);font-stretch:112%;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.keyline dd.status{font:500 15px/1.35 var(--sans);font-stretch:100%;color:var(--thread);letter-spacing:0}
+@media (max-width:900px){.keyline{grid-template-columns:1fr 1fr}.keyline>div{border-right:0;border-bottom:1px solid var(--rule);margin-right:0}.keyline>div:last-child{grid-column:1/-1;border-bottom:0}}
+
+/* sections: prose on paper, instruments in ink */
+section{padding:112px 0}
+section.cream,section.sand{background:var(--paper);color:var(--ink);border-top:1px solid var(--rule)}
+section.night,section.sosnight,section.audit{background:var(--ink2);color:#E8ECEF}
+section.night h2,section.night h3,section.sosnight h2,section.sosnight h3,section.audit h2,section.audit h3{color:#F4F5F1}
+section.night p,section.sosnight p,section.audit p{color:#AEB8C1}
+section.sosnight h2 em{color:#E58A82;font-style:normal;font-weight:720}
+.section-head{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:20px 64px;align-items:end}
+.section-head p,section.night .section-head p,section.audit .section-head p,section.sosnight .section-head p{font-size:17.5px;max-width:52ch}
+.section-head p{color:var(--muted)}
+figure figcaption,section.night figcaption,section.sosnight figcaption{font-size:14px;color:#8D99A4}
+
+/* the four problems */
+.plaques{gap:0;border-top:1px solid var(--ink)}
+.plaque{background:none;border:0;border-right:1px solid var(--rule);border-radius:0;box-shadow:none;padding:26px 24px 8px 0;margin-right:24px}
+.plaque:last-child{border-right:0;margin-right:0}
+.plaque:hover{transform:none;box-shadow:none}
+.plaque .ic{width:40px;height:40px;border-radius:9px;background:var(--ink);box-shadow:none;margin-bottom:16px}
+.plaque .ic svg{width:22px;height:22px}
+.plaque p{color:#46505A}
+@media (max-width:980px){.plaque{border-right:0;border-bottom:1px solid var(--rule);margin-right:0;padding-right:0}}
+
+/* story frames: a real sequence, so numbered */
+.frame6{background:#fff;border:1px solid var(--rule);border-radius:12px;box-shadow:none;padding:10px 10px 18px}
+.frame6:hover{transform:none}
+.frame6::before{background:var(--ink);font:650 14px var(--sans);width:28px;height:28px;top:-10px;left:-8px;box-shadow:none}
+.frame6 .when{text-transform:none;letter-spacing:0;font:500 13px var(--sans);color:var(--thread)}
+.frame6 svg{border-radius:8px}
+.strip-note,.climbnote{font:400 13.5px var(--sans)!important;color:var(--muted)}
+
+/* how it works */
+.pipe-node rect{fill:#fff;stroke:var(--ink)}
+.pipe-node text{font:650 15px var(--sans);fill:var(--ink)}.pipe-node .sub{font:400 12px var(--sans);fill:var(--muted)}
+.pipe-link{stroke:var(--thread)}.pipe-label{font:500 12px var(--sans);fill:var(--thread);letter-spacing:0}
+.bandbox,.framebox{border-radius:14px;background:var(--ink2);box-shadow:none}
+.framebox h3{color:#F4F5F1}
+.bandtext .eyebrow{display:none}
+.fourup{border-top:1px solid var(--ink);padding-top:26px}
+.fourup .num{font:600 13px var(--sans);text-transform:none;letter-spacing:0;color:var(--thread)}
+.fourup p{color:#46505A}
+
+/* inside */
+.views{background:#fff;border:1px solid var(--rule);border-radius:14px;box-shadow:none}
+.vlab b{font:650 18px var(--sans)}
+.bloombox,.sosbox{background:var(--ink2);border-radius:14px}
+
+/* climb, radio, numbers, SOS, audit: panels within ink sections */
+.mtn,.climbcard,.rangeviz,.chart,.stat,.dispatch,.sospad,.spacing,.panel,.hud,.callout-card{box-shadow:none!important}
+.mtn,.climbcard{background:#0F161E;border-color:#1F2A36;border-radius:14px}
+.climb .line{stroke:var(--thread)}.climb .area{fill:rgba(181,18,27,.12)}
+.stat{background:#16202B;border-color:#1F2A36;border-radius:12px}.stat::after{display:none}
+.stat .v{font:700 clamp(40px,4.4vw,58px)/1 var(--sans);font-stretch:112%;font-variant-numeric:tabular-nums}
+.stat .v small{color:#E3AC3B}
+.chart{background:#16202B;border-color:#1F2A36;border-radius:12px}
+.hbar .fill{background:linear-gradient(90deg,#8F1018,#B5121B)}.hbar.good .fill{background:linear-gradient(90deg,#B27E18,#E3AC3B)}
+.controls{background:#F4F5F1;border-radius:12px}.controls h3{color:var(--ink)!important}.controls p{color:var(--muted)!important}
+.callout-card{background:#16202B;border-color:#1F2A36;border-radius:12px}
+.callout-card b{font:700 34px var(--sans);font-stretch:112%}
+.cutaway svg{border-radius:12px}
+section.sosnight{background:var(--ink2)}
+.sospad{background:#16202B;border-color:#2C3A47;border-radius:14px}
+.bigsos{animation:none;box-shadow:0 0 0 8px rgba(181,18,27,.18)}
+.dispatch,.spacing{background:#16202B;border-color:#1F2A36;border-radius:14px}
+.kinds button,.seg2 button,.switch button{font:500 14px var(--sans);letter-spacing:0}
+.audit{background:var(--ink2)}
+.lamps{gap:8px}
+.lamp{padding:2px 0;font:500 11px var(--sans);color:#8D99A4}
+.lamp svg{max-width:44px}
+.lamp .cell{fill:none;stroke:#2C3A47;stroke-width:1.5}
+.lamp .fillm{opacity:0;transition:opacity .4s,fill .4s}
+.lamp[data-s=lit] .fillm{opacity:1;fill:#6FB596}
+.lamp[data-s=bright] .fillm{opacity:1;fill:#E3AC3B}
+.lamp[data-s=dim] .fillm{opacity:.55;fill:#8C7A52}
+.lamp[data-s=ember] .fillm{opacity:1;fill:#B5121B}
+.lamp[data-s=off] .fillm{opacity:0}
+.lamp.sel .cell,.lamp:hover .cell{stroke:#EFE2C4}
+.panel{background:#16202B;border-color:#1F2A36;border-radius:14px;backdrop-filter:none}
+.meter b{font:700 46px/1 var(--sans);font-stretch:112%;color:#F4F5F1}
+.counts{font:500 13.5px var(--sans)}
+.claimcard .cid{font:600 13px var(--sans);letter-spacing:0;color:#E3AC3B}
+.claimcard .vals span{text-transform:none;letter-spacing:0;font:500 12px var(--sans)}
+.claimcard .st{font:500 12.5px var(--sans)}
+
+/* reviews: a timeline, so ordered */
+.stops{align-items:stretch;gap:0;border-top:1px solid var(--ink)}
+.stop,.stop:nth-child(n){margin:0!important;background:none;border:0;border-right:1px solid var(--rule);border-radius:0;box-shadow:none;padding:22px 20px 8px 0;margin-right:20px!important}
+.stop:last-child{border-right:0}
+.stop .place{text-transform:none;letter-spacing:0;font:600 14px var(--sans);color:var(--thread)}
+.stop .alt{font:400 13px var(--sans)}
+.stop h3{font-size:19px}
+.stop.next{background:var(--ink);color:#E8ECEF;border-radius:12px;padding:22px 20px 14px!important}
+.stop.next h3{color:#F4F5F1}.stop.next .place{color:#E3AC3B}
+@media (max-width:980px){.stop,.stop:nth-child(n){border-right:0;border-bottom:1px solid var(--rule);margin-right:0!important;padding-right:0}}
+
+/* read */
+.cards{gap:0;border-top:1px solid var(--ink)}
+.card{background:none;border:0;border-right:1px solid var(--rule);border-radius:0;padding:24px 22px 18px 0;margin-right:22px}
+.card:last-child{border-right:0}
+.card::before{display:none}
+.card:hover{transform:none;box-shadow:none}
+.card:hover h3{color:var(--thread)}
+.card .ico{background:var(--ink);border-radius:8px;width:36px;height:36px}
+.card .go{font:600 14px var(--sans);color:var(--thread)}
+pre{background:var(--ink2);border-radius:12px}
+.cta-band{background:var(--ink);border-radius:14px;box-shadow:none}
+.cta-band p{color:#DCE1E5}
+
+/* footer */
+footer{background:var(--ink2);color:#9AA5AF}
+footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padding:48px 0 0}
+
+/* labels without capitals or tracking */
+.when,.place,.kpi span,.vcell small,.clock span,.legend span,.blegend span,.bstats span,.racebar span,.mtnbar,.dlab,.counts,.climbkey,.sosread,.vlab span,.vfoot,.filmnote,.hud .foot,.bigsos small{text-transform:none!important;letter-spacing:0!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body class="home">
 <div class="progress" id="progress"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <radialGradient id="flameg" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#FFFBEA"/><stop offset=".35" stop-color="#FFD27A"/><stop offset=".75" stop-color="#FF8A1F"/><stop offset="1" stop-color="#D7263D" stop-opacity=".2"/></radialGradient>
-  <radialGradient id="haloG"><stop offset="0" stop-color="#FFB627" stop-opacity=".75"/><stop offset="1" stop-color="#FFB627" stop-opacity="0"/></radialGradient>
+  <radialGradient id="flameg" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#FAF6EA"/><stop offset=".35" stop-color="#EBC77A"/><stop offset=".75" stop-color="#D99A1E"/><stop offset="1" stop-color="#B5121B" stop-opacity=".2"/></radialGradient>
+  <radialGradient id="haloG"><stop offset="0" stop-color="#E3AC3B" stop-opacity=".75"/><stop offset="1" stop-color="#E3AC3B" stop-opacity="0"/></radialGradient>
   <linearGradient id="clay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C2602A"/><stop offset="1" stop-color="#7A2E14"/></linearGradient>
-  <linearGradient id="skyS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C0A24"/><stop offset=".65" stop-color="#4A1430"/><stop offset="1" stop-color="#7A2A22"/></linearGradient>
-  <linearGradient id="meterg" x1="0" x2="1"><stop offset="0" stop-color="#D7263D"/><stop offset=".5" stop-color="#FF8A1F"/><stop offset="1" stop-color="#FFB627"/></linearGradient>
+  <linearGradient id="skyS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16202B"/><stop offset=".65" stop-color="#25303C"/><stop offset="1" stop-color="#3A4A57"/></linearGradient>
+  <linearGradient id="meterg" x1="0" x2="1"><stop offset="0" stop-color="#B5121B"/><stop offset=".5" stop-color="#D99A1E"/><stop offset="1" stop-color="#E3AC3B"/></linearGradient>
 </defs></svg>
 
 <nav><div class="wrap">
-  <a class="brand" href="./"><span class="knot"></span>Rakshasutra</a>
-  <div class="links"><a href="#story">Story</a><a href="#route">The route</a><a href="#how">How it works</a><a href="#radio">Radio</a><a href="#inside">Inside</a><a href="#emergency">SOS</a><a href="#numbers">Numbers</a><a href="#audit">Audit</a><a href="#reviews">Reviews</a>
-  <a href="explorer.html">Explorer</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div>
+  <a class="brand" href="./"><span class="deva" aria-hidden="true">र</span>Rakshasutra</a>
+  <div class="links"><a href="#problem">Problem</a><a href="#how">How it works</a><a href="#emergency">SOS</a><a href="#radio">Radio</a><a href="#numbers">Results</a><a href="#audit">Audit</a><a href="explorer.html">Explorer</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div>
 </div></nav>
 
 <!-- ============================================================ HERO: a night yatra -->
-<header class="hero" id="top">
-  <svg class="hills" id="hills" viewBox="0 0 1440 780" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs>
-      <radialGradient id="bhawanglow"><stop offset="0" stop-color="#FFD27A" stop-opacity=".95"/><stop offset=".35" stop-color="#FF8A1F" stop-opacity=".35"/><stop offset="1" stop-color="#FF8A1F" stop-opacity="0"/></radialGradient>
-      <linearGradient id="trikuta" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E1030"/><stop offset="1" stop-color="#160818"/></linearGradient>
-      <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A1838"/><stop offset="1" stop-color="#2A0E26"/></linearGradient>
-      <filter id="lampglow" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    </defs>
-    <path fill="url(#far)" opacity=".85" d="M0 470 L120 400 L230 440 L360 350 L470 420 L600 360 L700 410 L760 380 L1180 380 L1260 330 L1360 390 L1440 360 L1440 780 L0 780Z"/>
-    <g class="rays" opacity=".55">
-      <path d="M968 318 L 900 -40 L 940 -40Z M968 318 L 1010 -40 L 1050 -40Z M968 318 L 1130 -20 L 1170 0Z M968 318 L 800 -10 L 840 -30Z M968 318 L 1240 60 L 1260 90Z M968 318 L 690 70 L 710 40Z" fill="#FFB627" opacity=".08"/>
-    </g>
-    <path fill="url(#trikuta)" d="M520 780 L640 560 L700 520 L760 470 L820 330 L860 260 L895 300 L930 210 L968 128 L1006 210 L1040 300 L1078 255 L1118 330 L1180 450 L1250 520 L1330 600 L1440 660 L1440 780Z"/>
-    <path d="M968 128 L 950 170 L 968 160 L 986 172Z M860 260 L 846 292 L 862 284Z M1078 255 L 1066 286 L 1082 280Z" fill="#F3E3D3" opacity=".55"/>
-    <circle class="halo" cx="968" cy="318" r="90" fill="url(#bhawanglow)"/>
-    <g transform="translate(968 318)" fill="#FFD27A">
-      <path d="M-26 14 L-26 -2 L-16 -2 L-16 -12 L-8 -12 L-8 -22 Q0 -40 8 -22 L8 -12 L16 -12 L16 -2 L26 -2 L26 14Z"/>
-      <path d="M0 -40 L0 -50 L9 -46 L0 -43" fill="#D7263D"/>
-      <rect x="-4" y="2" width="8" height="12" fill="#7A1F22"/>
-    </g>
-    <path id="yatra" d="M560 770 C 640 740, 700 720, 760 700 C 840 672, 700 650, 780 620 C 860 590, 920 600, 860 560 C 800 520, 900 500, 960 490 C 1020 480, 900 450, 950 420 C 1000 395, 1060 400, 1010 370 C 975 350, 960 340, 968 332" fill="none" stroke="#FFB627" stroke-width="1.6" stroke-dasharray="2 5" opacity=".7"/>
-    <g id="lamps"></g><g id="pilgrims"></g>
-    <path fill="#0D0410" d="M0 640 L140 600 L260 630 L380 580 L520 640 L600 610 L700 650 L820 620 L960 670 L1100 630 L1240 680 L1440 640 L1440 780 L0 780Z"/>
-    <path fill="#070208" d="M0 720 L200 690 L420 720 L640 700 L900 735 L1180 705 L1440 730 L1440 780 L0 780Z"/>
-  </svg>
-  <canvas id="embers" aria-hidden="true"></canvas>
-  <svg class="toran" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true"><g class="sway" id="toran"></g></svg>
-  <div class="big-deva deva" aria-hidden="true">रक्षासूत्र</div>
-  <div class="wrap">
-    <span class="kicker rv"><i></i>Inspired by the night yatra to the Trikuta hills</span>
-    <h1 class="rv d1">A <span class="thread">thread<svg class="mauli" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path class="base" d="M2 10 C 30 2, 50 18, 80 10 S 130 2, 160 10 S 190 16, 198 8"/><path class="twist" d="M2 10 C 30 2, 50 18, 80 10 S 130 2, 160 10 S 190 16, 198 8"/></svg></span> through the <span class="crowd">crowd.</span></h1>
-    <p class="lede rv d2">About 9.5 million pilgrims a year climb this kind of path. A child lets go of a hand in the crowd. Phones are in a locker, the network is down in the valley, and the path forks twice. Rakshasutra, the protective thread, is a wristband that announces itself and poles that listen.</p>
-    <div class="cta rv d3"><a class="btn primary" href="explorer.html">Open the explorer →</a><a class="btn" href="#route">Watch the route</a><a class="btn" href="A-Thread-Through-the-Crowd-Rakshasutra.pdf">Read the book</a></div>
-    <p class="note rv d3">An open design study. Nothing has been built or measured yet; every number on this page says whether it is calculated or simulated.</p>
+<header class="hero" id="top"><div class="wrap">
+  <div class="hero-text">
+    <h1>Finding a lost child on a mountain path, without a phone network.</h1>
+    <p class="lede">About 9.5 million pilgrims a year climb routes like this one. When a child lets go of a hand, phones are in a locker, the network is down in the valley and the path forks twice. Rakshasutra is an open design for finding them: a signed wristband that only announces itself, and poles along the path that listen.</p>
+    <div class="cta"><a class="btn primary" href="explorer.html">Open the explorer</a><a class="btn" href="Rakshasutra-White-Paper-WP01.pdf">Read the white paper</a><a class="btn quiet" href="https://github.com/0xr4j/rakshasutra">Code on GitHub</a></div>
   </div>
-  <div class="milestones" aria-hidden="true">Banganga <b>762 m</b><br>Adhkuwari<br>Sanjichhat · Himkoti<br>Bhawan<br>Bhairon Ghati <b>2,017 m</b></div>
-</header>
-
-<div class="marquee" aria-hidden="true"><div class="row">
-  <span>15-byte signed frame</span><span>AES-CMAC · new identity every 15 min</span><span><b>168</b> automated tests</span><span>Bluetooth below the roof · LoRa above</span><span>64-byte Bloom heartbeat</span><span>Help · medical · fall</span><span><b>34</b> of <b>42</b> claims settled</span><span>Four review rounds</span><span>Nothing measured yet</span>
-  <span>15-byte signed frame</span><span>AES-CMAC · new identity every 15 min</span><span><b>168</b> automated tests</span><span>Bluetooth below the roof · LoRa above</span><span>64-byte Bloom heartbeat</span><span>Help · medical · fall</span><span><b>34</b> of <b>42</b> claims settled</span><span>Four review rounds</span><span>Nothing measured yet</span>
-</div></div>
-
-<div class="facts">
-  <div class="rv"><b><span class="count" data-to="22.5" data-dec="1">22.5</span><small>km</small></b><span>of modelled route</span></div>
-  <div class="rv d1"><b><span class="count" data-to="255" data-dec="0">255</span></b><span>listening poles</span></div>
-  <div class="rv d2"><b><span class="count" data-to="15" data-dec="0">15</span><small>bytes</small></b><span>in a signed frame</span></div>
-  <div class="rv d3"><b><span class="count" data-to="34" data-dec="0">34</span><small>/42</small></b><span>claims settled</span></div>
-</div>
-
-<!-- ============================================================ PROBLEM -->
-<section class="cream" id="problem"><div class="wrap">
-  <div class="section-head"><div><span class="eyebrow rv">The problem</span><h2 class="rv">Four ordinary facts defeat every tracker you can buy.</h2></div>
-  <p class="rv d1">A crowded, forked mountain path under steel roofs, where phones are left behind before the sanctum. Each fact alone breaks a familiar tool.</p></div>
-  <div class="plaques">
-    <article class="plaque rv"><div class="ic"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#FFD27A" stroke-width="2.4" stroke-linecap="round"><path d="M8 26v-4M14 26v-9M20 26v-13M26 26v-17" opacity=".7"/><path d="M5 5l24 24" stroke="#FF6B6B"/></svg></div>
-      <span class="n">01</span><h3>No usable network</h3><p>Cellular coverage congests on festival days and hides behind ridges. Consumer Bluetooth tags need a stranger's phone and its data connection to report anything.</p></article>
-    <article class="plaque rv d1"><div class="ic"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#FFD27A" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="8" width="5" height="20" rx="1"/><rect x="25" y="8" width="5" height="20" rx="1"/><path d="M11 18h12" stroke-dasharray="2 3"/></svg></div>
-      <span class="n">02</span><h3>Cards see only gates</h3><p>The registration card is an RFID card read at gates. A passive card answers only within a few metres of its reader; between gates, kilometres apart, it says nothing.</p></article>
-    <article class="plaque rv d2"><div class="ic"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#FFD27A" stroke-width="2.4" stroke-linejoin="round"><path d="M3 12l5-4 5 4 5-4 5 4 5-4 3 2"/><path d="M12 26a5 5 0 0 1 10 0" stroke="#FF8A1F"/><path d="M9 26a8 8 0 0 1 16 0" stroke="#FF8A1F" opacity=".5"/></svg></div>
-      <span class="n">03</span><h3>Steel rain shelters</h3><p>Long stretches of the path run under galvanised iron sheds. A grounded steel roof shields satellites from below and wristbands from above.</p></article>
-    <article class="plaque rv d3"><div class="ic"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#FFD27A" stroke-width="2.4"><rect x="10" y="4" width="14" height="26" rx="3"/><circle cx="17" cy="24" r="1.6" fill="#FF6B6B" stroke="none"/><path d="M24 16h6M30 13v6"/></svg></div>
-      <span class="n">04</span><h3>No phones near the sanctum</h3><p>Phones go into cloakrooms before the inner shrine. A found child cannot be reunited by calling a parent whose phone is in a locker.</p></article>
-  </div>
-</div></section>
-
-<!-- ============================================================ STORY STRIP: one night in six frames -->
-<section class="sand" id="story"><div class="wrap">
-  <div class="section-head"><div><span class="eyebrow rv">One night, six frames</span><h2 class="rv">What happens when Mini lets go of a hand.</h2></div>
-  <p class="rv d1">A story told the way the design would play out. Mini is six, made up, and walking with her grandmother. The numbers under each frame come from the model, and they say when they are simulated. <a href="story.html">Read the whole story →</a></p></div>
-  <ol class="strip">
-    <li class="frame6 rv">
-      <svg viewBox="0 0 320 210" role="img" aria-label="At the Banganga gate a grandmother ties a red wristband on a small girl's wrist and clips a tag to her own bag.">
-        <rect width="320" height="210" rx="18" fill="url(#skyS)"/>
-        <g fill="#FFF3DC" opacity=".8"><circle cx="30" cy="22" r="1.2"/><circle cx="90" cy="40" r="1"/><circle cx="250" cy="18" r="1.3"/><circle cx="290" cy="50" r="1"/><circle cx="180" cy="28" r="1"/></g>
-        <path d="M70 170 V78 Q160 22 250 78 V170" fill="none" stroke="#FFB627" stroke-width="9" stroke-linecap="round"/>
-        <path d="M70 92 Q160 40 250 92" fill="none" stroke="#D7263D" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/>
-        <text x="160" y="104" text-anchor="middle" class="sfont">BANGANGA · REGISTRATION</text>
-        <rect x="0" y="170" width="320" height="40" fill="#3A0E1F"/>
-        <g transform="translate(140 126)" fill="#FFE3B0"><circle r="12"/><path d="M-14 16 Q0 8 14 16 L20 46 L-20 46Z"/><rect x="18" y="26" width="9" height="7" rx="2" fill="#FFB627"/></g>
-        <g transform="translate(184 140)" fill="#FFF3DC"><circle r="9"/><path d="M-10 12 Q0 6 10 12 L13 32 L-13 32Z"/></g>
-        <path d="M164 156 L174 160" stroke="#FFE3B0" stroke-width="5" stroke-linecap="round"/>
-        <rect class="tie" x="170" y="155" width="9" height="6" rx="2" fill="#D7263D"/>
-        <circle cx="175" cy="158" r="13" fill="none" stroke="#FFB627" stroke-width="1.4" class="pulse"/>
-      </svg>
-      <span class="when">9:02 pm · Banganga</span><h3>A thread is tied</h3>
-      <p>Dadi ties a soft red band on Mini's wrist and clips a small tag to her own bag. A pad at the counter hears the band once and tells the control room the two belong together.</p>
-    </li>
-    <li class="frame6 rv d1">
-      <svg viewBox="0 0 320 210" role="img" aria-label="At the Adhkuwari junction the path forks. The girl drifts with the crowd up the left branch while her grandmother takes the right.">
-        <rect width="320" height="210" rx="18" fill="url(#skyS)"/>
-        <path d="M160 210 L160 128 L60 40 M160 128 L270 46" fill="none" stroke="#5A1A2A" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M160 210 L160 128 L60 40 M160 128 L270 46" fill="none" stroke="#FF8A1F" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round" class="march"/>
-        <g fill="#B89C90" opacity=".75"><circle cx="150" cy="180" r="4"/><circle cx="170" cy="168" r="4"/><circle cx="156" cy="150" r="4"/><circle cx="120" cy="96" r="4"/><circle cx="95" cy="72" r="4"/><circle cx="205" cy="94" r="4"/><circle cx="232" cy="74" r="4"/><circle cx="178" cy="140" r="4"/></g>
-        <circle class="kid" cx="108" cy="84" r="6.5" fill="#D7263D"/>
-        <circle class="gran" cx="218" cy="86" r="7.5" fill="#FFF3DC"/>
-        <rect x="18" y="140" width="98" height="40" rx="6" fill="#2A0F1A" stroke="#FFB627"/>
-        <text x="67" y="157" text-anchor="middle" class="sfont">← SANJICHHAT</text><text x="67" y="172" text-anchor="middle" class="sfont">HIMKOTI →</text>
-      </svg>
-      <span class="when">9:41 pm · Adhkuwari</span><h3>The path forks</h3>
-      <p>In the crush at the junction, Mini follows a family that looks like hers up one track. Dadi goes up the other. Within a minute there is a hill between them.</p>
-    </li>
-    <li class="frame6 rv d2">
-      <svg viewBox="0 0 320 210" role="img" aria-label="Under a corrugated steel shelter a small pole hears the girl's wristband and its Bluetooth rings spread out.">
-        <rect width="320" height="210" rx="18" fill="url(#skyS)"/>
-        <path d="M10 64 L35 50 L60 64 L85 50 L110 64 L135 50 L160 64 L185 50 L210 64 L235 50 L260 64 L285 50 L310 64" fill="none" stroke="#D9C5B8" stroke-width="5" stroke-linejoin="round"/>
-        <path d="M160 64 V30" stroke="#FFF3DC" stroke-width="3"/><circle cx="160" cy="27" r="4" fill="#FF8A1F"/>
-        <rect x="146" y="72" width="28" height="24" rx="4" fill="#FFF3DC"/><circle cx="160" cy="84" r="3" fill="#D7263D"/>
-        <g transform="translate(110 150)"><circle class="wave b" r="60" style="transform-origin:0 0"/><circle class="wave b" r="60" style="transform-origin:0 0;animation-delay:.9s"/><circle class="wave b" r="60" style="transform-origin:0 0;animation-delay:1.8s"/></g>
-        <g transform="translate(110 150)" fill="#FFE3B0"><circle r="8"/><path d="M-9 11 Q0 6 9 11 L12 40 L-12 40Z"/><rect x="9" y="20" width="7" height="5" rx="1.5" fill="#D7263D"/></g>
-        <rect x="186" y="124" width="116" height="44" rx="10" fill="#2A0F1A" stroke="rgba(255,182,39,.5)"/>
-        <text x="244" y="142" text-anchor="middle" class="sfont">POLE 131 HEARD</text><text x="244" y="158" text-anchor="middle" class="sfont" style="fill:#8DF0C8">"ARRIVED" · ONCE</text>
-      </svg>
-      <span class="when">9:42 pm · Sanjichhat shelter</span><h3>A pole hears her</h3>
-      <p>Her band calls out every 0.8 s in a secret word that changes every 15 minutes. The pole under the tin roof cannot read it, but writes it down once and passes it up the hill by LoRa radio.</p>
-    </li>
-    <li class="frame6 rv">
-      <svg viewBox="0 0 320 210" role="img" aria-label="In the control room a screen shows the route with two dots on different branches and a red separation banner.">
-        <rect width="320" height="210" rx="18" fill="#12061A"/>
-        <rect x="28" y="22" width="264" height="150" rx="10" fill="#1E0A1E" stroke="#7A1F22" stroke-width="2"/>
-        <path d="M48 150 C 90 120, 120 112, 150 108 L170 104 C 200 60, 240 62, 270 70 M170 104 C 205 118, 240 116, 270 70" fill="none" stroke="#FF8A1F" stroke-width="2.4" opacity=".8"/>
-        <circle cx="214" cy="68" r="6" fill="#D7263D" class="blink"/><circle cx="222" cy="114" r="6" fill="#FFF3DC"/>
-        <path d="M214 68 L222 114" stroke="#FFB627" stroke-dasharray="3 4"/>
-        <rect x="40" y="32" width="150" height="24" rx="5" fill="#D7263D" class="blink"/>
-        <text x="115" y="48" text-anchor="middle" class="sfont" style="fill:#FFF3DC">SEPARATION · FAMILY 0421</text>
-        <rect x="120" y="172" width="80" height="16" fill="#3A2028"/><rect x="90" y="186" width="140" height="8" rx="4" fill="#3A2028"/>
-      </svg>
-      <span class="when">151 s later · control room</span><h3>The map notices</h3>
-      <p>The server measures distance along the path, not as the crow flies. When band and tag are more than 200 m apart for 30 s, it raises a separation: a median 151 s after they part (simulated).</p>
-    </li>
-    <li class="frame6 rv d1">
-      <svg viewBox="0 0 320 210" role="img" aria-label="A guard with a handheld radio walks toward the pole where the girl was last heard while the grandmother's tag shows her last pole.">
-        <rect width="320" height="210" rx="18" fill="url(#skyS)"/>
-        <g transform="translate(96 108)" fill="#FFF3DC"><path d="M-14 -16 h28 l-4 -8 h-20Z" fill="#7A1F22"/><circle r="12"/><path d="M-16 16 Q0 8 16 16 L22 70 L-22 70Z" fill="#3A5A8A"/><rect x="18" y="20" width="12" height="20" rx="3" fill="#2A0F1A" stroke="#FFB627"/></g>
-        <g class="walk"><path d="M136 124 h60" stroke="#FFB627" stroke-width="3" stroke-dasharray="4 6" stroke-linecap="round"/><path d="M196 116 l12 8 -12 8" fill="none" stroke="#FFB627" stroke-width="3" stroke-linecap="round"/></g>
-        <rect x="216" y="70" width="88" height="54" rx="10" fill="#2A0F1A" stroke="rgba(255,182,39,.5)"/>
-        <text x="260" y="92" text-anchor="middle" class="sfont">GO TO</text><text x="260" y="112" text-anchor="middle" class="sfont" style="fill:#FFB627;font-size:15px">POLE 131</text>
-        <g transform="translate(262 168)"><circle r="10" fill="#FFB627"/><path d="M-18 -6 q -5 6 0 12 M18 -6 q 5 6 0 12 M-24 -10 q -8 10 0 20 M24 -10 q 8 10 0 20" fill="none" stroke="#FFE3B0" stroke-width="2" class="buzz"/></g>
-      </svg>
-      <span class="when">a few seconds after · on the path</span><h3>Help is sent</h3>
-      <p>Guards are given the pole where Mini was last heard, a median 46 m from where she is (simulated). The poles near her also call her band to buzz: right after the band calls out, a pole answers and writes the signed command, a median 1.6 s after the server decides (simulated).</p>
-    </li>
-    <li class="frame6 rv d2">
-      <svg viewBox="0 0 320 210" role="img" aria-label="Under a lit pole the grandmother and the girl hold each other, with a diya glowing beside them.">
-        <rect width="320" height="210" rx="18" fill="url(#skyS)"/>
-        <circle cx="160" cy="96" r="90" fill="url(#haloG)" opacity=".55"/>
-        <path d="M250 180 V60" stroke="#C9A89A" stroke-width="4"/><circle cx="250" cy="56" r="7" fill="#FFB627" class="blink"/>
-        <g transform="translate(140 104)" fill="#FFF3DC"><circle r="13"/><path d="M-15 17 Q0 9 15 17 L22 76 L-22 76Z"/></g>
-        <g transform="translate(176 126)" fill="#FFE3B0"><circle r="9"/><path d="M-10 12 Q0 6 10 12 L13 54 L-13 54Z"/><rect x="-16" y="22" width="7" height="5" rx="1.5" fill="#D7263D"/></g>
-        <path d="M156 132 Q166 140 170 136" stroke="#FFF3DC" stroke-width="5" fill="none" stroke-linecap="round"/>
-        <g transform="translate(70 172)"><path d="M-14 0 Q0 12 14 0Z" fill="#C2602A"/><path d="M0 -16 C 5 -9 5 -4 0 0 C -5 -4 -5 -9 0 -16Z" fill="url(#flameg)" class="flick"/></g>
-        <rect y="180" width="320" height="30" fill="#3A0E1F"/>
-      </svg>
-      <span class="when">minutes, not hours · pole 131</span><h3>Together again</h3>
-      <p>A guard finds Mini under the lit pole. Nobody needed a phone, a network in the valley, or a stranger's help. And no one listening along the path could tell it was her.</p>
-    </li>
-  </ol>
-  <p class="rv strip-note">An illustration of the design, not a record of a real event. Nothing has been built yet; the times are the model's.</p>
-</div></section>
-
-<!-- ============================================================ LIVE ROUTE -->
-<div class="garland on-night" aria-hidden="true"></div>
-<section class="night" id="route"><div class="wrap">
-  <div class="section-head"><div><span class="eyebrow rv">The route, from Banganga to Bhairon Ghati</span><h2 class="rv">Every pole a lamp on the path.</h2></div>
-  <p class="rv d1">Two tracks from the base, a junction at Adhkuwari, two tracks again, then the Bhawan. Watch wristbands flow up the thread, poles light as they pass, and a parent and child take different branches.</p></div>
-  <div class="routebox">
+  <figure class="hero-map">
+    <div class="routebox">
     <div class="routecard rv">
       <svg class="route" id="routeSvg" viewBox="0 0 1200 360" role="img" aria-label="The model route as a glowing thread: two tracks from Banganga meet at Adhkuwari, split into the Himkoti and Sanjichhat tracks, meet at the Bhawan and climb to Bhairon Ghati. Wristbands flow along it and poles light up as they pass.">
         <defs>
-          <linearGradient id="thread" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D7263D"/><stop offset=".5" stop-color="#FF8A1F"/><stop offset="1" stop-color="#FFB627"/></linearGradient>
+          <linearGradient id="thread" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B5121B"/><stop offset=".5" stop-color="#D99A1E"/><stop offset="1" stop-color="#E3AC3B"/></linearGradient>
           <filter id="blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
           <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
         </defs>
+        <g class="contours">
+        <path class="contour" d="M975 120 L975 122 L974 124 L970 126 L966 128 L963 129 L960 130 L958 131 L957 133 L956 135 L954 136 L951 137 L948 137 L944 137 L941 137 L938 138 L936 138 L933 139 L930 140 L927 140 L924 140 L920 140 L917 141 L912 141 L907 142 L903 142 L899 141 L896 139 L896 136 L896 133 L898 131 L898 128 L898 127 L898 125 L898 123 L899 122 L900 120 L900 119 L899 117 L898 115 L896 113 L894 111 L895 108 L896 107 L899 106 L903 105 L906 104 L908 102 L910 100 L912 98 L915 97 L919 96 L923 96 L926 97 L930 97 L933 98 L937 98 L940 99 L943 101 L944 103 L945 105 L946 107 L947 108 L950 109 L954 109 L958 109 L963 109 L967 110 L969 112 L971 114 L973 116 L974 118 L975 120Z"/>
+        <path class="contour" d="M1039 120 L1035 125 L1026 130 L1016 133 L1006 136 L1000 138 L996 141 L994 145 L992 149 L988 153 L982 155 L975 157 L969 158 L963 159 L957 162 L951 165 L945 167 L937 168 L930 168 L923 167 L915 167 L907 168 L898 170 L887 172 L876 173 L867 171 L861 167 L858 161 L857 154 L858 149 L858 143 L858 139 L858 135 L860 131 L862 127 L864 123 L865 120 L861 117 L855 113 L848 108 L843 102 L842 97 L845 92 L851 89 L859 86 L865 83 L870 80 L876 76 L882 73 L889 70 L897 69 L906 70 L914 70 L922 70 L930 69 L938 69 L946 70 L952 73 L957 78 L960 83 L963 88 L966 91 L972 91 L981 91 L991 91 L1000 92 L1009 94 L1016 97 L1022 101 L1028 105 L1034 110 L1038 115 L1039 120Z"/>
+        <path class="contour major" d="M1098 120 L1085 128 L1068 134 L1053 139 L1041 143 L1035 148 L1032 153 L1028 159 L1023 164 L1015 168 L1007 172 L999 176 L992 181 L985 187 L977 192 L966 197 L954 198 L942 198 L930 196 L918 195 L906 197 L892 200 L876 203 L860 204 L846 202 L836 196 L830 188 L826 179 L823 171 L821 163 L819 156 L819 149 L823 142 L828 135 L832 130 L832 125 L825 120 L813 114 L800 107 L789 99 L785 90 L788 83 L796 76 L805 70 L814 65 L822 59 L832 54 L842 49 L855 47 L870 47 L883 48 L896 48 L907 47 L918 44 L930 42 L942 41 L953 45 L963 51 L970 58 L976 65 L983 68 L992 70 L1005 70 L1019 70 L1032 72 L1044 75 L1055 79 L1066 84 L1079 89 L1091 96 L1100 103 L1103 111 L1098 120Z"/>
+        <path class="contour" d="M1143 120 L1122 130 L1102 137 L1087 144 L1078 150 L1071 157 L1065 164 L1057 170 L1048 176 L1039 182 L1033 189 L1027 199 L1022 210 L1013 220 L999 227 L982 230 L964 229 L946 227 L930 225 L914 227 L896 230 L876 234 L856 235 L838 231 L824 224 L813 215 L804 205 L796 196 L788 187 L782 178 L782 168 L786 158 L794 148 L800 140 L799 133 L790 127 L772 120 L752 111 L736 101 L728 89 L729 79 L735 69 L744 59 L753 50 L764 41 L777 33 L794 28 L815 27 L836 28 L856 30 L872 30 L886 28 L900 22 L914 17 L930 15 L946 17 L960 24 L972 31 L983 38 L995 41 L1009 42 L1026 43 L1042 44 L1058 48 L1072 53 L1087 58 L1103 63 L1123 69 L1143 76 L1159 85 L1165 97 L1159 109 L1143 120Z"/>
+        <path class="contour" d="M1176 120 L1154 131 L1137 141 L1125 150 L1115 158 L1105 166 L1092 173 L1081 180 L1072 188 L1069 198 L1068 213 L1066 230 L1058 245 L1043 257 L1021 262 L997 262 L973 259 L951 258 L930 259 L908 262 L885 265 L862 264 L841 259 L823 250 L807 240 L793 231 L777 223 L763 215 L751 205 L747 192 L751 178 L760 165 L767 154 L765 145 L752 138 L731 130 L706 120 L686 108 L674 94 L671 81 L674 67 L679 54 L686 40 L696 27 L712 17 L736 11 L766 9 L796 12 L823 15 L844 16 L861 12 L876 5 L892 -3 L910 -7 L930 -7 L949 -3 L966 3 L983 7 L1001 9 L1021 9 L1042 10 L1062 13 L1079 19 L1095 27 L1111 34 L1132 40 L1158 46 L1186 53 L1208 63 L1219 76 L1215 92 L1199 107 L1176 120Z"/>
+        <path class="contour major" d="M1207 120 L1191 133 L1177 145 L1164 155 L1148 165 L1130 173 L1114 180 L1106 190 L1106 204 L1112 223 L1115 245 L1111 266 L1095 282 L1071 291 L1041 293 L1012 292 L984 292 L957 294 L930 296 L903 296 L876 292 L853 283 L832 273 L812 263 L792 255 L770 249 L747 243 L729 234 L719 220 L719 203 L726 187 L731 173 L727 162 L712 153 L687 144 L660 133 L638 120 L624 105 L618 89 L615 72 L613 55 L614 37 L622 19 L641 5 L671 -3 L710 -5 L750 -1 L785 3 L811 4 L830 -1 L847 -9 L865 -18 L885 -24 L907 -27 L930 -25 L952 -24 L975 -25 L1000 -27 L1026 -29 L1053 -29 L1076 -23 L1096 -14 L1112 -3 L1131 7 L1155 13 L1185 19 L1218 26 L1246 37 L1261 52 L1261 70 L1247 88 L1226 105 L1207 120Z"/>
+        <path class="contour" d="M1246 120 L1234 135 L1218 149 L1196 160 L1171 170 L1152 178 L1143 190 L1147 206 L1158 228 L1168 255 L1168 280 L1154 301 L1128 314 L1096 321 L1061 324 L1028 327 L996 330 L963 332 L930 329 L899 320 L872 306 L848 293 L826 282 L801 277 L772 274 L743 271 L717 264 L700 250 L694 232 L694 213 L694 197 L685 185 L666 174 L640 164 L613 152 L592 137 L579 120 L570 102 L561 83 L552 63 L545 41 L547 19 L565 1 L601 -10 L647 -14 L696 -12 L739 -9 L772 -8 L795 -13 L814 -21 L833 -30 L856 -37 L880 -41 L905 -44 L930 -48 L957 -56 L988 -65 L1021 -72 L1054 -72 L1083 -65 L1106 -52 L1125 -38 L1145 -25 L1172 -17 L1205 -10 L1241 -3 L1271 9 L1290 25 L1293 45 L1284 66 L1270 86 L1257 104 L1246 120Z"/>
+        <path class="contour" d="M1293 120 L1277 137 L1250 152 L1220 164 L1195 175 L1186 187 L1192 206 L1209 230 L1224 259 L1228 288 L1216 313 L1191 330 L1157 343 L1121 352 L1085 360 L1047 367 L1007 368 L967 362 L930 348 L898 329 L870 311 L845 299 L817 295 L784 297 L749 297 L716 292 L692 280 L677 263 L668 244 L658 228 L641 214 L616 203 L588 190 L564 176 L547 158 L537 139 L527 120 L514 99 L496 77 L480 52 L476 27 L492 5 L529 -11 L582 -18 L637 -19 L686 -18 L724 -19 L751 -24 L775 -32 L798 -40 L823 -47 L849 -52 L874 -58 L901 -69 L930 -85 L964 -102 L1003 -115 L1043 -119 L1079 -111 L1108 -96 L1132 -78 L1156 -62 L1184 -51 L1219 -43 L1255 -34 L1285 -21 L1304 -2 L1310 20 L1307 42 L1303 63 L1301 83 L1299 102 L1293 120Z"/>
+        <path class="contour major" d="M1336 120 L1309 139 L1275 154 L1248 168 L1238 183 L1246 203 L1265 229 L1282 259 L1288 290 L1278 317 L1254 339 L1223 357 L1189 373 L1151 388 L1110 400 L1064 403 L1016 395 L970 376 L930 352 L898 330 L869 316 L838 313 L803 317 L765 320 L728 318 L696 309 L672 294 L651 278 L628 263 L598 251 L565 239 L534 224 L512 206 L500 185 L495 163 L488 142 L472 120 L448 96 L424 70 L414 42 L426 16 L463 -3 L516 -15 L574 -21 L626 -24 L667 -29 L699 -36 L728 -44 L756 -50 L786 -54 L815 -59 L840 -69 L866 -86 L894 -111 L930 -137 L973 -157 L1019 -165 L1062 -159 L1099 -143 L1130 -123 L1160 -105 L1192 -92 L1228 -81 L1262 -68 L1290 -51 L1306 -29 L1314 -5 L1317 18 L1324 39 L1335 59 L1346 79 L1349 99 L1336 120Z"/>
+        <path class="contour" d="M358 300 L359 303 L359 306 L357 309 L353 311 L349 313 L345 315 L342 317 L339 319 L337 321 L333 322 L329 323 L325 324 L321 325 L318 327 L315 331 L311 335 L306 339 L300 341 L294 342 L287 340 L282 338 L277 335 L273 332 L269 330 L266 327 L264 324 L263 321 L263 317 L263 315 L261 313 L257 311 L252 310 L246 308 L242 306 L241 303 L242 300 L244 297 L245 295 L245 292 L244 289 L244 285 L244 282 L247 279 L251 277 L255 274 L259 272 L262 270 L267 267 L272 266 L278 266 L284 267 L291 270 L296 273 L300 275 L304 276 L308 276 L312 275 L317 273 L322 273 L327 273 L333 273 L339 274 L345 274 L352 275 L358 277 L362 280 L362 284 L361 287 L358 291 L357 294 L357 297 L358 300Z"/>
+        <path class="contour" d="M419 300 L418 306 L414 311 L408 316 L402 321 L398 326 L395 331 L393 337 L388 342 L381 346 L371 348 L361 350 L353 352 L346 356 L340 363 L334 371 L325 379 L313 384 L300 386 L287 384 L275 381 L264 377 L253 372 L244 368 L237 362 L233 354 L231 346 L232 339 L231 333 L227 329 L218 327 L205 325 L192 322 L182 318 L176 312 L175 306 L176 300 L176 294 L174 287 L173 281 L173 274 L177 268 L184 262 L193 258 L202 253 L209 248 L215 243 L222 237 L231 232 L243 231 L257 233 L271 238 L282 243 L292 247 L300 248 L308 247 L317 245 L327 244 L337 243 L347 243 L359 242 L372 241 L388 241 L404 241 L418 244 L426 250 L429 258 L426 267 L421 275 L417 282 L416 288 L418 294 L419 300Z"/>
+        <path class="contour major" d="M471 300 L464 308 L456 316 L451 323 L451 331 L453 340 L454 350 L451 360 L441 367 L426 371 L410 374 L396 378 L386 384 L377 394 L368 405 L355 416 L338 423 L319 425 L300 424 L281 422 L263 418 L246 415 L230 409 L217 400 L210 389 L207 375 L207 363 L206 353 L199 348 L185 346 L165 344 L145 341 L128 335 L116 328 L110 319 L105 310 L100 300 L94 290 L91 279 L93 269 L102 259 L117 252 L133 245 L147 239 L156 232 L164 223 L172 213 L183 206 L200 202 L220 204 L241 208 L259 213 L274 216 L287 216 L300 215 L314 213 L328 212 L342 212 L357 212 L374 210 L395 207 L420 203 L446 202 L468 205 L483 213 L489 225 L487 239 L481 252 L477 264 L475 273 L475 283 L475 291 L471 300Z"/>
+        <path class="contour" d="M506 300 L497 310 L496 319 L502 331 L512 344 L521 358 L521 372 L511 383 L492 391 L472 397 L454 403 L439 412 L427 424 L413 438 L396 449 L374 456 L350 459 L325 459 L300 458 L276 458 L251 457 L228 452 L209 442 L196 426 L190 408 L188 390 L185 378 L175 371 L156 368 L131 367 L105 364 L82 357 L64 349 L50 338 L36 326 L21 314 L8 300 L1 285 L4 271 L20 258 L44 247 L69 239 L89 231 L102 222 L110 210 L119 198 L133 187 L153 181 L178 180 L203 182 L225 184 L245 184 L263 181 L281 178 L300 176 L319 177 L338 179 L357 180 L379 177 L407 171 L439 163 L474 159 L505 162 L527 171 L538 187 L540 205 L537 223 L534 238 L533 252 L532 265 L527 277 L518 289 L506 300Z"/>
+        <path class="contour" d="M671 60 L674 63 L675 65 L672 68 L668 70 L663 71 L659 73 L655 74 L653 75 L650 77 L647 78 L644 79 L640 80 L636 80 L633 80 L630 81 L627 82 L624 83 L620 83 L616 83 L613 82 L610 80 L607 80 L603 81 L598 82 L592 83 L587 82 L582 81 L579 79 L577 77 L576 74 L575 72 L574 69 L575 67 L577 64 L580 62 L584 60 L587 58 L589 57 L588 55 L586 53 L584 51 L583 48 L584 46 L586 44 L589 42 L591 41 L594 39 L597 37 L600 35 L603 34 L608 34 L612 34 L616 34 L620 34 L624 34 L628 33 L633 33 L637 34 L640 36 L641 39 L642 42 L643 45 L644 47 L646 48 L648 49 L651 50 L654 51 L656 53 L659 54 L662 56 L667 58 L671 60Z"/>
+        <path class="contour" d="M748 60 L751 66 L747 73 L738 78 L727 82 L716 85 L708 89 L701 92 L695 95 L687 98 L678 99 L670 100 L662 102 L656 104 L651 108 L645 112 L637 116 L629 117 L620 116 L612 113 L604 111 L596 111 L587 112 L576 114 L564 115 L552 115 L543 112 L535 108 L529 103 L524 98 L519 93 L516 88 L515 82 L520 75 L528 69 L537 64 L545 60 L548 56 L547 53 L541 48 L536 43 L532 37 L532 31 L535 26 L539 22 L543 17 L548 11 L553 6 L561 2 L571 0 L581 0 L592 1 L602 3 L611 3 L620 1 L629 -1 L639 -2 L649 -0 L656 4 L662 10 L665 16 L669 21 L673 24 L679 27 L685 29 L690 32 L695 36 L700 39 L706 42 L716 46 L727 49 L739 54 L748 60Z"/>
+        <path class="contour major" d="M825 60 L821 70 L810 79 L795 87 L781 93 L769 99 L757 105 L744 109 L730 112 L715 114 L702 115 L692 118 L685 123 L679 131 L672 140 L662 148 L648 151 L634 151 L620 149 L607 146 L593 146 L579 147 L562 149 L546 150 L530 149 L516 144 L504 138 L494 131 L483 125 L472 119 L463 111 L460 102 L465 92 L476 82 L490 73 L502 66 L506 60 L503 54 L496 48 L487 40 L481 31 L480 23 L481 15 L483 6 L486 -4 L489 -14 L497 -23 L509 -30 L525 -33 L544 -32 L563 -29 L579 -27 L593 -26 L606 -28 L620 -32 L634 -33 L649 -32 L661 -27 L672 -20 L680 -13 L689 -8 L699 -4 L709 -0 L719 4 L727 9 L733 15 L739 21 L749 26 L764 30 L784 35 L804 42 L819 50 L825 60Z"/>
+        </g>
         <g id="glows"></g>
         <path id="tA" class="track" d="M50 320 C 210 235, 330 200, 520 185"/>
         <path id="tB" class="track" d="M50 320 C 250 338, 400 285, 520 185"/>
@@ -678,23 +719,143 @@ section.sosnight figcaption{color:#C3A79B}
         <path id="tE" class="track" d="M885 122 L 955 110 C 1015 86, 1085 52, 1150 26"/>
         <g id="poles"></g><g id="rings"></g><g id="bands"></g>
         <circle id="parent" class="parent" r="6.5"/><circle id="child" class="child" r="6"/>
-        <g id="sepCall" opacity="0"><circle id="sepRing" class="ring" r="10"/><text id="sepText" class="callout">SEPARATION · 200 m+</text></g>
-        <text x="50" y="350">BANGANGA · 762 m</text><text x="500" y="222">ADHKUWARI</text><text x="690" y="76">SANJICHHAT</text>
-        <text x="680" y="222">HIMKOTI · EV TRACK</text><text x="872" y="156">BHAWAN</text><text x="1150" y="18" text-anchor="end">BHAIRON GHATI · 2,017 m</text>
+        <g id="sepCall" opacity="0"><circle id="sepRing" class="ring" r="10"/><text id="sepText" class="callout">Separated: 200 m along the path</text></g>
+        <text x="50" y="350">Banganga, 762 m</text><text x="500" y="222">Adhkuwari</text><text x="690" y="76">Sanjichhat</text>
+        <text x="680" y="222">Himkoti, vehicle track</text><text x="872" y="156">Bhawan</text><text x="1150" y="18" text-anchor="end">Bhairon Ghati, 2,017 m</text>
       </svg>
     </div>
     <aside class="hud rv d1" aria-label="Illustration of the control room's event log">
-      <header><span>Control room</span><b>Illustration</b></header>
+      <header><span>Control room</span><b>Animation</b></header>
       <div class="kpis"><div class="kpi"><span>Bands</span><b id="kBands">0</b></div><div class="kpi"><span>Uplinks</span><b id="kUp">0</b></div><div class="kpi"><span>Alerts</span><b id="kAl">0</b></div></div>
       <ol id="log"></ol>
       <p class="foot">An animation of the design, not live data. The simulated walk further down is real model output.</p>
     </aside>
   </div>
+    <figcaption>The model route from Banganga to Bhairon Ghati. Wristbands move up the path, each pole lights when it hears one, and a parent and child take different tracks at Adhkuwari. An animation of the design, not live data.</figcaption>
+  </figure>
+  <dl class="keyline">
+    <div><dt>Modelled route</dt><dd>22.5 km</dd></div>
+    <div><dt>Listening poles</dt><dd>255</dd></div>
+    <div><dt>Signed frame</dt><dd>15 bytes</dd></div>
+    <div><dt>Audited claims settled</dt><dd>34 of 42</dd></div>
+    <div><dt>Status</dt><dd class="status">Design study: nothing built or measured yet</dd></div>
+  </dl>
+</div></header>
+
+<!-- ============================================================ PROBLEM -->
+<section class="cream" id="problem"><div class="wrap">
+  <div class="section-head"><div><h2 class="rv">Four ordinary facts defeat every tracker you can buy.</h2></div>
+  <p class="rv d1">A crowded, forked mountain path under steel roofs, where phones are left behind before the sanctum. Each fact alone breaks a familiar tool.</p></div>
+  <div class="plaques">
+    <article class="plaque rv"><div class="ic"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#EBC77A" stroke-width="2.4" stroke-linecap="round"><path d="M8 26v-4M14 26v-9M20 26v-13M26 26v-17" opacity=".7"/><path d="M5 5l24 24" stroke="#E0584F"/></svg></div>
+      <h3>No usable network</h3><p>Cellular coverage congests on festival days and hides behind ridges. Consumer Bluetooth tags need a stranger's phone and its data connection to report anything.</p></article>
+    <article class="plaque rv d1"><div class="ic"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#EBC77A" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="8" width="5" height="20" rx="1"/><rect x="25" y="8" width="5" height="20" rx="1"/><path d="M11 18h12" stroke-dasharray="2 3"/></svg></div>
+      <h3>Cards see only gates</h3><p>The registration card is an RFID card read at gates. A passive card answers only within a few metres of its reader; between gates, kilometres apart, it says nothing.</p></article>
+    <article class="plaque rv d2"><div class="ic"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#EBC77A" stroke-width="2.4" stroke-linejoin="round"><path d="M3 12l5-4 5 4 5-4 5 4 5-4 3 2"/><path d="M12 26a5 5 0 0 1 10 0" stroke="#D99A1E"/><path d="M9 26a8 8 0 0 1 16 0" stroke="#D99A1E" opacity=".5"/></svg></div>
+      <h3>Steel rain shelters</h3><p>Long stretches of the path run under galvanised iron sheds. A grounded steel roof shields satellites from below and wristbands from above.</p></article>
+    <article class="plaque rv d3"><div class="ic"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#EBC77A" stroke-width="2.4"><rect x="10" y="4" width="14" height="26" rx="3"/><circle cx="17" cy="24" r="1.6" fill="#E0584F" stroke="none"/><path d="M24 16h6M30 13v6"/></svg></div>
+      <h3>No phones near the sanctum</h3><p>Phones go into cloakrooms before the inner shrine. A found child cannot be reunited by calling a parent whose phone is in a locker.</p></article>
+  </div>
 </div></section>
 
+<!-- ============================================================ STORY STRIP: one night in six frames -->
+<section class="sand" id="story"><div class="wrap">
+  <div class="section-head"><div><h2 class="rv">What happens when Mini lets go of a hand.</h2></div>
+  <p class="rv d1">A story told the way the design would play out. Mini is six, made up, and walking with her grandmother. The numbers under each frame come from the model, and they say when they are simulated. <a href="story.html">Read the whole story</a></p></div>
+  <ol class="strip">
+    <li class="frame6 rv">
+      <svg viewBox="0 0 320 210" role="img" aria-label="At the Banganga gate a grandmother ties a red wristband on a small girl's wrist and clips a tag to her own bag.">
+        <rect width="320" height="210" rx="18" fill="url(#skyS)"/>
+        <g fill="#F4F5F1" opacity=".8"><circle cx="30" cy="22" r="1.2"/><circle cx="90" cy="40" r="1"/><circle cx="250" cy="18" r="1.3"/><circle cx="290" cy="50" r="1"/><circle cx="180" cy="28" r="1"/></g>
+        <path d="M70 170 V78 Q160 22 250 78 V170" fill="none" stroke="#E3AC3B" stroke-width="9" stroke-linecap="round"/>
+        <path d="M70 92 Q160 40 250 92" fill="none" stroke="#B5121B" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/>
+        <text x="160" y="104" text-anchor="middle" class="sfont">BANGANGA · REGISTRATION</text>
+        <rect x="0" y="170" width="320" height="40" fill="#1E2A36"/>
+        <g transform="translate(140 126)" fill="#EFE2C4"><circle r="12"/><path d="M-14 16 Q0 8 14 16 L20 46 L-20 46Z"/><rect x="18" y="26" width="9" height="7" rx="2" fill="#E3AC3B"/></g>
+        <g transform="translate(184 140)" fill="#F4F5F1"><circle r="9"/><path d="M-10 12 Q0 6 10 12 L13 32 L-13 32Z"/></g>
+        <path d="M164 156 L174 160" stroke="#EFE2C4" stroke-width="5" stroke-linecap="round"/>
+        <rect class="tie" x="170" y="155" width="9" height="6" rx="2" fill="#B5121B"/>
+        <circle cx="175" cy="158" r="13" fill="none" stroke="#E3AC3B" stroke-width="1.4" class="pulse"/>
+      </svg>
+      <span class="when">9:02 pm · Banganga</span><h3>A thread is tied</h3>
+      <p>Dadi ties a soft red band on Mini's wrist and clips a small tag to her own bag. A pad at the counter hears the band once and tells the control room the two belong together.</p>
+    </li>
+    <li class="frame6 rv d1">
+      <svg viewBox="0 0 320 210" role="img" aria-label="At the Adhkuwari junction the path forks. The girl drifts with the crowd up the left branch while her grandmother takes the right.">
+        <rect width="320" height="210" rx="18" fill="url(#skyS)"/>
+        <path d="M160 210 L160 128 L60 40 M160 128 L270 46" fill="none" stroke="#2C3A47" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M160 210 L160 128 L60 40 M160 128 L270 46" fill="none" stroke="#D99A1E" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round" class="march"/>
+        <g fill="#8D99A4" opacity=".75"><circle cx="150" cy="180" r="4"/><circle cx="170" cy="168" r="4"/><circle cx="156" cy="150" r="4"/><circle cx="120" cy="96" r="4"/><circle cx="95" cy="72" r="4"/><circle cx="205" cy="94" r="4"/><circle cx="232" cy="74" r="4"/><circle cx="178" cy="140" r="4"/></g>
+        <circle class="kid" cx="108" cy="84" r="6.5" fill="#B5121B"/>
+        <circle class="gran" cx="218" cy="86" r="7.5" fill="#F4F5F1"/>
+        <rect x="18" y="140" width="98" height="40" rx="6" fill="#17202A" stroke="#E3AC3B"/>
+        <text x="67" y="157" text-anchor="middle" class="sfont">← SANJICHHAT</text><text x="67" y="172" text-anchor="middle" class="sfont">HIMKOTI</text>
+      </svg>
+      <span class="when">9:41 pm · Adhkuwari</span><h3>The path forks</h3>
+      <p>In the crush at the junction, Mini follows a family that looks like hers up one track. Dadi goes up the other. Within a minute there is a hill between them.</p>
+    </li>
+    <li class="frame6 rv d2">
+      <svg viewBox="0 0 320 210" role="img" aria-label="Under a corrugated steel shelter a small pole hears the girl's wristband and its Bluetooth rings spread out.">
+        <rect width="320" height="210" rx="18" fill="url(#skyS)"/>
+        <path d="M10 64 L35 50 L60 64 L85 50 L110 64 L135 50 L160 64 L185 50 L210 64 L235 50 L260 64 L285 50 L310 64" fill="none" stroke="#C5CBD0" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M160 64 V30" stroke="#F4F5F1" stroke-width="3"/><circle cx="160" cy="27" r="4" fill="#D99A1E"/>
+        <rect x="146" y="72" width="28" height="24" rx="4" fill="#F4F5F1"/><circle cx="160" cy="84" r="3" fill="#B5121B"/>
+        <g transform="translate(110 150)"><circle class="wave b" r="60" style="transform-origin:0 0"/><circle class="wave b" r="60" style="transform-origin:0 0;animation-delay:.9s"/><circle class="wave b" r="60" style="transform-origin:0 0;animation-delay:1.8s"/></g>
+        <g transform="translate(110 150)" fill="#EFE2C4"><circle r="8"/><path d="M-9 11 Q0 6 9 11 L12 40 L-12 40Z"/><rect x="9" y="20" width="7" height="5" rx="1.5" fill="#B5121B"/></g>
+        <rect x="186" y="124" width="116" height="44" rx="10" fill="#17202A" stroke="rgba(227,172,59,.5)"/>
+        <text x="244" y="142" text-anchor="middle" class="sfont">POLE 131 HEARD</text><text x="244" y="158" text-anchor="middle" class="sfont" style="fill:#7FC8A9">"ARRIVED" · ONCE</text>
+      </svg>
+      <span class="when">9:42 pm · Sanjichhat shelter</span><h3>A pole hears her</h3>
+      <p>Her band calls out every 0.8 s in a secret word that changes every 15 minutes. The pole under the tin roof cannot read it, but writes it down once and passes it up the hill by LoRa radio.</p>
+    </li>
+    <li class="frame6 rv">
+      <svg viewBox="0 0 320 210" role="img" aria-label="In the control room a screen shows the route with two dots on different branches and a red separation banner.">
+        <rect width="320" height="210" rx="18" fill="#121A23"/>
+        <rect x="28" y="22" width="264" height="150" rx="10" fill="#16202B" stroke="#7C1A1E" stroke-width="2"/>
+        <path d="M48 150 C 90 120, 120 112, 150 108 L170 104 C 200 60, 240 62, 270 70 M170 104 C 205 118, 240 116, 270 70" fill="none" stroke="#D99A1E" stroke-width="2.4" opacity=".8"/>
+        <circle cx="214" cy="68" r="6" fill="#B5121B" class="blink"/><circle cx="222" cy="114" r="6" fill="#F4F5F1"/>
+        <path d="M214 68 L222 114" stroke="#E3AC3B" stroke-dasharray="3 4"/>
+        <rect x="40" y="32" width="150" height="24" rx="5" fill="#B5121B" class="blink"/>
+        <text x="115" y="48" text-anchor="middle" class="sfont" style="fill:#F4F5F1">SEPARATION · FAMILY 0421</text>
+        <rect x="120" y="172" width="80" height="16" fill="#25303C"/><rect x="90" y="186" width="140" height="8" rx="4" fill="#25303C"/>
+      </svg>
+      <span class="when">151 s later · control room</span><h3>The map notices</h3>
+      <p>The server measures distance along the path, not as the crow flies. When band and tag are more than 200 m apart for 30 s, it raises a separation: a median 151 s after they part (simulated).</p>
+    </li>
+    <li class="frame6 rv d1">
+      <svg viewBox="0 0 320 210" role="img" aria-label="A guard with a handheld radio walks toward the pole where the girl was last heard while the grandmother's tag shows her last pole.">
+        <rect width="320" height="210" rx="18" fill="url(#skyS)"/>
+        <g transform="translate(96 108)" fill="#F4F5F1"><path d="M-14 -16 h28 l-4 -8 h-20Z" fill="#7C1A1E"/><circle r="12"/><path d="M-16 16 Q0 8 16 16 L22 70 L-22 70Z" fill="#4A6A8A"/><rect x="18" y="20" width="12" height="20" rx="3" fill="#17202A" stroke="#E3AC3B"/></g>
+        <g class="walk"><path d="M136 124 h60" stroke="#E3AC3B" stroke-width="3" stroke-dasharray="4 6" stroke-linecap="round"/><path d="M196 116 l12 8 -12 8" fill="none" stroke="#E3AC3B" stroke-width="3" stroke-linecap="round"/></g>
+        <rect x="216" y="70" width="88" height="54" rx="10" fill="#17202A" stroke="rgba(227,172,59,.5)"/>
+        <text x="260" y="92" text-anchor="middle" class="sfont">GO TO</text><text x="260" y="112" text-anchor="middle" class="sfont" style="fill:#E3AC3B;font-size:15px">POLE 131</text>
+        <g transform="translate(262 168)"><circle r="10" fill="#E3AC3B"/><path d="M-18 -6 q -5 6 0 12 M18 -6 q 5 6 0 12 M-24 -10 q -8 10 0 20 M24 -10 q 8 10 0 20" fill="none" stroke="#EFE2C4" stroke-width="2" class="buzz"/></g>
+      </svg>
+      <span class="when">a few seconds after · on the path</span><h3>Help is sent</h3>
+      <p>Guards are given the pole where Mini was last heard, a median 46 m from where she is (simulated). The poles near her also call her band to buzz: right after the band calls out, a pole answers and writes the signed command, a median 1.6 s after the server decides (simulated).</p>
+    </li>
+    <li class="frame6 rv d2">
+      <svg viewBox="0 0 320 210" role="img" aria-label="Under a lit pole the grandmother and the girl hold each other, with a diya glowing beside them.">
+        <rect width="320" height="210" rx="18" fill="url(#skyS)"/>
+        <circle cx="160" cy="96" r="90" fill="url(#haloG)" opacity=".55"/>
+        <path d="M250 180 V60" stroke="#A9B2BA" stroke-width="4"/><circle cx="250" cy="56" r="7" fill="#E3AC3B" class="blink"/>
+        <g transform="translate(140 104)" fill="#F4F5F1"><circle r="13"/><path d="M-15 17 Q0 9 15 17 L22 76 L-22 76Z"/></g>
+        <g transform="translate(176 126)" fill="#EFE2C4"><circle r="9"/><path d="M-10 12 Q0 6 10 12 L13 54 L-13 54Z"/><rect x="-16" y="22" width="7" height="5" rx="1.5" fill="#B5121B"/></g>
+        <path d="M156 132 Q166 140 170 136" stroke="#F4F5F1" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <g transform="translate(70 172)"><path d="M-14 0 Q0 12 14 0Z" fill="#C2602A"/><path d="M0 -16 C 5 -9 5 -4 0 0 C -5 -4 -5 -9 0 -16Z" fill="url(#flameg)" class="flick"/></g>
+        <rect y="180" width="320" height="30" fill="#1E2A36"/>
+      </svg>
+      <span class="when">minutes, not hours · pole 131</span><h3>Together again</h3>
+      <p>A guard finds Mini under the lit pole. Nobody needed a phone, a network in the valley, or a stranger's help. And no one listening along the path could tell it was her.</p>
+    </li>
+  </ol>
+  <p class="rv strip-note">An illustration of the design, not a record of a real event. Nothing has been built yet; the times are the model's.</p>
+</div></section>
+
+<!-- ============================================================ LIVE ROUTE -->
 <!-- ============================================================ THE CLIMB: elevation profile from data/poles.csv -->
 <section class="night" id="climb" style="padding-top:30px"><div class="wrap">
-  <div class="section-head"><div><span class="eyebrow rv">The climb, pole by pole</span><h2 class="rv">255 lamps over 1,250 metres of mountain.</h2></div>
+  <div class="section-head"><div><h2 class="rv">255 lamps over 1,250 metres of mountain.</h2></div>
   <p class="rv d1">The model route drawn from its own data file: every pole at its place and height. Two tracks climb to Adhkuwari, two more to the Bhawan, one to Bhairon Ghati. A band climbs the main line and each pole lights as it hears it.</p></div>
   <div class="mtn rv">
     <div class="s3 mtn3d" data-scene="mountain" role="img" aria-label="A three-dimensional model of the route: the thread of the path climbing a dark mountain from Banganga past Adhkuwari to the glowing Bhawan and Bhairon Ghati, with every pole a point of light, pilgrims' bands drifting along it and now and then a red SOS ring rising from a pole."><p class="s3-fallback">The 3D mountain needs WebGL. The profile below shows the same route.</p></div>
@@ -709,7 +870,7 @@ section.sosnight figcaption{color:#C3A79B}
 
 <!-- ============================================================ HOW -->
 <section class="sand" id="how"><div class="wrap">
-  <div class="section-head"><div><span class="eyebrow rv">How it works</span><h2 class="rv">A band that speaks, poles that listen, a server that knows the map.</h2></div>
+  <div class="section-head"><div><h2 class="rv">A band that speaks, poles that listen, a server that knows the map.</h2></div>
   <p class="rv d1">The wristband does not know where it is. It broadcasts, and poles along the shelters say once that it arrived. The control room turns those reports into "where is this child now?"</p></div>
   <div class="pipeline rv">
     <svg viewBox="0 0 1040 190" role="img" aria-label="The data path: wristband, Bluetooth to a pole under the roof, LoRaWAN to a hilltop gateway, IP to the control room.">
@@ -718,15 +879,15 @@ section.sosnight figcaption{color:#C3A79B}
       <g class="pipe-node"><rect x="15" y="45" width="160" height="100" rx="18"/><text x="40" y="92">Wristband</text><text class="sub" x="40" y="114">signed · rotating</text></g>
       <g class="pipe-node"><rect x="345" y="45" width="110" height="100" rx="18"/><text x="370" y="92">Pole</text><text class="sub" x="370" y="114">edge filter</text></g>
       <g class="pipe-node"><rect x="605" y="45" width="110" height="100" rx="18"/><text x="623" y="92">Gateway</text><text class="sub" x="623" y="114">8 channels</text></g>
-      <g class="pipe-node"><rect x="865" y="45" width="160" height="100" rx="18" style="fill:#3A0E1F;stroke:#3A0E1F"/><text x="890" y="92" style="fill:#FFF3DC">Control room</text><text class="sub" x="890" y="114" style="fill:#E3CBC0">resolve · locate · alert</text></g>
-      <circle r="6" fill="#FFB627"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle>
-      <circle r="6" fill="#FF8A1F"><animateMotion dur="1.8s" begin=".6s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle>
-      <circle r="6" fill="#D7263D"><animateMotion dur="1.8s" begin="1.2s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle>
+      <g class="pipe-node"><rect x="865" y="45" width="160" height="100" rx="18" style="fill:#1E2A36;stroke:#1E2A36"/><text x="890" y="92" style="fill:#F4F5F1">Control room</text><text class="sub" x="890" y="114" style="fill:#C9D0D6">resolve · locate · alert</text></g>
+      <circle r="6" fill="#E3AC3B"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle>
+      <circle r="6" fill="#D99A1E"><animateMotion dur="1.8s" begin=".6s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle>
+      <circle r="6" fill="#B5121B"><animateMotion dur="1.8s" begin="1.2s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle>
     </svg>
   </div>
   <div class="bandbox rv">
     <div class="s3 band3d" data-scene="band" role="img" aria-label="A three-dimensional wristband: a red strap wrapped in a gold and cream thread, with its small pod drifting apart into a shell, a circuit board with the radio chip and antenna, a coin cell and a base, while rings of radio leave the antenna."><p class="s3-fallback">The 3D wristband needs WebGL.</p></div>
-    <div class="bandtext"><span class="eyebrow">Inside the band</span><h3>A coin cell, a radio, a button, and nothing to open.</h3>
+    <div class="bandtext"><h3>A coin cell, a radio, a button, and nothing to open.</h3>
       <p>The pod comes apart here so you can see it: a sealed shell with no battery door (a swallowed coin cell is dangerous), a board with the Bluetooth radio and an accelerometer that notices a fall, a CR2450 coin cell, and one button. Every 0.8 s a ring of radio leaves the antenna: fifteen signed bytes.</p>
       <p class="mut">An illustration of the parts the design calls for, not a hardware drawing. The radio chip is still to be chosen: the one the first draft named is specified to +4 dBm, not the +8 dBm the link budget assumes. Drag to turn it.</p></div>
   </div>
@@ -747,7 +908,7 @@ section.sosnight figcaption{color:#C3A79B}
 
 <!-- ============================================================ INSIDE: two views, the pole's memory, an SOS race -->
 <section class="cream" id="inside"><div class="wrap">
-  <div class="section-head"><div><span class="eyebrow rv">Inside the thread</span><h2 class="rv">A stranger hears noise. The control room hears Mini.</h2></div>
+  <div class="section-head"><div><h2 class="rv">A stranger hears noise. The control room hears Mini.</h2></div>
   <p class="rv d1">The same band, heard by two listeners. Every 15 minutes its name and radio address change. Without the key there is nothing to join one slot to the next; with it, every slot points to the same child.</p></div>
 
   <div class="views rv" id="views">
@@ -785,7 +946,7 @@ section.sosnight figcaption{color:#C3A79B}
 
 <!-- ============================================================ EMERGENCY: press, dispatch, arrive -->
 <section class="sosnight" id="emergency"><div class="wrap">
-  <div class="section-head"><div><span class="eyebrow rv" style="color:#FF6B6B">When someone needs help</span><h2 class="rv">An alarm is not help. <em>A person beside you is.</em></h2></div>
+  <div class="section-head"><div><h2 class="rv">An alarm is not help. A person beside you is.</h2></div>
   <p class="rv d1">Hold for help, hold twice for medical, or fall and let the band call by itself. The control room sends the nearest guard or medical team, tells the family's adult, and escalates if nobody answers. Try it: the button is real, and the timings are the model's.</p></div>
 
   <div class="sosgrid">
@@ -804,19 +965,19 @@ section.sosnight figcaption{color:#C3A79B}
     <div class="dispatch rv d1">
       <svg class="dmap" id="dmap" viewBox="0 0 1100 300" role="img" aria-label="Three kilometres of track with poles, guard posts and a medical post. When an emergency is raised, the alarm goes to the control room and a responder walks along the track to the caller.">
         <defs>
-          <linearGradient id="sosTrack" x1="0" x2="1"><stop offset="0" stop-color="#7A1F22"/><stop offset=".5" stop-color="#FF8A1F"/><stop offset="1" stop-color="#7A1F22"/></linearGradient>
+          <linearGradient id="sosTrack" x1="0" x2="1"><stop offset="0" stop-color="#7C1A1E"/><stop offset=".5" stop-color="#D99A1E"/><stop offset="1" stop-color="#7C1A1E"/></linearGradient>
           <filter id="sosGlow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
         </defs>
-        <path id="dTrack" d="M30 230 C 160 170, 250 270, 380 220 S 560 150, 700 200 S 900 280, 1070 190" fill="none" stroke="#3A1426" stroke-width="22" stroke-linecap="round"/>
+        <path id="dTrack" d="M30 230 C 160 170, 250 270, 380 220 S 560 150, 700 200 S 900 280, 1070 190" fill="none" stroke="#22303D" stroke-width="22" stroke-linecap="round"/>
         <path d="M30 230 C 160 170, 250 270, 380 220 S 560 150, 700 200 S 900 280, 1070 190" fill="none" stroke="url(#sosTrack)" stroke-width="2" stroke-dasharray="3 7" opacity=".8"/>
         <g id="dPoles"></g><g id="dPosts"></g><g id="dFx"></g>
-        <g transform="translate(550 40)"><rect x="-74" y="-22" width="148" height="44" rx="12" fill="#1E0A1E" stroke="#7A1F22"/><text x="0" y="5" text-anchor="middle" class="dlab" style="fill:#FFF3DC">CONTROL ROOM</text></g>
-        <path id="dUp" fill="none" stroke="#FF6B6B" stroke-width="2" stroke-dasharray="4 6" opacity="0"/>
-        <path id="dDown" fill="none" stroke="#FFB627" stroke-width="2" stroke-dasharray="4 6" opacity="0"/>
-        <g id="dCaller" opacity="0"><circle class="ring1" r="16"/><circle r="8" fill="#FF4D5E" filter="url(#sosGlow)"/></g>
-        <g id="dChild" opacity="0"><circle r="6" fill="#FFE3B0" filter="url(#sosGlow)"/><text y="-14" text-anchor="middle" class="dlab" style="fill:#FFE3B0">CHILD</text></g>
-        <g id="dResp" opacity="0"><circle r="9" fill="#8DF0C8" filter="url(#sosGlow)"/><text id="dRespT" y="26" text-anchor="middle" class="dlab" style="fill:#8DF0C8">GUARD</text></g>
-        <g id="dMed" opacity="0"><circle r="9" fill="#fff" filter="url(#sosGlow)"/><path d="M-4 0h8M0 -4v8" stroke="#D7263D" stroke-width="2.6"/></g>
+        <g transform="translate(550 40)"><rect x="-74" y="-22" width="148" height="44" rx="12" fill="#16202B" stroke="#7C1A1E"/><text x="0" y="5" text-anchor="middle" class="dlab" style="fill:#F4F5F1">CONTROL ROOM</text></g>
+        <path id="dUp" fill="none" stroke="#E0584F" stroke-width="2" stroke-dasharray="4 6" opacity="0"/>
+        <path id="dDown" fill="none" stroke="#E3AC3B" stroke-width="2" stroke-dasharray="4 6" opacity="0"/>
+        <g id="dCaller" opacity="0"><circle class="ring1" r="16"/><circle r="8" fill="#E0423A" filter="url(#sosGlow)"/></g>
+        <g id="dChild" opacity="0"><circle r="6" fill="#EFE2C4" filter="url(#sosGlow)"/><text y="-14" text-anchor="middle" class="dlab" style="fill:#EFE2C4">CHILD</text></g>
+        <g id="dResp" opacity="0"><circle r="9" fill="#7FC8A9" filter="url(#sosGlow)"/><text id="dRespT" y="26" text-anchor="middle" class="dlab" style="fill:#7FC8A9">GUARD</text></g>
+        <g id="dMed" opacity="0"><circle r="9" fill="#fff" filter="url(#sosGlow)"/><path d="M-4 0h8M0 -4v8" stroke="#B5121B" stroke-width="2.6"/></g>
         <text x="30" y="290" class="dlab">0 m</text><text x="1070" y="290" text-anchor="end" class="dlab">3 km of track · poles every 108 m</text>
       </svg>
       <div class="dhud">
@@ -841,26 +1002,26 @@ section.sosnight figcaption{color:#C3A79B}
 
 <!-- ============================================================ RADIO -->
 <section class="night" id="radio"><div class="wrap">
-  <div class="section-head"><div><span class="eyebrow rv">Radio under a steel roof</span><h2 class="rv">Use both sides of the roof.</h2></div>
+  <div class="section-head"><div><h2 class="rv">Use both sides of the roof.</h2></div>
   <p class="rv d1">Bluetooth listens below the steel, where the pilgrims are. The LoRa antenna is led through it, towards the hills. Design values, not yet measured.</p></div>
   <div class="cutaway">
     <svg class="rv" viewBox="0 0 640 380" role="img" aria-label="Cutaway of a split-antenna pole: the electronics hang under a corrugated steel roof and listen for pilgrims' wristbands below; a short cable passes through the roof to a whip antenna that talks to a gateway on a distant hill.">
-      <defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E0F2C"/><stop offset=".7" stop-color="#5A1A26"/><stop offset="1" stop-color="#1A0812"/></linearGradient></defs>
+      <defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E0F2C"/><stop offset=".7" stop-color="#5A1A26"/><stop offset="1" stop-color="#121A23"/></linearGradient></defs>
       <rect width="640" height="380" fill="url(#sky2)"/>
-      <path d="M380 160 L450 100 L500 125 L560 70 L640 120 L640 170 L380 170Z" fill="#200A1E"/>
-      <rect x="566" y="58" width="6" height="22" fill="#C9A89A"/><circle cx="569" cy="54" r="5" fill="#FFB627"/>
-      <text x="508" y="40" font-family="IBM Plex Mono" font-size="11" fill="#E3CBC0">GATEWAY · HILLTOP</text>
+      <path d="M380 160 L450 100 L500 125 L560 70 L640 120 L640 170 L380 170Z" fill="#16202B"/>
+      <rect x="566" y="58" width="6" height="22" fill="#A9B2BA"/><circle cx="569" cy="54" r="5" fill="#E3AC3B"/>
+      <text x="508" y="40" font-family="IBM Plex Mono" font-size="11" fill="#C9D0D6">GATEWAY · HILLTOP</text>
       <g transform="translate(250 120)"><circle class="wave l" r="40" style="transform-origin:0 0"/><circle class="wave l" r="40" style="transform-origin:0 0;animation-delay:.9s"/><circle class="wave l" r="40" style="transform-origin:0 0;animation-delay:1.8s"/></g>
-      <path d="M250 120 L250 162" stroke="#FFF3DC" stroke-width="3"/><circle cx="250" cy="118" r="4" fill="#FF8A1F"/>
-      <path d="M30 175 L60 160 L90 175 L120 160 L150 175 L180 160 L210 175 L240 160 L270 175 L300 160 L330 175 L360 160 L390 175 L420 160 L450 175" fill="none" stroke="#D9C5B8" stroke-width="5" stroke-linejoin="round"/>
-      <text x="40" y="150" font-family="IBM Plex Mono" font-size="11" fill="#E3CBC0">GALVANISED STEEL ROOF</text>
-      <rect x="238" y="186" width="34" height="30" rx="5" fill="#FFF3DC"/><path d="M250 162 L250 186" stroke="#FF8A1F" stroke-width="2" stroke-dasharray="3 3"/>
-      <text x="282" y="206" font-family="IBM Plex Mono" font-size="11" fill="#FFF3DC">POLE · ESP32-S3 + SX1262</text>
+      <path d="M250 120 L250 162" stroke="#F4F5F1" stroke-width="3"/><circle cx="250" cy="118" r="4" fill="#D99A1E"/>
+      <path d="M30 175 L60 160 L90 175 L120 160 L150 175 L180 160 L210 175 L240 160 L270 175 L300 160 L330 175 L360 160 L390 175 L420 160 L450 175" fill="none" stroke="#C5CBD0" stroke-width="5" stroke-linejoin="round"/>
+      <text x="40" y="150" font-family="IBM Plex Mono" font-size="11" fill="#C9D0D6">GALVANISED STEEL ROOF</text>
+      <rect x="238" y="186" width="34" height="30" rx="5" fill="#F4F5F1"/><path d="M250 162 L250 186" stroke="#D99A1E" stroke-width="2" stroke-dasharray="3 3"/>
+      <text x="282" y="206" font-family="IBM Plex Mono" font-size="11" fill="#F4F5F1">POLE · ESP32-S3 + SX1262</text>
       <g transform="translate(255 220)"><circle class="wave b" r="70" style="transform-origin:0 0"/><circle class="wave b" r="70" style="transform-origin:0 0;animation-delay:.9s"/><circle class="wave b" r="70" style="transform-origin:0 0;animation-delay:1.8s"/></g>
-      <g transform="translate(170 250)" fill="#FFF3DC"><circle r="11"/><path d="M-14 16 Q0 8 14 16 L18 70 L-18 70Z"/><circle cx="16" cy="44" r="4" fill="#D7263D"/></g>
-      <g transform="translate(330 270)" fill="#E3CBC0"><circle r="8"/><path d="M-10 12 Q0 6 10 12 L13 50 L-13 50Z"/><circle cx="-12" cy="30" r="3.5" fill="#D7263D"/></g>
-      <path d="M0 330 H640" stroke="#4A1A2A" stroke-width="2"/>
-      <text x="40" y="360" font-family="IBM Plex Mono" font-size="11" fill="#FFD27A">BLUETOOTH BELOW · LORA ABOVE</text>
+      <g transform="translate(170 250)" fill="#F4F5F1"><circle r="11"/><path d="M-14 16 Q0 8 14 16 L18 70 L-18 70Z"/><circle cx="16" cy="44" r="4" fill="#B5121B"/></g>
+      <g transform="translate(330 270)" fill="#C9D0D6"><circle r="8"/><path d="M-10 12 Q0 6 10 12 L13 50 L-13 50Z"/><circle cx="-12" cy="30" r="3.5" fill="#B5121B"/></g>
+      <path d="M0 330 H640" stroke="#2C3A47" stroke-width="2"/>
+      <text x="40" y="360" font-family="IBM Plex Mono" font-size="11" fill="#EBC77A">BLUETOOTH BELOW · LORA ABOVE</text>
     </svg>
     <div class="callouts">
       <div class="callout-card rv d1"><b>24.1<small>dB</small></b><p>roof loss at 2.44 GHz avoided by listening for Bluetooth under the roof.</p></div>
@@ -878,13 +1039,13 @@ section.sosnight figcaption{color:#C3A79B}
     </div>
     <div class="rangeviz rv d1">
       <svg viewBox="0 0 560 230" aria-hidden="true">
-        <defs><linearGradient id="g1m" x1="0" x2="1"><stop offset="0" stop-color="#FFE3B0"/><stop offset="1" stop-color="#FFB627"/></linearGradient>
-        <linearGradient id="gco" x1="0" x2="1"><stop offset="0" stop-color="#D7263D"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient></defs>
+        <defs><linearGradient id="g1m" x1="0" x2="1"><stop offset="0" stop-color="#EFE2C4"/><stop offset="1" stop-color="#E3AC3B"/></linearGradient>
+        <linearGradient id="gco" x1="0" x2="1"><stop offset="0" stop-color="#B5121B"/><stop offset="1" stop-color="#D99A1E"/></linearGradient></defs>
         <text x="0" y="22">1M PHY · longer battery life</text><rect fill="url(#g1m)" id="bar1" x="0" y="34" height="34" rx="9" width="10"/><text class="big" id="v1" x="10" y="60">0 m</text>
         <text x="0" y="112">Coded PHY · longer range</text><rect fill="url(#gco)" id="barc" x="0" y="124" height="34" rx="9" width="10"/><text class="big" id="vc" x="10" y="150">0 m</text>
         <line class="mark" id="m1" y1="26" y2="172"/><text id="m1t" y="190" text-anchor="middle">one pole</text>
         <line class="mark2" id="m2" y1="26" y2="172"/><text id="m2t" y="190" text-anchor="middle">two poles</text>
-        <text x="0" y="222" style="fill:#9C8077">0 m</text><text x="560" y="222" text-anchor="end" style="fill:#9C8077">250 m</text>
+        <text x="0" y="222" style="fill:#7D8893">0 m</text><text x="560" y="222" text-anchor="end" style="fill:#7D8893">250 m</text>
       </svg>
       <p class="foot">Eq. 2 of the paper: +8 dBm, 98% delivery under 4.2 dB shadowing. Calculated in your browser; the inputs are design values.</p>
     </div>
@@ -893,7 +1054,7 @@ section.sosnight figcaption{color:#C3A79B}
 
 <!-- ============================================================ NUMBERS -->
 <section class="night" id="numbers" style="padding-top:20px"><div class="wrap">
-  <div class="section-head"><div><span class="eyebrow rv">What the numbers say</span><h2 class="rv">Airtime is the limit. Batching does the work.</h2></div>
+  <div class="section-head"><div><h2 class="rv">Airtime is the limit. Batching does the work.</h2></div>
   <p class="rv d1">Every figure here is written from the repository's result files by the same script that writes the papers.</p></div>
   <div class="stats">
     <div class="stat rv"><div class="v"><span class="count" data-to="22.0" data-dec="1">22.0</span><small>%</small></div><p>uplink frames lost in a 3,000-wristband surge with 25-tag chunks and a 64-byte heartbeat.</p><span class="tag">calculated</span></div>
@@ -924,10 +1085,9 @@ section.sosnight figcaption{color:#C3A79B}
 </div></section>
 
 <!-- ============================================================ AUDIT: 42 diyas -->
-<div class="garland on-night" aria-hidden="true"></div>
 <section class="audit" id="audit"><div class="wrap">
-  <div class="section-head"><div><span class="eyebrow rv" style="color:var(--marigold)">The audit · 42 lamps</span><h2 class="rv">We recomputed our own white paper. Then we kept lighting lamps.</h2></div>
-  <p class="rv d1">Every checkable number of the first draft is one diya. The first draft could stand behind only 15 of them. After four review rounds, 34 of 42 are settled and 6 still wait for a measurement or a datasheet. Tap any lamp.</p></div>
+  <div class="section-head"><div><h2 class="rv">We recomputed our own white paper, claim by claim.</h2></div>
+  <p class="rv d1">Every checkable number of the first draft is one square below. The first draft could stand behind only 15 of them. After four review rounds, 34 of 42 are settled and 6 still wait for a measurement or a datasheet. Select a square to read the claim.</p></div>
   <div class="switch rv" role="group" aria-label="Which state of the audit to show"><button id="mDraft" aria-pressed="false">First draft</button><button id="mNow" aria-pressed="true">After four reviews</button></div>
   <div class="diyagrid">
     <div class="lamps rv" id="lamps42" role="list"></div>
@@ -935,39 +1095,39 @@ section.sosnight figcaption{color:#C3A79B}
       <div class="meter"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" id="meterFg" cx="60" cy="60" r="50" stroke-dasharray="0 400"/></svg>
         <div><b><span id="meterN">0</span><small> / 42</small></b><p id="meterL">settled after four reviews</p></div></div>
       <div class="counts" id="counts"></div>
-      <div class="claimcard" id="claimcard"><span class="cid">Tap a lamp</span><h3>Each lamp is one claim of the first draft.</h3><p>Its flame shows where the claim stands: reproduced and still standing, corrected to the model's number, fixed in the design or code, a fix written down but not built, or still open.</p></div>
+      <div class="claimcard" id="claimcard"><span class="cid">Select a square</span><h3>Each square is one claim of the first draft.</h3><p>Its colour shows where the claim stands: reproduced and still standing, corrected to the model's number, fixed in the design or code, a fix written down but not built, or still open.</p></div>
     </aside>
   </div>
-  <p style="margin-top:34px" class="rv"><a class="btn" style="border-color:rgba(255,243,220,.45);color:#FFF3DC;border-radius:40px" href="audit.html">All 42 claims as a table →</a></p>
+  <p style="margin-top:34px" class="rv"><a class="btn" style="border-color:rgba(244,245,241,.45);color:#F4F5F1;border-radius:40px" href="audit.html">All 42 claims as a table</a></p>
 </div></section>
 
 <!-- ============================================================ REVIEWS: the yatra -->
 <section class="sand" id="reviews"><div class="wrap">
-  <div class="section-head"><div><span class="eyebrow rv">Four review rounds, one climb</span><h2 class="rv">Reviewed in the open, mistakes included.</h2></div>
+  <div class="section-head"><div><h2 class="rv">Reviewed in the open, mistakes included.</h2></div>
   <p class="rv d1">Each round read the work as a strict referee would, reproduced what it could by running the code, and left a point-by-point response in the repository. AI-assisted pre-submission reviews, not journal peer review.</p></div>
   <div class="yatra">
     <div class="stops">
-      <div class="stop rv"><span class="place">Banganga</span> <span class="alt">· review 1</span><h3>The protocol</h3><p>A slot counter and a "tether lost" flag were sent in clear. Protocol version 5 seals the status and keeps the counter off air.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/external-review-WP01-rev2.md">Read →</a></div>
-      <div class="stop rv d1"><span class="place">Adhkuwari</span> <span class="alt">· review 2</span><h3>The claims</h3><p>Contributions trimmed to what is shown to work; capture modelled; how wrong and how stale the control room is.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/second-review-WP01-rev3.md">Read →</a></div>
-      <div class="stop rv d2"><span class="place">Sanjichhat</span> <span class="alt">· review 3</span><h3>The code</h3><p>A forged SOS that could block a real one, wake tokens sent to the wrong slot, a control-room crash. Fixed, each with a test.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/third-review-full-audit.md">Read →</a></div>
-      <div class="stop rv d3"><span class="place">Bhawan</span> <span class="alt">· review 4</span><h3>The details</h3><p>The SOS wait missing from the timing, replay pulling a slot backwards, no alert for a forged-SOS flood. Fixed.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/fourth-review.md">Read →</a></div>
-      <div class="stop next rv d3"><span class="place">Bhairon Ghati</span> <span class="alt">· next</span><h3>A measurement</h3><p>Roof loss and range under one real steel shed. The number that decides the rest.</p><a style="color:var(--marigold)" href="https://github.com/0xr4j/rakshasutra/issues/new?template=offer-data.yml">Offer one →</a></div>
+      <div class="stop rv"><span class="place">Banganga</span> <span class="alt">· review 1</span><h3>The protocol</h3><p>A slot counter and a "tether lost" flag were sent in clear. Protocol version 5 seals the status and keeps the counter off air.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/external-review-WP01-rev2.md">Read</a></div>
+      <div class="stop rv d1"><span class="place">Adhkuwari</span> <span class="alt">· review 2</span><h3>The claims</h3><p>Contributions trimmed to what is shown to work; capture modelled; how wrong and how stale the control room is.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/second-review-WP01-rev3.md">Read</a></div>
+      <div class="stop rv d2"><span class="place">Sanjichhat</span> <span class="alt">· review 3</span><h3>The code</h3><p>A forged SOS that could block a real one, wake tokens sent to the wrong slot, a control-room crash. Fixed, each with a test.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/third-review-full-audit.md">Read</a></div>
+      <div class="stop rv d3"><span class="place">Bhawan</span> <span class="alt">· review 4</span><h3>The details</h3><p>The SOS wait missing from the timing, replay pulling a slot backwards, no alert for a forged-SOS flood. Fixed.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/fourth-review.md">Read</a></div>
+      <div class="stop next rv d3"><span class="place">Bhairon Ghati</span> <span class="alt">· next</span><h3>A measurement</h3><p>Roof loss and range under one real steel shed. The number that decides the rest.</p><a style="color:var(--marigold)" href="https://github.com/0xr4j/rakshasutra/issues/new?template=offer-data.yml">Offer one</a></div>
     </div>
   </div>
 </div></section>
 
 <!-- ============================================================ READ -->
 <section class="cream" id="read"><div class="wrap">
-  <div class="section-head"><div><span class="eyebrow rv">Go as deep as you like</span><h2 class="rv">Play with it, read it, or run it.</h2></div><p class="rv d1">Everything is open: code under MIT, text and figures under CC BY 4.0.</p></div>
+  <div class="section-head"><div><h2 class="rv">Play with it, read it, or run it.</h2></div><p class="rv d1">Everything is open: code under MIT, text and figures under CC BY 4.0.</p></div>
   <div class="cards">
-    <a class="card rv" href="explorer.html"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#FFD27A" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M10 3v14M3 10h14"/></svg></span><h3>The explorer</h3><p>Build a signed frame, crowd a gateway cell, fill a Bloom filter, drain a battery. Runs in your browser.</p><span class="go">Open →</span></a>
-    <a class="card rv d1" href="A-Thread-Through-the-Crowd-Rakshasutra.pdf"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#FFD27A" stroke-width="2"><path d="M3 4h6a2 2 0 0 1 2 2v11a2 2 0 0 0-2-2H3zM17 4h-6a2 2 0 0 0-2 2"/><path d="M17 4v11h-6"/></svg></span><h3>A Thread Through the Crowd</h3><p>The book: the design, every derivation worked through, and the audit. 50 pages.</p><span class="go">PDF →</span></a>
-    <a class="card rv d2" href="Rakshasutra-White-Paper-WP01.pdf"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#FFD27A" stroke-width="2"><path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4M8 11h6M8 14h6"/></svg></span><h3>White Paper WP-01</h3><p>The architecture in 19 pages, revision 4, with the model's numbers.</p><span class="go">PDF →</span></a>
-    <a class="card rv" href="story.html"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#FFD27A" stroke-width="2"><path d="M10 17s-6-3.5-6-8a3.5 3.5 0 0 1 6-2.4A3.5 3.5 0 0 1 16 9c0 4.5-6 8-6 8z"/></svg></span><h3>The story</h3><p>Mini, her Dadi and the listening lamps: the whole design told as a story a child can follow.</p><span class="go">Read the story →</span></a>
-    <a class="card rv d1" href="guide.html"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#FFD27A" stroke-width="2"><path d="M4 3h12v14H4z"/><path d="M7 7h6M7 10h6M7 13h4"/></svg></span><h3>The guide</h3><p>The formal explanation: every part, every number and where it comes from, in plain language.</p><span class="go">Read the guide →</span></a>
-    <a class="card rv d3" href="https://github.com/0xr4j/rakshasutra"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#FFD27A" stroke-width="2"><path d="M7 6l-4 4 4 4M13 6l4 4-4 4"/></svg></span><h3>The code</h3><p>Python package and command line, C firmware core, 168 tests, every result and the script that wrote it.</p><span class="go">GitHub →</span></a>
+    <a class="card rv" href="explorer.html"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M10 3v14M3 10h14"/></svg></span><h3>The explorer</h3><p>Build a signed frame, crowd a gateway cell, fill a Bloom filter, drain a battery. Runs in your browser.</p><span class="go">Open</span></a>
+    <a class="card rv d1" href="A-Thread-Through-the-Crowd-Rakshasutra.pdf"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M3 4h6a2 2 0 0 1 2 2v11a2 2 0 0 0-2-2H3zM17 4h-6a2 2 0 0 0-2 2"/><path d="M17 4v11h-6"/></svg></span><h3>A Thread Through the Crowd</h3><p>The book: the design, every derivation worked through, and the audit. 50 pages.</p><span class="go">PDF</span></a>
+    <a class="card rv d2" href="Rakshasutra-White-Paper-WP01.pdf"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4M8 11h6M8 14h6"/></svg></span><h3>White Paper WP-01</h3><p>The architecture in 19 pages, revision 4, with the model's numbers.</p><span class="go">PDF</span></a>
+    <a class="card rv" href="story.html"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M10 17s-6-3.5-6-8a3.5 3.5 0 0 1 6-2.4A3.5 3.5 0 0 1 16 9c0 4.5-6 8-6 8z"/></svg></span><h3>The story</h3><p>Mini, her Dadi and the listening lamps: the whole design told as a story a child can follow.</p><span class="go">Read the story</span></a>
+    <a class="card rv d1" href="guide.html"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M4 3h12v14H4z"/><path d="M7 7h6M7 10h6M7 13h4"/></svg></span><h3>The guide</h3><p>The formal explanation: every part, every number and where it comes from, in plain language.</p><span class="go">Read the guide</span></a>
+    <a class="card rv d3" href="https://github.com/0xr4j/rakshasutra"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M7 6l-4 4 4 4M13 6l4 4-4 4"/></svg></span><h3>The code</h3><p>Python package and command line, C firmware core, 168 tests, every result and the script that wrote it.</p><span class="go">GitHub</span></a>
   </div>
-  <div class="cta-band rv"><p>Have a steel shelter and an afternoon, experience with dense Bluetooth scanning, or a role in crowd safety?</p><a class="btn" href="https://github.com/0xr4j/rakshasutra/issues/new?template=offer-data.yml">Offer a measurement →</a></div>
+  <div class="cta-band rv"><p>Have a steel shelter and an afternoon, experience with dense Bluetooth scanning, or a role in crowd safety?</p><a class="btn" href="https://github.com/0xr4j/rakshasutra/issues/new?template=offer-data.yml">Offer a measurement</a></div>
 </div></section>
 
 <footer><span class="deva" aria-hidden="true">रक्षासूत्र</span><div class="wrap">
@@ -1132,35 +1292,6 @@ section.sosnight figcaption{color:#C3A79B}
     document.body.classList.toggle("scrolled", y > hero.offsetHeight - 70); }
   window.addEventListener("scroll", onScroll, {passive:true}); onScroll();
 
-  /* ---------- hero: toran of marigolds and mango leaves */
-  var tor = document.getElementById("toran");
-  (function(){ var n = 48, html = '<path d="M0 6 Q720 60 1440 6" fill="none" stroke="#8E1B22" stroke-width="2"/>';
-    for (var i = 1; i < n; i++){ var x = 1440*i/n, y = 6 + 54*4*(i/n)*(1-i/n);
-      if (i % 4 === 0) html += '<path d="M' + x + ' ' + y + ' q -7 16 0 30 q 7 -14 0 -30Z" fill="#2F7A3A" opacity=".9"/>';
-      else { var drop = 12 + (i % 3)*8; html += '<line x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="' + (y+drop) + '" stroke="#8E1B22" stroke-width="1"/>';
-        html += '<circle cx="' + x + '" cy="' + (y+drop+6) + '" r="7" fill="' + (i % 2 ? "#FFB627" : "#FF8A1F") + '"/><circle cx="' + x + '" cy="' + (y+drop+6) + '" r="3" fill="#D7263D" opacity=".6"/>'; } }
-    tor.innerHTML = html; })();
-
-  /* ---------- hero: diyas along the switchback path, pilgrims climbing */
-  var yatra = document.getElementById("yatra"), L = yatra.getTotalLength(), lampsG = document.getElementById("lamps"), pilG = document.getElementById("pilgrims");
-  var lampEls = [];
-  for (var d = 0; d <= L; d += 26){ var q = yatra.getPointAtLength(d), c = document.createElementNS(ns, "circle");
-    c.setAttribute("cx", q.x); c.setAttribute("cy", q.y); c.setAttribute("r", 2.1); c.setAttribute("class", "lamp"); lampsG.appendChild(c); lampEls.push(c); }
-  var pilgrims = [];
-  for (var k = 0; k < (still ? 0 : 22); k++){ var p = document.createElementNS(ns, "circle"); p.setAttribute("r", 1.6); p.setAttribute("class", "pilgrim"); pilG.appendChild(p);
-    pilgrims.push({el:p, u:Math.random(), v:0.000012 + Math.random()*0.00001}); }
-
-  /* ---------- hero: embers rising */
-  var cv = document.getElementById("embers"), cx = cv.getContext("2d"), embers = [];
-  function spawn(any){ var r = window.devicePixelRatio || 1; return {x:Math.random()*cv.width, y:any ? Math.random()*cv.height : cv.height + 10, s:(Math.random()*1.8+0.6)*r, v:(Math.random()*0.35+0.12)*r, w:Math.random()*6.3, a:Math.random()*0.6+0.25}; }
-  function sizeEmbers(){ var r = window.devicePixelRatio || 1; cv.width = cv.offsetWidth*r; cv.height = cv.offsetHeight*r; embers = [];
-    for (var i = 0; i < (still ? 0 : 70); i++) embers.push(spawn(true)); }
-  function drawEmbers(t){ cx.clearRect(0,0,cv.width,cv.height);
-    for (var i = 0; i < embers.length; i++){ var e = embers[i]; e.y -= e.v; e.x += Math.sin(t/1200 + e.w)*0.3; if (e.y < -10) embers[i] = e = spawn(false);
-      var g = cx.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.s*3); g.addColorStop(0, "rgba(255,210,122," + e.a + ")"); g.addColorStop(1, "rgba(255,138,31,0)");
-      cx.fillStyle = g; cx.beginPath(); cx.arc(e.x, e.y, e.s*3, 0, 6.283); cx.fill(); } }
-  sizeEmbers(); window.addEventListener("resize", sizeEmbers);
-
   /* ---------- the live route */
   function samples(id, n){ var p = document.getElementById(id), Lp = p.getTotalLength(), out = []; for (var i = 0; i <= n; i++){ var q = p.getPointAtLength(Lp*i/n); out.push([q.x,q.y]); } return out; }
   var S = {A:samples("tA",240), B:samples("tB",240), H:samples("tH",30), C:samples("tC",200), D:samples("tD",200), E:samples("tE",160)};
@@ -1192,9 +1323,6 @@ section.sosnight figcaption{color:#C3A79B}
   addLog("ARRIVED", "band → pole 131");
   function frame(t){
     var dt = Math.min(64, t - lastT || 16); lastT = t;
-    drawEmbers(t);
-    pilgrims.forEach(function(p){ p.u += p.v*dt; if (p.u > 1) p.u = 0; var q = yatra.getPointAtLength(p.u*L); p.el.setAttribute("cx", q.x); p.el.setAttribute("cy", q.y); });
-    if (Math.random() < 0.08){ var lm = lampEls[Math.floor(Math.random()*lampEls.length)]; lm.setAttribute("r", 1.6 + Math.random()*1.2); }
     bands.forEach(function(b){ b.u += b.v*dt; if (b.u >= 1){ b.u = 0; b.path = pathOf(Math.random()<.5?"A":"B", Math.random()<.5?"C":"D"); }
       var q = at(b.path, b.u); b.el.setAttribute("cx",q[0]); b.el.setAttribute("cy",q[1]);
       for (var j = 0; j < poles.length; j++){ var p = poles[j]; if (Math.abs(p.x-q[0]) < 6 && Math.abs(p.y-q[1]) < 6){ ping(p,t); break; } } });
@@ -1240,10 +1368,10 @@ section.sosnight figcaption{color:#C3A79B}
   /* ---------- the 42 diyas */
   var DRAFT = {"reproduced":"lit", "differs":"ember", "design fix":"ember", "open":"off"};
   var NOW = {"stands":"lit", "corrected":"lit", "fixed":"bright", "fix specified":"dim", "still open":"off"};
-  var LABEL_NOW = [["stands","#FFD27A","stand, as the first draft had them"],["corrected","#FFB627","corrected to the model's number"],["fixed","#FFF3DC","fixed in the design or the code"],["fix specified","#FF8A1F","fix written down, not yet built"],["still open","#9C8077","still open"]];
-  var LABEL_DRAFT = [["reproduced","#FFD27A","reproduced by the model"],["differs","#FF6B6B","differ from the model"],["design fix","#D7263D","did not work as specified"],["open","#9C8077","could not be checked"]];
+  var LABEL_NOW = [["stands","#6FB596","stand, as the first draft had them"],["corrected","#A8D3BE","corrected to the model's number"],["fixed","#E3AC3B","fixed in the design or the code"],["fix specified","#8C7A52","fix written down, not yet built"],["still open","#4A5866","still open: needs a measurement or a datasheet"]];
+  var LABEL_DRAFT = [["reproduced","#6FB596","reproduced by the model"],["differs","#E0584F","differ from the model"],["design fix","#B5121B","did not work as specified"],["open","#4A5866","could not be checked"]];
   var grid = document.getElementById("lamps42"), sel = null;
-  var lampSvg = '<svg viewBox="0 0 40 46" aria-hidden="true"><ellipse class="halo" cx="20" cy="17" rx="17" ry="19" fill="url(#haloG)"/><path class="flame" d="M20 5 C 26 14, 26 22, 20 27 C 14 22, 14 14, 20 5Z" fill="url(#flameg)"/><path class="wick" d="M20 27 v3"/><path class="bowl" d="M3 30 Q20 48 37 30 Q30 34 20 34 Q10 34 3 30Z"/><path class="rim" d="M3 30 Q20 35 37 30 Q20 32 3 30Z"/></svg>';
+  var lampSvg = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect class="cell" x="6" y="6" width="28" height="28" rx="6"/><rect class="fillm" x="6" y="6" width="28" height="28" rx="6"/></svg>';
   AUDIT.forEach(function(e, i){ var b = document.createElement("button"); b.className = "lamp"; b.setAttribute("role","listitem"); b.dataset.s = "off";
     b.setAttribute("aria-label", e.id + ": " + e.claim); b.innerHTML = lampSvg + "<span>" + e.id + "</span>"; grid.appendChild(b);
     b.addEventListener("click", function(){ show(i); }); b.addEventListener("mouseenter", function(){ show(i); }); b.addEventListener("focus", function(){ show(i); }); });

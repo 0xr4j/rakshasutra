@@ -185,48 +185,52 @@ JOURNAL_PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{{TITLE}} · Rakshasutra</title>
 <meta name="description" content="{{DESC}}">
-<meta name="theme-color" content="#14081A"><link rel="icon" href="rs-icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#121A23"><link rel="icon" href="rs-icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <style>
 {{CSS}}
-:root{--marigold:#FFB627;--saffron:#FF8A1F;--sindoor:#D7263D;--cream2:#FFF3DC}
-body{background:#FFF3DC;color:#2A0F1A}
-nav{background:rgba(20,8,26,.85);border-bottom-color:rgba(255,182,39,.2)}nav a{color:#D9C3B5}nav a:hover{color:var(--marigold)}nav .brand{color:var(--cream2)}nav .knot{border-color:var(--marigold)}nav a[aria-current]{color:var(--marigold)}
+
+/* professional type: Archivo, wide headings */
+:root{--serif:"Archivo",system-ui,sans-serif;--sans:"Archivo",system-ui,sans-serif}
+h1,h2,h3{font-family:var(--sans);font-stretch:118%;font-weight:720;letter-spacing:-.022em}
+:root{--marigold:#E3AC3B;--saffron:#D99A1E;--sindoor:#B5121B;--cream2:#F4F5F1}
+body{background:#F4F5F1;color:#17202A}
+nav{background:rgba(20,8,26,.85);border-bottom-color:rgba(227,172,59,.2)}nav a{color:#AEB8C1}nav a:hover{color:var(--marigold)}nav .brand{color:var(--cream2)}nav .knot{border-color:var(--marigold)}nav a[aria-current]{color:var(--marigold)}
 .progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--sindoor),var(--saffron),var(--marigold));z-index:20}
-.jhero{position:relative;overflow:hidden;isolation:isolate;color:var(--cream2);padding:80px 0 120px;background:linear-gradient(180deg,#0E0614 0%,#1C0A24 40%,#4A1430 75%,#7A2A22 100%)}
-.jhero .deva{position:absolute;right:-2vw;top:30px;font:400 clamp(90px,15vw,220px)/1 "Tiro Devanagari Hindi",serif;color:transparent;-webkit-text-stroke:1px rgba(255,182,39,.18);z-index:-1;white-space:nowrap}
+.jhero{position:relative;overflow:hidden;isolation:isolate;color:var(--cream2);padding:80px 0 120px;background:linear-gradient(180deg,#0F161E 0%,#16202B 40%,#25303C 75%,#3A4A57 100%)}
+.jhero .deva{position:absolute;right:-2vw;top:30px;font:400 clamp(90px,15vw,220px)/1 "Tiro Devanagari Hindi",serif;color:transparent;-webkit-text-stroke:1px rgba(227,172,59,.18);z-index:-1;white-space:nowrap}
 .jhero svg{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:150px;z-index:-1}
 .jhero .eyebrow{color:var(--marigold)}
 .jhero h1{font:400 clamp(42px,6.4vw,80px)/1 var(--serif);letter-spacing:-.03em;max-width:15ch;text-shadow:0 4px 40px rgba(0,0,0,.45)}
-.jhero p{color:#E8D5C8;font-size:19px;margin-top:20px;max-width:52ch}
+.jhero p{color:#D3D9DE;font-size:19px;margin-top:20px;max-width:52ch}
 .jhero .sw{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.jhero .sw a{font:500 13px var(--mono);text-decoration:none;color:#F3DDD0;padding:9px 15px;border-radius:40px;border:1px solid rgba(255,182,39,.4);background:rgba(255,182,39,.08)}
-.jhero .sw a[aria-current]{background:linear-gradient(135deg,var(--marigold),var(--saffron));color:#2A0F1A;border-color:transparent}
+.jhero .sw a{font:500 13px var(--mono);text-decoration:none;color:#DCE1E5;padding:9px 15px;border-radius:40px;border:1px solid rgba(227,172,59,.4);background:rgba(227,172,59,.08)}
+.jhero .sw a[aria-current]{background:linear-gradient(135deg,var(--marigold),var(--saffron));color:#17202A;border-color:transparent}
 article{max-width:760px;margin:0 auto;padding:50px 24px 90px;font-size:18px;line-height:1.75}
 article>h1:first-child,article>h1:first-child+p{display:none}
-article h2{font:500 clamp(28px,3.6vw,38px)/1.15 var(--serif);margin:2.2em 0 .6em;color:#2A0F1A;padding-top:.4em;position:relative}
+article h2{font:500 clamp(28px,3.6vw,38px)/1.15 var(--serif);margin:2.2em 0 .6em;color:#17202A;padding-top:.4em;position:relative}
 article h2::before{content:"";display:block;width:56px;height:4px;border-radius:4px;margin-bottom:18px;background:linear-gradient(90deg,var(--sindoor),var(--saffron),var(--marigold))}
 article h3{font:600 22px var(--serif);margin:1.6em 0 .5em}
-article p,article li{max-width:none;color:#3A2028}
-article a{color:#B0281F}
-article strong{color:#2A0F1A}
-article blockquote{margin:1.6em 0;padding:18px 22px;border-radius:18px;background:linear-gradient(160deg,#FFF8EA,#FBE6C2);border:1px solid #EBCB93;box-shadow:inset 0 0 0 5px rgba(255,255,255,.45)}
+article p,article li{max-width:none;color:#25303C}
+article a{color:#B5121B}
+article strong{color:#17202A}
+article blockquote{margin:1.6em 0;padding:18px 22px;border-radius:18px;background:linear-gradient(160deg,#FAFBF8,#EEF0EA);border:1px solid #D5D9D0;box-shadow:inset 0 0 0 5px rgba(255,255,255,.45)}
 article blockquote p{margin:0}
 article table{width:100%;border-collapse:collapse;margin:1.4em 0;font-size:15.5px;line-height:1.5}
-article th{text-align:left;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#8A6A5A;border-bottom:2px solid #2A0F1A;padding:8px 10px}
-article td{border-bottom:1px solid #E7CFA6;padding:9px 10px;vertical-align:top}
-article tr:hover td{background:rgba(255,182,39,.08)}
-article code{font:14.5px var(--mono);background:rgba(122,31,34,.08);padding:1px 5px;border-radius:4px}
-article pre{background:#16071C;color:#F3DDD0;padding:18px 22px;border-radius:16px;overflow-x:auto;font:14px/1.6 var(--mono)}
+article th{text-align:left;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#6B7680;border-bottom:2px solid #17202A;padding:8px 10px}
+article td{border-bottom:1px solid #D5D9D0;padding:9px 10px;vertical-align:top}
+article tr:hover td{background:rgba(227,172,59,.08)}
+article code{font:14.5px var(--mono);background:rgba(124,26,30,.08);padding:1px 5px;border-radius:4px}
+article pre{background:#141C25;color:#DCE1E5;padding:18px 22px;border-radius:16px;overflow-x:auto;font:14px/1.6 var(--mono)}
 article pre code{background:none;padding:0;color:inherit}
 article hr{border:0;height:30px;margin:2.4em 0;background:radial-gradient(circle at 50% 50%,var(--marigold) 5px,transparent 6px),radial-gradient(circle at 46% 50%,var(--saffron) 3px,transparent 4px),radial-gradient(circle at 54% 50%,var(--saffron) 3px,transparent 4px)}
-article em{color:#5A4038}
+article em{color:#46505A}
 .story article>h2+p::first-letter{float:left;font:500 4.2em/.8 var(--serif);color:var(--sindoor);margin:.08em .1em 0 0}
-footer{background:#12061A;color:#B89C90;border:0}footer a{color:#E3CBC0}footer strong{color:var(--cream2)}
-figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:auto;border-radius:20px;box-shadow:0 26px 50px -30px rgba(74,14,27,.8)}
-.sfont{font:500 10.5px var(--mono);fill:#FFE3B0;letter-spacing:.06em}
-.wave{fill:none;stroke-width:2;opacity:0;animation:wave 2.6s ease-out infinite}.wave.b{stroke:#FFE3B0}
+footer{background:#121A23;color:#8D99A4;border:0}footer a{color:#C9D0D6}footer strong{color:var(--cream2)}
+figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:auto;border-radius:20px;box-shadow:0 26px 50px -30px rgba(23,32,42,.8)}
+.sfont{font:500 10.5px var(--mono);fill:#EFE2C4;letter-spacing:.06em}
+.wave{fill:none;stroke-width:2;opacity:0;animation:wave 2.6s ease-out infinite}.wave.b{stroke:#EFE2C4}
 @keyframes wave{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1)}}
 .ill .pulse{animation:pulse 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pulse{0%{opacity:1;transform:scale(.5)}100%{opacity:0;transform:scale(1.6)}}
 .ill .march{animation:dash 1.1s linear infinite}@keyframes dash{to{stroke-dashoffset:-20}}
@@ -240,13 +244,13 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 </style></head>
 <body class="{{KIND}}"><div class="progress" id="progress"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<linearGradient id="skyS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C0A24"/><stop offset=".65" stop-color="#4A1430"/><stop offset="1" stop-color="#7A2A22"/></linearGradient>
-<radialGradient id="haloG"><stop offset="0" stop-color="#FFB627" stop-opacity=".75"/><stop offset="1" stop-color="#FFB627" stop-opacity="0"/></radialGradient>
-<radialGradient id="flameg" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#FFFBEA"/><stop offset=".35" stop-color="#FFD27A"/><stop offset=".75" stop-color="#FF8A1F"/><stop offset="1" stop-color="#D7263D" stop-opacity=".2"/></radialGradient></defs></svg>
+<linearGradient id="skyS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16202B"/><stop offset=".65" stop-color="#25303C"/><stop offset="1" stop-color="#3A4A57"/></linearGradient>
+<radialGradient id="haloG"><stop offset="0" stop-color="#E3AC3B" stop-opacity=".75"/><stop offset="1" stop-color="#E3AC3B" stop-opacity="0"/></radialGradient>
+<radialGradient id="flameg" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#FAF6EA"/><stop offset=".35" stop-color="#EBC77A"/><stop offset=".75" stop-color="#D99A1E"/><stop offset="1" stop-color="#B5121B" stop-opacity=".2"/></radialGradient></defs></svg>
 <nav><div class="wrap"><a class="brand" href="./"><span class="knot"></span>Rakshasutra</a>
 <div class="links"><a href="./">Home</a><a href="story.html"{{CUR_STORY}}>Story</a><a href="guide.html"{{CUR_GUIDE}}>Guide</a><a href="explorer.html">Explorer</a><a href="audit.html">Audit</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div></div></nav>
 <header class="jhero"><span class="deva" aria-hidden="true">रक्षासूत्र</span>
-<svg viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path fill="#3A1230" d="M0 110 L160 70 L300 96 L460 40 L560 78 L700 18 L760 50 L840 34 L980 84 L1120 52 L1260 90 L1440 64 L1440 150 L0 150Z"/><path fill="#FFF3DC" d="M0 132 C 240 112, 480 140, 720 124 S 1200 112, 1440 130 L1440 150 L0 150Z"/><g fill="#FFD27A"><circle cx="700" cy="18" r="3.4"/><circle cx="560" cy="78" r="1.8"/><circle cx="840" cy="34" r="1.8"/><circle cx="460" cy="40" r="1.8"/><circle cx="1120" cy="52" r="1.8"/></g></svg>
+<svg viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path fill="#1E2A36" d="M0 110 L160 70 L300 96 L460 40 L560 78 L700 18 L760 50 L840 34 L980 84 L1120 52 L1260 90 L1440 64 L1440 150 L0 150Z"/><path fill="#F4F5F1" d="M0 132 C 240 112, 480 140, 720 124 S 1200 112, 1440 130 L1440 150 L0 150Z"/><g fill="#EBC77A"><circle cx="700" cy="18" r="3.4"/><circle cx="560" cy="78" r="1.8"/><circle cx="840" cy="34" r="1.8"/><circle cx="460" cy="40" r="1.8"/><circle cx="1120" cy="52" r="1.8"/></g></svg>
 <div class="wrap"><span class="eyebrow">{{EYEBROW}}</span><h1>{{TITLE}}</h1><p>{{DESC}}</p>
 <div class="sw"><a href="story.html"{{CUR_STORY}}>The story · for everyone</a><a href="guide.html"{{CUR_GUIDE}}>The guide · formal</a></div></div></header>
 <article>

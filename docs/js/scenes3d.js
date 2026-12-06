@@ -8,8 +8,8 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 
 const STILL = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const COARSE = matchMedia("(pointer: coarse)").matches;
-const C = { plum: 0x14081a, maroon: 0x4a0e1b, sindoor: 0xd7263d, saffron: 0xff8a1f, marigold: 0xffb627,
-  cream: 0xfff3dc, mint: 0x8df0c8, ink: 0x0e0614 };
+const C = { plum: 0x121a23, maroon: 0x22303d, sindoor: 0xb5121b, saffron: 0xd99a1e, marigold: 0xe3ac3b,
+  cream: 0xf4f5f1, mint: 0x7fc8a9, ink: 0x0f161e };
 
 function glowTexture(inner = "rgba(255,226,170,1)", outer = "rgba(255,138,31,0)") {
   const c = document.createElement("canvas"); c.width = c.height = 64;
@@ -38,7 +38,7 @@ function stage(el, { fov = 40, alpha = true } = {}) {
   const ticks = [];
   function loop(now) {
     frame = null;
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = Math.max(last, now);   // rAF time can precede the start
     ticks.forEach(f => f(dt, now / 1000));
     renderer.render(scene, camera);
     if (visible && !STILL && !document.hidden) kick();
@@ -81,7 +81,7 @@ function mountain(el) {
   const R = window.RS_ROUTE; if (!R) return;
   const backdrop = el.dataset.mode === "backdrop";
   const { scene, camera, ticks, renderer, kick } = stage(el, { fov: backdrop ? 34 : 38 });
-  scene.fog = new THREE.FogExp2(0x1c0a24, backdrop ? 0.07 : 0.05);
+  scene.fog = new THREE.FogExp2(0x16202b, backdrop ? 0.07 : 0.05);
 
   // every pole at its plan position (along its segment's curve) and its height from the data
   const curves = {}, segs = {};
@@ -122,7 +122,7 @@ function mountain(el) {
     h += Math.max(0, z - 0.6) * 0.15 + d * 0.02 * noise(z, x);
     P.setY(i, h);
     const t = Math.min(1, Math.max(0, h / 3.2));
-    tmp.setRGB(0.10 + 0.32 * t, 0.04 + 0.10 * t, 0.10 + 0.18 * t);
+    tmp.setRGB(0.07 + 0.20 * t, 0.10 + 0.22 * t, 0.13 + 0.24 * t);
     if (h > 2.4) tmp.lerp(new THREE.Color(0xe9d6cb), Math.min(1, (h - 2.4) * 1.4));
     col.set([tmp.r, tmp.g, tmp.b], i * 3);
   }
@@ -137,14 +137,14 @@ function mountain(el) {
   }
 
   // light: moonlight, a warm glow at the Bhawan, the sky
-  scene.add(new THREE.HemisphereLight(0x8a5a9a, 0x1a0812, 0.9));
+  scene.add(new THREE.HemisphereLight(0x8fa3b8, 0x121a23, 0.9));
   const moon = new THREE.DirectionalLight(0xc9b8ff, 1.3); moon.position.set(-6, 9, 4); scene.add(moon);
   const bh = segs["bhawan"][Math.floor(segs["bhawan"].length / 2)].v;
   const temple = new THREE.PointLight(0xffb040, 9, 5, 1.6); temple.position.copy(bh).add(new THREE.Vector3(0, 0.25, 0));
   scene.add(temple);
 
   // the thread: each segment as a glowing tube
-  const threadMat = new THREE.MeshBasicMaterial({ color: C.saffron });
+  const threadMat = new THREE.MeshBasicMaterial({ color: 0xe0423a });
   const haloMat = new THREE.MeshBasicMaterial({ color: C.sindoor, transparent: true, opacity: 0.25,
     blending: THREE.AdditiveBlending, depthWrite: false });
   for (const c of Object.values(route)) {
@@ -228,7 +228,7 @@ function mountain(el) {
       const name = w.pick[w.leg], c = route[name], len = R.length[name] / 1000;
       w.u += (w.v * dt) / len;
       if (w.u >= 1) { w.u = 0; w.leg += 1; if (w.leg >= ORDER.length) { w.leg = 0; w.pick = ORDER.map(o => o[Math.floor(Math.random() * o.length)]); } }
-      const q = route[w.pick[w.leg]].getPointAt(Math.min(1, w.u));
+      const q = route[w.pick[w.leg]].getPointAt(Math.max(0, Math.min(1, w.u)));
       wp[i * 3] = q.x; wp[i * 3 + 1] = q.y + 0.035; wp[i * 3 + 2] = q.z;
     });
     wg.attributes.position.needsUpdate = true;
@@ -335,14 +335,14 @@ function band(el) {
 /* ======================================================================= a pole's radio dome (explorer) */
 function coverage(el) {
   const { scene, camera, ticks, renderer, kick } = stage(el, { fov: 36 });
-  scene.fog = new THREE.Fog(0x14081a, 70, 150);
+  scene.fog = new THREE.Fog(0x121a23, 70, 150);
   scene.add(new THREE.HemisphereLight(0xb89cff, 0x1a0812, 1.0));
   const sun = new THREE.DirectionalLight(0xffe0c0, 1.4); sun.position.set(5, 12, 8); scene.add(sun);
   const S = 0.1;                                          // scene units per metre
   // the track and a long steel shelter over it
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 30), new THREE.MeshStandardMaterial({ color: 0x24101f, roughness: 1 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 30), new THREE.MeshStandardMaterial({ color: 0x1a2430, roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; scene.add(ground);
-  const path = new THREE.Mesh(new THREE.PlaneGeometry(64, 1.6), new THREE.MeshStandardMaterial({ color: 0x5a1a2a, roughness: 0.9 }));
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(64, 1.6), new THREE.MeshStandardMaterial({ color: 0x2c3a47, roughness: 0.9 }));
   path.rotation.x = -Math.PI / 2; path.position.y = 0.01; scene.add(path);
   const roofGeo = new THREE.PlaneGeometry(64, 2.6, 640, 1); roofGeo.rotateX(-Math.PI / 2);
   const rp = roofGeo.attributes.position; for (let i = 0; i < rp.count; i++) rp.setY(i, 0.04 * Math.sin(rp.getX(i) * 18));

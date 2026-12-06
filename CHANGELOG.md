@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12-r4.6: a professional website
+
+- The site, the explorer and the story and guide pages move from the night-yatra theme to a survey-sheet look:
+  paper for prose, ink panels for every live model, one thread red for the route and alarms, amber for poles.
+  One type family (Archivo, wide for headings).
+- The hero is the route itself, as a red thread on contour lines with the control-room log beside it, and a key-facts
+  line underneath. Garlands, embers, the marquee and the decorative capitals are gone; nothing fades in on scroll.
+- The audit's 42 claims are drawn as status squares. The 3D scenes use the same palette, and a negative first
+  frame time that could stop the 3D mountain's animation is clamped.
+
 ## 2026.11-r4.2: the weak points
 
 - **Listening in step** (`sync.py`), the fix for the tether and for every command to a band, modelled with standard
