@@ -2,6 +2,15 @@
 
 <p align="center"><img src="docs/img/roadmap.svg" alt="Roadmap timeline" width="100%"></p>
 
+[Revision 5 work log](journal/daily/2026-12-21.md) · [Pilot design](journal/RESEARCH.md)
+
+### Outstanding work before a pilot
+
+- Integrate wearable drivers. Measure BLE synchronization, battery current, feedback delivery, radio coverage and motion data.
+- Verify staffing and travel times. Rehearse independent assistance during network loss.
+- Test provisioning, persistent queue recovery, authenticated operator access, retention across backups and reassignment with new journey IDs. The synthetic journal is unsuitable for personal data.
+- Review accessible interaction with adult volunteers before considering vulnerable populations.
+
 Each stop ends in something finished and public. A peer-reviewed paper comes last, once measurements stand.
 
 | When | Stop | Output | Status |

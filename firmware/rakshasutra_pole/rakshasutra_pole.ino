@@ -1,9 +1,7 @@
 /* Rakshasutra smart pole: BLE scanner + edge filter + LoRaWAN uplink.
  *
- * STATUS: reference sketch. It has NOT been compiled in CI and has NOT run on hardware.
- * The logic it calls (rs_core.c) is tested on a host computer against the Python
- * reference; the radio glue below is written from the library documentation and will
- * need bring-up on a real board.
+ * STATUS: bench sketch. No hardware validation. Keep test keys out of source control.
+ * Provision the rs-radio namespace on the bench before enabling transmissions.
  *
  * Target      ESP32-S3 with an SX1262 (SPI) and a 3 dBi whip routed above the shelter roof
  * Libraries   NimBLE-Arduino 2.x (built with extended advertising enabled, for Coded PHY)
@@ -16,6 +14,7 @@
  */
 #include <NimBLEDevice.h>
 #include <RadioLib.h>
+#include <Preferences.h>
 
 #include "rs_core.h"
 
@@ -50,7 +49,29 @@ struct Pending { uint8_t fport, len, confirmed; uint32_t notBefore; uint8_t data
 static Pending outbox[48], sosbox[RS_SOS_PER_MINUTE * 2];
 static volatile int outCount = 0, sosCount = 0;
 
-static double nowSeconds() { return millis() / 1000.0; }
+static uint32_t dropped = 0, droppedSOS = 0, failed = 0, retries = 0;
+static bool ready = false, radioStarted = false;
+static double nowSeconds() { return esp_timer_get_time() / 1000000.0; }
+
+static bool connectRadio() {
+  if (!radioStarted) {
+    if (radio.begin() != RADIOLIB_ERR_NONE) return false;
+    Preferences prefs;
+    if (!prefs.begin("rs-radio", true)) return false;
+    uint64_t join = prefs.getULong64("joinEUI", 0);
+    uint64_t dev = prefs.getULong64("devEUI", 0);
+    uint8_t nwk[16], app[16];
+    bool valid = dev && prefs.getBytes("nwkKey", nwk, sizeof(nwk)) == sizeof(nwk)
+                     && prefs.getBytes("appKey", app, sizeof(app)) == sizeof(app);
+    prefs.end();
+    if (!valid || node.beginOTAA(join, dev, nwk, app) != RADIOLIB_ERR_NONE) return false;
+    radioStarted = true;
+  }
+  if (!node.isActivated()) node.activateOTAA();
+  if (!node.isActivated()) return false;
+  node.setADR(false);
+  return node.setDatarate(5) == RADIOLIB_ERR_NONE;
+}
 
 static void enqueue(uint8_t fport, const uint8_t *payload, size_t len, int confirmed, void *ctx) {
   (void)ctx;
@@ -58,7 +79,11 @@ static void enqueue(uint8_t fport, const uint8_t *payload, size_t len, int confi
   Pending *box = sos ? sosbox : outbox;
   volatile int &count = sos ? sosCount : outCount;
   int cap = sos ? (int)(sizeof(sosbox) / sizeof(sosbox[0])) : 48;
-  if (count >= cap || len > sizeof(outbox[0].data)) return;
+  if (count >= cap || len > sizeof(outbox[0].data)) {
+    if (sos) ++droppedSOS;
+    else ++dropped;
+    return;
+  }
   Pending &p = box[count];
   p.fport = fport; p.len = (uint8_t)len; p.confirmed = (uint8_t)confirmed;
   p.notBefore = millis() + (sos ? esp_random() % 201 : 0);
@@ -67,12 +92,17 @@ static void enqueue(uint8_t fport, const uint8_t *payload, size_t len, int confi
 }
 
 static void transmit(const Pending &p) {
-  int16_t state = node.sendReceive(p.data, p.len, p.fport, p.confirmed != 0);
-  if (state < RADIOLIB_ERR_NONE && p.fport == RS_FPORT_SOS) {
-    node.setDatarate(3);                         // IN865 DR3 = SF9: one repeat with more link margin
-    node.sendReceive(p.data, p.len, p.fport, true);
-    node.setDatarate(5);                         // back to DR5 = SF7
+  LoRaWANEvent_t down = {};
+  int16_t state = node.sendReceive(p.data, p.len, p.fport, p.confirmed != 0, nullptr, &down);
+  if (p.confirmed && (state <= 0 || !down.confirming)) {
+    ++retries;
+    node.setDatarate(3);
+    down = {};
+    state = node.sendReceive(p.data, p.len, p.fport, true, nullptr, &down);
+    node.setDatarate(5);
   }
+  if (state < 0 || (p.confirmed && (state == 0 || !down.confirming))) ++failed;
+  ready = node.isActivated();
 }
 
 // Take the first item of a queue whose time has come, under the lock.
@@ -114,11 +144,13 @@ void setup() {
   poleLock = xSemaphoreCreateMutex();
   rs_pole_init(&pole, POLE_HITS_REQUIRED, POLE_RSSI_GATE);
 
-  int16_t state = radio.begin();
-  if (state != RADIOLIB_ERR_NONE) { Serial.printf("radio.begin failed: %d\n", state); }
-  // Keys: read joinEUI, devEUI, nwkKey and appKey from encrypted NVS here and call
-  // node.beginOTAA(joinEUI, devEUI, nwkKey, appKey); then node.activateOTAA().
-  // They are deliberately not in this file.
+  if (!poleLock) {
+    Serial.println("No queue lock. Rebooting");
+    delay(1000);
+    ESP.restart();
+    return;
+  }
+  ready = connectRadio();
 
   NimBLEDevice::init("");
   NimBLEScan *scan = NimBLEDevice::getScan();
@@ -148,6 +180,17 @@ void loop() {
     rs_pole_heartbeat(&pole, enqueue, nullptr);
     xSemaphoreGive(poleLock);
   }
-  drainOutbox();                                       // SOS first; it waits at most for the uplink already on air
+  static uint32_t lastStatus = 0;
+  if (ms - lastStatus >= 30000) {
+    lastStatus = ms;
+    xSemaphoreTake(poleLock, portMAX_DELAY);
+    unsigned lost = dropped, lostSOS = droppedSOS;
+    int normal = outCount, urgent = sosCount;
+    xSemaphoreGive(poleLock);
+    Serial.printf("ready=%d queued=%d sos=%d dropped=%u sosDropped=%u retries=%u failed=%u\n",
+                  ready, normal, urgent, lost, lostSOS, (unsigned)retries, (unsigned)failed);
+    if (!ready) ready = connectRadio();
+  }
+  if (ready) drainOutbox();
   delay(10);
 }

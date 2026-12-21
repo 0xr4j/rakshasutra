@@ -819,8 +819,8 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
         <text x="115" y="48" text-anchor="middle" class="sfont" style="fill:#F4F5F1">SEPARATION · FAMILY 0421</text>
         <rect x="120" y="172" width="80" height="16" fill="#25303C"/><rect x="90" y="186" width="140" height="8" rx="4" fill="#25303C"/>
       </svg>
-      <span class="when">151 s later · control room</span><h3>The map notices</h3>
-      <p>The server measures distance along the path, not as the crow flies. When band and tag are more than 200 m apart for 30 s, it raises a separation: a median 151 s after they part (simulated).</p>
+      <span class="when">160 s later · control room</span><h3>The map notices</h3>
+      <p>The server measures distance along the path, not as the crow flies. When band and tag are more than 200 m apart for 30 s, it raises a separation: a median 160 s after they part (simulated).</p>
     </li>
     <li class="frame6 rv d1">
       <svg viewBox="0 0 320 210" role="img" aria-label="A guard with a handheld radio walks toward the pole where the girl was last heard while the grandmother's tag shows her last pole.">
@@ -957,7 +957,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
       </button>
       <p class="sosread" id="sosRead" aria-live="polite">Tap it: nothing happens. Hold it for two seconds.</p>
       <div class="kinds" role="group" aria-label="Or pick an emergency">
-        <button data-k="help">Help · lost</button><button data-k="medical">Medical</button><button data-k="fall">A fall</button><button data-k="lost">Parent: lost my child</button>
+        <button data-k="help">Help · lost</button><button data-k="medical">Medical</button><button data-k="fall">A fall</button><button data-k="lost">Confirmed child search</button>
       </div>
       <div class="cancelbox" id="cancelBox" hidden><b>The band is buzzing.</b> <span id="cancelLeft">20</span> s to cancel before it calls. <button id="cancelBtn">I'm fine: cancel</button></div>
     </div>
@@ -1062,7 +1062,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
     <div class="stat rv d2"><div class="v"><span class="count" data-to="97.1" data-dec="1">97.1</span><small>%</small></div><p>of passengers at 20 km/h reported with 150 other wristbands in range; 83.7% with 300.</p><span class="tag">calculated</span></div>
     <div class="stat rv"><div class="v"><span class="count" data-to="46" data-dec="0">46</span><small>m</small></div><p>median distance between a walking person and the pole the control room names.</p><span class="tag">simulated</span></div>
     <div class="stat rv d1"><div class="v"><span class="count" data-to="12.8" data-dec="1">12.8</span><small>mo</small></div><p>on one coin cell at 25 °C on Coded PHY; 9.0 months at −5 °C, 48.2 on 1M PHY.</p><span class="tag">calculated</span></div>
-    <div class="stat rv d2"><div class="v"><span class="count" data-to="151" data-dec="0">151</span><small>s</small></div><p>median time to flag a separation, with the recommended 30 s confirmation.</p><span class="tag">simulated</span></div>
+    <div class="stat rv d2"><div class="v"><span class="count" data-to="160" data-dec="0">160</span><small>s</small></div><p>median time to flag a separation, with the recommended 30 s confirmation.</p><span class="tag">simulated</span></div>
   </div>
   <div class="twochart">
     <div class="chart rv"><h3>Frame loss at 3,000 wristbands</h3><p class="sub">one 60-pole gateway cell, 8 channels · calculated</p>
@@ -1077,7 +1077,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
       <div class="hbar"><span class="lab">Six cells, no capture</span><div class="track"><div class="fill" data-w="37.5"></div></div><span class="val">37.5%</span></div></div>
   </div>
   <figure class="rv"><img src="img/walk.png" alt="Track distance of the parent tag and the child's band over time as reconstructed by the server, with the moment they take different branches, the moment the separation is flagged, and the SOS." loading="lazy">
-  <figcaption>One simulated family, reconstructed by the server from 151 uplinks: separation flagged 120 s after they part, 350 m apart; SOS on screen 0.5 s after the button. <span class="tag">simulated</span></figcaption></figure>
+  <figcaption><a href="drill.html">Replay the trace</a> and inspect the early false alert. The server receives 142 uplinks: separation flagged 123 s after they part, 350 m apart; SOS on screen 0.1 s after the button. <span class="tag">simulated</span></figcaption></figure>
 <pre><span class="c"># replay the same log yourself</span>
 <span class="p">$</span> git clone https://github.com/0xr4j/rakshasutra && cd rakshasutra
 <span class="p">$</span> pip install -e .
@@ -1125,7 +1125,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
     <a class="card rv d2" href="Rakshasutra-White-Paper-WP01.pdf"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4M8 11h6M8 14h6"/></svg></span><h3>White Paper WP-01</h3><p>The architecture in 19 pages, revision 4, with the model's numbers.</p><span class="go">PDF</span></a>
     <a class="card rv" href="story.html"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M10 17s-6-3.5-6-8a3.5 3.5 0 0 1 6-2.4A3.5 3.5 0 0 1 16 9c0 4.5-6 8-6 8z"/></svg></span><h3>The story</h3><p>Mini, her Dadi and the listening lamps: the whole design told as a story a child can follow.</p><span class="go">Read the story</span></a>
     <a class="card rv d1" href="guide.html"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M4 3h12v14H4z"/><path d="M7 7h6M7 10h6M7 13h4"/></svg></span><h3>The guide</h3><p>The formal explanation: every part, every number and where it comes from, in plain language.</p><span class="go">Read the guide</span></a>
-    <a class="card rv d3" href="https://github.com/0xr4j/rakshasutra"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M7 6l-4 4 4 4M13 6l4 4-4 4"/></svg></span><h3>The code</h3><p>Python package and command line, C firmware core, 168 tests, every result and the script that wrote it.</p><span class="go">GitHub</span></a>
+    <a class="card rv d3" href="https://github.com/0xr4j/rakshasutra"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M7 6l-4 4 4 4M13 6l4 4-4 4"/></svg></span><h3>The code</h3><p>Python package and command line, C firmware core, 185 tests, every result and the script that wrote it.</p><span class="go">GitHub</span></a>
   </div>
   <div class="cta-band rv"><p>Have a steel shelter and an afternoon, experience with dense Bluetooth scanning, or a role in crowd safety?</p><a class="btn" href="https://github.com/0xr4j/rakshasutra/issues/new?template=offer-data.yml">Offer a measurement</a></div>
 </div></section>
@@ -1478,7 +1478,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
     var map = document.getElementById("dmap"); if (!map) return;
     var track = document.getElementById("dTrack"), L = track.getTotalLength(), M = 3000, ns2 = "http://www.w3.org/2000/svg";
     var RADIO = 0.7, ACK = 15, V = 1.0, STILL = 10, CANCEL = 20;
-    var STATS = [[2.3, 91], [4.1, 55], [7.2, 35]];
+    var STATS = [[2.3, 90], [4.1, 55], [7.2, 35]];
     var SPACE = [500, 1000, 2000], spacing = 1000, posts = [], MED = 1750;
     function pt(m){ return track.getPointAtLength(L*Math.max(0, Math.min(M, m))/M); }
     var $ = function(id){ return document.getElementById(id); };
@@ -1519,7 +1519,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
         log(r, base, "<b>SOS</b> on air every 200 ms. A stranger sees only \"SOS\"; the kind is sealed.", "sos"); });
       at(base + RADIO, function(){
         log(r, base + RADIO, "Control room: <b>" + label + "</b>, signature verified.", "sos");
-        if (kind === "lost") { place("dChild", target, true); log(r, base + RADIO, "Read as <b>lost child</b>: guards go to where the child was last heard, " + Math.round(Math.abs(target - caller)) + " m away. The child's band is told to buzz."); }
+        if (kind === "lost") { place("dChild", target, true); log(r, base + RADIO, "Operator confirms a <b>missing child report</b>: guards go to where the child was last heard, " + Math.round(Math.abs(target - caller)) + " m away. The child's band is told to buzz."); }
         var g = nearest(target), d = Math.abs(g - target); r.guard = g;
         line("dDown", CR, pt(g), true);
         log(r, base + RADIO, "Sent: <b>guard post</b> " + Math.round(d) + " m along the track.");

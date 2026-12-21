@@ -121,7 +121,8 @@ def test_family_walk_end_to_end():
     w = simulate.family_walk()
     room, kinds = w["room"], [e.kind for e in w["room"].events]
     assert "SEPARATION" in kinds and kinds.count("SOS") == 1
-    sep = next(e for e in room.events if e.kind == "SEPARATION")
+    early, sep = [e for e in room.events if e.kind == "SEPARATION"]
+    assert early.time < next(e.time for e in room.events if e.kind == "REUNITED") < w["split_s"]
     sos = next(e for e in room.events if e.kind == "SOS")
     assert w["split_s"] < sep.time < w["split_s"] + 240        # flagged within four minutes of the split
     assert 0 <= sos.time - w["sos_s"] < 1.0                    # alarm within a second on this path
@@ -130,9 +131,8 @@ def test_family_walk_end_to_end():
     assert child.segment == "sanjichhat" and parent.segment == "himkoti"
     assert not room.registry.forged_sos and not room.registry.stale_or_unknown
     assert all(len(toks) == 2 and all(len(t) == 8 for t in toks) for *_x, toks in room.wakes)
-    # two separation wakes (child and parent), then the child's SOS tells the parent tag to buzz
-    assert [(uid, toks[0][4]) for _t, uid, _p, toks in room.wakes] == [("band-0421", 2), ("tag-0421", 2),
-                                                                       ("tag-0421", 3)]
+    # First a short false alert, then the real split and SOS.
+    assert [(uid, toks[0][4]) for _t, uid, _p, toks in room.wakes] == 2 * [("band-0421", 2), ("tag-0421", 2)] + [("tag-0421", 3)]
 
 
 

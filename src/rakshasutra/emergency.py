@@ -12,10 +12,8 @@ The wristband has always had an SOS button. This module adds what happens around
   a press cancels it, otherwise the band raises FALL. Thresholds are assumed; nothing here is measured.
 * **Sending someone.** `Posts` places guard posts along the route and medical posts at a few points.
   `Dispatcher` turns a verified SOS into an incident: HELP goes to the nearest guard post, MEDICAL and FALL to the
-  nearest medical post and the nearest guards. A child's HELP also tells the family's parent tag; a parent tag's
-  HELP while its child is away (200 m along the track, or the family already flagged) means "I have lost my child"
-  and sends guards to where the child was last heard; with the child beside them, the parent is helped themself. An incident nobody
-  acknowledges within a minute goes to the next post, and then to the control-room supervisor.
+  nearest available medical post and guard. A guardian's HELP always routes to that caller.
+  A separate operator-confirmed report opens a child search. Each requested service escalates independently.
 * **How long.** `simulate_response` adds the radio (the SOS simulation), the wait for a responder to acknowledge,
   and the walk along the route.
 """
@@ -140,13 +138,17 @@ class Incident:
     iid: int
     uid: str
     kind: int
-    pole: int
+    pole: int | None
     raised: float
     target_pole: int                      # where responders go: the caller, or the lost child
     lost_child: str | None = None
     sent: list = field(default_factory=list)          # [(time, post name)]
-    acked: tuple | None = None                        # (time, post name)
-    escalations: int = 0
+    acknowledgements: dict = field(default_factory=dict)  # role -> (time, responder)
+    deadlines: dict = field(default_factory=dict)         # role -> next escalation
+    stages: dict = field(default_factory=dict)
+    arrivals: dict = field(default_factory=dict)
+    arrival_due: dict = field(default_factory=dict)
+    overdue: set = field(default_factory=set)
     closed: tuple | None = None                       # (time, outcome)
 
     @property
@@ -161,6 +163,7 @@ class Dispatcher:
     posts: list = None
     escalate_s: float = P["escalate_s"]
     incidents: list = field(default_factory=list)
+    unavailable: set = field(default_factory=set)
 
     def __post_init__(self):
         if self.posts is None:
@@ -168,7 +171,9 @@ class Dispatcher:
 
     def nearest(self, pole: int, kind: str, exclude=()) -> list[tuple[float, Post]]:
         d = self.trek.distances_from(pole)
-        return sorted((d[p.pole], p) for p in self.posts if p.kind == kind and p.name not in exclude)
+        choices = ((d[p.pole], p) for p in self.posts if p.kind == kind
+                   and p.name not in exclude and p.name not in self.unavailable)
+        return sorted(choices, key=lambda item: (item[0], item[1].name))
 
     def needs(self, inc: Incident) -> list[str]:
         return ["medical", "guard"] if inc.kind in (MEDICAL, FALL) else ["guard"]
@@ -176,12 +181,16 @@ class Dispatcher:
     def choose(self, inc: Incident, exclude=(), kinds=None) -> list[tuple[float, Post]]:
         out = []
         for kind in kinds or self.needs(inc):
-            near = self.nearest(inc.target_pole, kind, exclude)
+            candidates = {p.name for p in self.posts if p.kind == kind}
+            busy = {name for i in self.incidents if i.closed is None for _, name in i.sent
+                    if name in candidates
+                    and (kind not in i.acknowledgements or i.acknowledgements[kind][1] == name)}
+            near = self.nearest(inc.target_pole, kind, busy.union(exclude))
             if near:
                 out.append(near[0])
         return out
 
-    def open(self, uid: str, kind: int, pole: int, t: float, target_pole: int | None = None,
+    def open(self, uid: str, kind: int, pole: int | None, t: float, target_pole: int | None = None,
              lost_child: str | None = None) -> Incident:
         inc = Incident(len(self.incidents) + 1, uid, kind, pole, t, pole if target_pole is None else target_pole,
                        lost_child)
@@ -189,12 +198,12 @@ class Dispatcher:
         return inc
 
     def open_for(self, uid: str) -> Incident | None:
-        return next((i for i in reversed(self.incidents) if i.uid == uid and i.closed is None), None)
+        return next((i for i in reversed(self.incidents) if i.uid == uid and i.closed is None and not i.lost_child), None)
 
-    def due(self, t: float) -> list[Incident]:
-        """Open, unacknowledged incidents whose next escalation is due."""
-        return [i for i in self.incidents if i.closed is None and i.acked is None and i.escalations < 2
-                and t - i.raised >= self.escalate_s * (i.escalations + 1)]
+    def due(self, t: float):
+        """One timer per requested service, including when no post was available."""
+        return sorted((deadline, i.iid, role) for i in self.incidents if i.closed is None
+                      for role, deadline in i.deadlines.items() if deadline <= t)
 
 
 # ---------------------------------------------------------------- how long until someone is there
@@ -217,6 +226,10 @@ def simulate_response(trials: int = 20000, seed: int = 0, guard_spacing_m: float
     miss = P["responder_no_ack_p"] if p_no_ack is None else p_no_ack
     v = P["responder_speed_mps"] if speed_mps is None else speed_mps
     radio = simulate_sos(tags=tags, trials=trials, seed=seed, samples=True)["samples"]
+    # Undelivered alarms cannot meet an end-to-end deadline.
+    if not radio.size:
+        raise ValueError("No delivered alarms to estimate conditional latency")
+    delivered = radio.size / trials
     radio = rng.choice(radio, trials)
     poles = rng.integers(1, len(trek.poles) + 1, trials)
     near = {}                                              # pole -> {kind: [first, second] distances}
@@ -235,7 +248,8 @@ def simulate_response(trials: int = 20000, seed: int = 0, guard_spacing_m: float
         if samples:
             out.setdefault("samples", {})[kind] = total
         out[kind] = dict(median_s=float(np.median(total)), p95_s=float(np.percentile(total, 95)),
-                         within_5min=float((total <= 300).mean()), within_10min=float((total <= 600).mean()),
+                         within_5min=delivered * float((total <= 300).mean()),
+                         within_10min=delivered * float((total <= 600).mean()), delivered=delivered,
                          walk_median_m=float(np.median(dist)), walk_share=float(np.median((dist / v) / total)),
                          radio_share=float(np.median(radio / total)), escalated=float(missed.mean()))
     fall = FallDetector().delay_s()

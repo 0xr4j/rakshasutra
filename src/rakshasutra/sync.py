@@ -87,6 +87,14 @@ def tether_alarm_delay_s(interval_s: float | None = None) -> float:
     return (P["sync_interval_s"] if interval_s is None else interval_s) * P["tether_misses"]
 
 
+def burst_alarm_rate(repeat_miss: float, distance_m=2.0, crowd=150):
+    """Stationary two-state loss process. Keep marginal misses fixed, vary P(miss | miss)."""
+    q = 1 - sync_packet_success(distance_m, crowd)
+    if not 0 <= repeat_miss < 1 or q * (1 - repeat_miss) > 1 - q:
+        raise ValueError("Infeasible transition probability")
+    return 3600 / P["sync_interval_s"] * q * (1 - repeat_miss) * repeat_miss ** (P["tether_misses"] - 1)
+
+
 def simulate_tether_sync(hours: float = 200.0, crowd: int = 150, seed: int = 0, interval_s: float | None = None) -> dict:
     """Monte Carlo of the synchronised tether with the child beside the parent: false alarms and current, counting the
     wider windows after misses."""

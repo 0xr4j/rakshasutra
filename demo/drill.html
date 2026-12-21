@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rakshasutra · Control room replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ed;color:#172639;font:16px/1.5 system-ui}
+main{max-width:980px;margin:auto;padding:5vw 4vw}header,nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{border-bottom:2px solid;padding-bottom:14px}header b,small{font:700 12px monospace;letter-spacing:.11em;text-transform:uppercase}
+a{color:#94340f}h1{font:normal clamp(30px,5vw,54px) Georgia;margin:32px 0 8px}
+p{margin:6px 0 22px}button,select{background:#fff;border:1px solid #7b8892;border-radius:5px;color:inherit;font:inherit;padding:7px 14px;cursor:pointer}
+button:hover,button:focus{background:#dce7ea}#play{background:#172639;color:white;min-width:90px}
+input{width:100%;accent-color:#af4220;margin:24px 0}article{background:white;border:1px solid #ccd1d4;border-radius:8px;padding:20px;flex:1 1 200px;min-height:133px}
+strong{display:block;font-size:22px;line-height:1.3;margin:9px 0}#feed{padding:0;list-style:none}li{display:grid;grid-template-columns:80px 160px 1fr;gap:10px;padding:14px 0;border-top:1px solid #c2c9c9}
+li b{color:#913218;font:600 14px/1.8 monospace}time{font-variant-numeric:tabular-nums}#progress{margin:26px 0 10px}
+@media(max-width:620px){li{grid-template-columns:70px 1fr}li span{grid-column:2}main{padding:22px 16px}article{min-height:auto}}
+</style>
+<main><header><b>Rakshasutra / Training</b><a href="index.html">Project home</a></header>
+<h1>Control room replay</h1><p>Adhkuwari junction · Synthetic observations only. Step through the same walk with either confirmation setting.</p>
+<nav><button id="play">Play</button><button id="early">Early alert</button><button id="split">Route split</button><button id="alarm">SOS</button>
+<label>Confirmation <select id="delay"><option>0 s</option><option>30 s</option></select></label></nav>
+<input type="range" id="seek" aria-label="Uplink number" min="0" value="0">
+<div class="row"><article><small>Child · band</small><strong id="child"></strong><span id="bc"></span></article>
+<article><small>Guardian · tag</small><strong id="adult"></strong><span id="ac"></span></article>
+<article><small>Family state</small><strong id="statusText"></strong><span id="stage"></span></article></div>
+<div class="row" id="progress"><small id="clock"></small><small id="count"></small></div>
+<ul id="feed"></ul><p>Event times are simulated. A command in the queue does not confirm delivery. Pole counts show distinct senders, not network health.</p></main>
+<script>
+const streams=/*DATA*/;
+const el=id=>document.getElementById(id), slider=el('seek');
+slider.max=streams[0].length-1;
+let timer;
+function render(){
+ const rows=streams[el('delay').selectedIndex], i=Number(slider.value), r=rows[i];
+ r.positions.forEach(([pole,name,age,state],k)=>{
+   el(k?'adult':'child').textContent=pole?'Pole '+pole+' · '+name:'No sighting';
+   el(k?'ac':'bc').textContent=state+(pole?' · '+age+' s ago':'');
+ });
+ el('clock').textContent='T + '+r.t.toFixed(2)+' s';
+ el('count').textContent=(i+1)+' / '+rows.length+' uplinks · '+r.poles+' poles heard';
+ el('statusText').textContent=r.state;
+ el('stage').textContent=r.t<690?'Walking together':'On separate branches';
+ const list=el('feed'); list.replaceChildren();
+ for(const [kind,detail,t] of rows.slice(0,i+1).flatMap(row=>row.events).reverse().slice(0,10)){
+   const item=document.createElement('li');
+   for(const [tag,text] of [['time',t+' s'],['b',kind],['span',detail]]){
+     const node=document.createElement(tag);node.textContent=text;item.append(node);
+   }
+   list.append(item);
+ }
+ if(!list.children.length)list.textContent='No alerts yet.';
+}
+function stop(){clearInterval(timer);timer=null;el('play').textContent='Play'}
+function jump(t){stop();slider.value=streams[0].findIndex(r=>r.t>=t);render()}
+el('play').onclick=()=>{
+ if(timer)return stop();
+ if(slider.value===slider.max)slider.value=0;
+ el('play').textContent='Pause';
+ timer=setInterval(()=>{slider.stepUp();render();if(slider.value===slider.max)stop()},260);
+};
+el('early').onclick=()=>jump(139.99);
+el('split').onclick=()=>jump(690);
+el('alarm').onclick=()=>jump(840.1);
+slider.oninput=render;el('delay').onchange=render;jump(840.1);
+</script></html>

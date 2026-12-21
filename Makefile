@@ -7,6 +7,7 @@ test:
 results:      # every study; a few seconds, all seeds fixed
 	$(PY) experiments/write_params.py
 	$(PY) experiments/run_all.py
+	$(PY) experiments/reliability.py
 examples:
 	$(PY) experiments/make_examples.py
 figures:

@@ -562,11 +562,9 @@ tested on any recording of real falls, and its false-alarm rate is unknown.
 
 \textbf{Dispatch.} A verified SOS opens an incident. Help goes to the nearest guard post along the track; medical and
 fall go to the nearest medical post and the nearest guard. When a child's band calls for help, the family's parent
-tag is sent a signed \emph{notify} command and buzzes. When a parent tag calls for help while its child is placed
-200~m or more away along the track, or the family is already flagged as separated, the server reads it as ``I have
-lost my child'': the guards go to the pole where the child was last heard, not to the parent, and the child's band is
-told to buzz. With the child beside the parent, the parent is helped like anyone else, and a second hold brings a
-medical team to the parent even after a lost-child call. An incident that no post acknowledges within \EmEscalate~s goes to the next posts, and after
+tag is queued a signed notification. A guardian's HELP always goes to that guardian. A separate operator
+report can initiate a search for a specific child with a recent sighting. An uncertain position requires review.
+Each service that fails to acknowledge within \EmEscalate~s escalates to another post, then after
 another \EmEscalate~s to the control-room supervisor. A post that acknowledges triggers a \emph{help is coming}
 command, which the caller's band shows as a light pattern; like every command to a band it arrives a median
 \CmdMedian~s later once bands listen in step (Section~\ref{sec:sync}), about \WakeMedian~s with the blind scan.
@@ -612,11 +610,10 @@ old pole until the next arrival got through, and raised false alarms that lasted
 confirmation delay, it raised \SepFalse{} false alarms in \SepFamilyHours{} family-hours of walking together, about
 \SepFalseRate{} per family per hour (95\% interval for the count: \SepFalseLow{} to \SepFalseHigh). Waiting until a
 separation has lasted 30~s gave \SepFalseThirty{} false alarms (\SepFalseThirtyLow{} to \SepFalseThirtyHigh) and a
-median delay of \SepMedianThirty~s; waiting 60~s gave \SepFalseSixty{} and \SepMedianSixty~s, and flagged only
+median delay of \SepMedianThirty~s; waiting 60~s gave \SepFalseSixty{} and \SepMedianSixty~s, and flagged
 \SepFlaggedSixty\% of separations within the seven simulated minutes after the split. A 30~s confirmation is
-recommended (\code{ControlRoom.separation\_confirm\_s}). Even so, about \SepFalseRateThirty{} false alarms per family
-per hour would be about \SepPerHourTwoThousand{} an hour across 2,000 families, so the control room must treat a
-separation as a prompt to look, not an emergency, until measurement shows the real rate (simulated).
+recommended (\code{ControlRoom.separation\_confirm\_s}). The short exposure leaves the field rate uncertain.
+The separation study disables manual SOS. A separation alert prompts operator review.
 
 \subsection{Backend}
 Gateways and fibre poles publish to an MQTT broker; identity resolution and the graph distance run in memory; a worker
@@ -684,8 +681,7 @@ the sensitivity analysis of Section~3.2 shows how much the range depends on them
 \item \textbf{The capacity model} is pure ALOHA with a simple capture rule, without downlink traffic, gateway
 demodulator limits or a terrain model of which gateway hears which pole; the capture parameters, including its timing
 rule, are assumptions.
-\item \textbf{Separation alarms} are falsely raised about \SepFalseRateThirty{} times per family per hour even with the
-recommended 30~s confirmation, too often to treat each as an emergency at the scale of the route.
+\item \textbf{Separation alarms} require longer observation to bound the false alert rate with 30~s confirmation.
 \item \textbf{Bluetooth scanning in a dense crowd} is modelled only roughly: collisions on one primary channel, the time
 spent following auxiliary packets, and their collisions on secondary channels.
 \item \textbf{A pole cannot verify an SOS.} A sustained flood of forged frames that copy heard pseudonyms can exhaust a

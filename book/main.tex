@@ -830,10 +830,8 @@ and no recording of a real fall has been run through the detector. How often it 
 \textbf{Who is sent.} A verified alarm opens an incident. For help, the nearest guard post along the track is sent;
 for medical or a fall, the nearest medical post and the nearest guard. Two family rules make the parent tag useful:
 when a child calls for help, the family's tag is sent a signed command and buzzes, so the adult knows; and when the
-\emph{adult} calls for help while the child is 200~m or more away, the server reads it as ``I have lost my child'',
-sends the guards to the pole where the child was last heard, and tells the child's band to buzz so a guard can spot
-the right wrist. A grandmother who feels faint with the child at her side is not reporting a lost child, so then she
-is helped herself; and her second hold brings a medical team to her even after a lost-child call. If no post acknowledges
+\emph{adult} calls, help goes to the adult. A separate operator report opens a child search based on a
+recent sighting. Each service escalates independently. If no assigned post for a service acknowledges
 within \EmEscalate~s, the next posts are sent; a minute later the control-room supervisor is alerted. When a post
 does acknowledge, the caller's band is told that help is coming and changes its light. That message, like every
 command to a band, now arrives a median \CmdMedian~s later, once bands listen in step (Section~\ref{sec:sync}).
@@ -975,9 +973,7 @@ location. Even so it raised \SepFalse{} false alarms in \SepFamilyHours{} family
 \SepFalseRate{} per family per hour (95\% interval for the count, \SepFalseLow{} to \SepFalseHigh). Waiting until a
 separation has lasted 30~s before flagging it gives \SepFalseThirty{} false alarms (\SepFalseThirtyLow{} to
 \SepFalseThirtyHigh) and a median delay of \SepMedianThirty~s; waiting 60~s gives \SepFalseSixty{} and
-\SepMedianSixty~s, and flags only \SepFlaggedSixty\% of separations within the seven simulated minutes. A 30~s confirmation is the recommended setting. It does not make the alarm trustworthy on its own:
-\SepFalseRateThirty{} false alarms per family per hour would be about \SepPerHourTwoThousand{} an hour across 2,000
-families, so a separation alarm is a prompt to look, not an emergency. \lbl{simulated}
+\SepMedianSixty~s, and flags \SepFlaggedSixty\% of separations within the seven simulated minutes. A 30~s confirmation is the recommended setting. These walks disable manual SOS. The exposure is too short to estimate rare false alerts reliably. \lbl{simulated}
 
 \section{The backend}
 The white paper specifies an MQTT broker to absorb bursts, in-memory resolution, and batched writes to a time-series
@@ -1064,8 +1060,8 @@ the split of zone~4 are assumed. It is not a survey.
 \item \textbf{The capacity model is simple.} Poisson movement, pure ALOHA with a simple capture rule, one spreading
 factor. The capture parameters and which gateway hears which pole are assumptions (Chapter~\ref{ch:edge}). It is
 silent about gateway limits and downlink traffic.
-\item \textbf{Separation alarms are noisy.} Even with the recommended 30~s confirmation the server raises about
-\SepFalseRateThirty{} false alarms per family per hour (Chapter~\ref{ch:server}).
+\item \textbf{False alarms remain uncertain.} The study covers only \SepFamilyHours{} simulated
+family-hours before the split (Chapter~\ref{ch:server}).
 \item \textbf{The design values are unmeasured, and the conclusions depend on them.} With an exponent of 2.6 under the
 roof, Coded PHY still reaches the nearest pole from anywhere but no longer two, and 1M PHY reaches neither.
 \item \textbf{A pole cannot verify an SOS.} A sustained flood of forged frames that copy heard identifiers can use up a

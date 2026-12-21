@@ -231,8 +231,9 @@ def main():
                             "unseen_1", "unseen_2", "unseen_3"],
              [[k, v["loss"], v["err_median_m"], v["err_p95_m"], v["age_median_s"], v["age_p95_s"],
                v["unseen_streak"]["1"], v["unseen_streak"]["2"], v["unseen_streak"]["3"]] for k, v in loc.items()])
+    traces = {}  # replay identical no-SOS traffic for each confirmation setting
     S["separation"] = [{k: (r(v) if isinstance(v, float) else v)
-                        for k, v in locate.separation_delays(n=20 if QUICK else 100, confirm_s=c).items()}
+                        for k, v in locate.separation_delays(n=20 if QUICK else 100, confirm_s=c, traces=traces).items()}
                        for c in (0.0, 30.0, 60.0)]
     save_csv("separation.csv", ["confirm_s", "walks", "flagged", "median_s", "p95_s", "false_alarms",
                                 "false_alarms_per_family_hour"],
@@ -265,7 +266,7 @@ def walk_and_emergency(S):
     t = Trek()
     # 11. the family walk
     w = simulate.family_walk()
-    sep = next(e for e in w["room"].events if e.kind == "SEPARATION")
+    sep = next(e for e in w["room"].events if e.kind == "SEPARATION" and e.time >= w["split_s"])
     sos = next(e for e in w["room"].events if e.kind == "SOS")
     S["walk"] = dict(uplinks=len(w["log"]), split_s=r(w["split_s"], 1), separation_flag_s=r(sep.time, 1),
                      separation_delay_s=r(sep.time - w["split_s"], 1), separation_detail=sep.detail,

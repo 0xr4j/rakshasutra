@@ -123,7 +123,7 @@ def load_registry(path: str) -> Registry:
     reg = Registry()
     for t in data["tags"]:
         reg.register(t["uid"], bytes.fromhex(t["key"]), t["c_init"], t["t_pair"], t.get("family", ""),
-                     t.get("role", "band"))
+                     t.get("role", "band"), t.get("profile", ""))
     return reg
 
 
@@ -148,8 +148,8 @@ def cmd_respond(a) -> int:
 
 
 def cmd_trace(a) -> int:
-    room = ControlRoom(load_registry(a.registry))
-    log = read_log(a.log)
+    room = ControlRoom(load_registry(a.registry), separation_confirm_s=a.confirm)
+    log = sorted(read_log(a.log), key=lambda row: row["time_s"])
     for r in log:
         room.on_uplink(r["time_s"], r["pole"], r["fport"], r["payload"])
     if a.json:
@@ -231,6 +231,7 @@ def main(argv=None) -> int:
     s.add_argument("log", help="CSV with time_s, pole, fport, payload (hex)")
     s.add_argument("--registry", required=True, help="JSON file of paired wearables")
     s.add_argument("--json", action="store_true")
+    s.add_argument("--confirm", type=float, default=0, help="seconds to confirm separation")
     s.set_defaults(fn=cmd_trace)
     s = sub.add_parser("audit", help="every checkable number of the white paper, recomputed")
     s.add_argument("--results", help="results/summary.json, to include the simulated entries")
