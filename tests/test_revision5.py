@@ -169,3 +169,25 @@ def test_wearable_core(tmp_path):
                     fw / "rakshasutra_pole/rs_core.c", "-lm", "-o", binary], check=True)
     frames = subprocess.check_output([str(binary)], text=True).splitlines()
     assert frames == [build_frame(bytes(16), 17, flags=F_SOS, emergency=k).hex() for k in (MEDICAL, FALL)]
+
+
+def test_unconfirmed_arrival_requires_review_once():
+    room, keys = fixture()
+    room.on_uplink(0, 10, FPORT_SOS, alarm(keys))
+    room.acknowledge(1, 5, "guard")
+    room.tick(3600)
+    room.tick(3601)
+    assert [e.kind for e in room.events].count("OVERDUE") == 1
+    room.arrive(1, 3602, "guard")
+    assert not room.dispatcher.incidents[0].overdue
+
+
+def test_location_index_is_updated_after_a_move():
+    room, keys = fixture()
+    room.on_uplink(1, 10, FPORT_SOS, alarm(keys))
+    room.on_uplink(90, 14, FPORT_SOS, alarm(keys))
+    room.tick(181)
+    assert B not in room._at[10] and B in room._at[14]
+    assert room.location_state(B, 181) == "uncertain"
+    assert room.dispatcher.incidents[0].target_pole == 14
+    assert any(e.kind == "RETARGET" for e in room.events)

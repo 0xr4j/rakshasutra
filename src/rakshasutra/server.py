@@ -228,6 +228,13 @@ class ControlRoom:
         if inc is None:
             self._open_incident(uid, kind, pole, time)
             return
+        if inc.target_pole != pole:
+            self._log(time, "RETARGET", uid, pole, f"incident {inc.iid}: updated response location")
+            for role, (ack, name) in inc.acknowledgements.items():
+                if role in inc.arrival_due:
+                    post = next(p for p in self.dispatcher.posts if p.name == name)
+                    travel = self.trek.distance(post.pole, pole) / P["responder_speed_mps"]
+                    inc.arrival_due[role] = ack + travel + self.dispatcher.escalate_s
         inc.pole = inc.target_pole = pole
         if kind in (MEDICAL, FALL) and inc.kind == HELP:
             inc.kind = kind
@@ -255,6 +262,16 @@ class ControlRoom:
                 del inc.deadlines[role]
                 self._log(when, "ESCALATE", inc.uid, inc.target_pole, f"incident {iid}: {role} supervisor alerted")
 
+        for inc in self.dispatcher.incidents:
+            if inc.closed is not None:
+                continue
+            for role, deadline in list(inc.arrival_due.items()):
+                if time >= deadline:
+                    del inc.arrival_due[role]
+                    inc.overdue.add(role)
+                    self._log(deadline, "OVERDUE", inc.uid, inc.target_pole,
+                              f"incident {inc.iid}: {role} arrival unconfirmed, supervisor review required")
+
     def _incident(self, iid):
         if not 1 <= iid <= len(self.dispatcher.incidents):
             raise ValueError("Unknown incident")
@@ -274,6 +291,9 @@ class ControlRoom:
             return
         inc.acknowledgements[post.kind] = (time, post.name)
         inc.deadlines.pop(post.kind, None)
+        # Modelled travel time plus one escalation period as a provisional grace period.
+        distance = self.trek.distance(post.pole, inc.target_pole)
+        inc.arrival_due[post.kind] = time + distance / P["responder_speed_mps"] + self.dispatcher.escalate_s
         queued = self._wake(time, inc.uid, CMD_HELP_COMING)
         status = "notification queued" if queued else "notification unavailable"
         self._log(time, "ACK", inc.uid, inc.target_pole, f"incident {iid}: {post.name} acknowledged, {status}")
@@ -284,6 +304,8 @@ class ControlRoom:
             raise ValueError("An active acknowledged assignment is required")
         if role not in inc.arrivals:
             inc.arrivals[role] = time
+            inc.arrival_due.pop(role, None)
+            inc.overdue.discard(role)
             self._log(time, "ON_SCENE", inc.uid, inc.target_pole, f"incident {iid}: {role} arrived")
 
     def close(self, iid: int, time: float, outcome: str = "resolved") -> None:

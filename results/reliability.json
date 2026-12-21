@@ -1,0 +1,43 @@
+{
+  "tether": [
+    {
+      "p_miss_after_miss": 0.03285360627451195,
+      "false_per_hour": 0.0010140676275461203
+    },
+    {
+      "p_miss_after_miss": 0.25,
+      "false_per_hour": 0.3465028786764932
+    },
+    {
+      "p_miss_after_miss": 0.5,
+      "false_per_hour": 1.848015352941297
+    }
+  ],
+  "simultaneous_medical": [
+    {
+      "calls": 1,
+      "assigned_posts": 2,
+      "unstaffed_services": 0
+    },
+    {
+      "calls": 6,
+      "assigned_posts": 12,
+      "unstaffed_services": 0
+    },
+    {
+      "calls": 10,
+      "assigned_posts": 16,
+      "unstaffed_services": 4
+    },
+    {
+      "calls": 50,
+      "assigned_posts": 30,
+      "unstaffed_services": 70
+    }
+  ],
+  "all_receivers_offline_690_to_880": {
+    "seed": 7,
+    "sos_attempt_s": 840.0,
+    "alarms": 0
+  }
+}

@@ -147,6 +147,8 @@ class Incident:
     deadlines: dict = field(default_factory=dict)         # role -> next escalation
     stages: dict = field(default_factory=dict)
     arrivals: dict = field(default_factory=dict)
+    arrival_due: dict = field(default_factory=dict)
+    overdue: set = field(default_factory=set)
     closed: tuple | None = None                       # (time, outcome)
 
     @property
@@ -188,7 +190,7 @@ class Dispatcher:
                 out.append(near[0])
         return out
 
-    def open(self, uid: str, kind: int, pole: int, t: float, target_pole: int | None = None,
+    def open(self, uid: str, kind: int, pole: int | None, t: float, target_pole: int | None = None,
              lost_child: str | None = None) -> Incident:
         inc = Incident(len(self.incidents) + 1, uid, kind, pole, t, pole if target_pole is None else target_pole,
                        lost_child)
