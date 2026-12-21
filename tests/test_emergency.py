@@ -76,11 +76,11 @@ def test_second_hold_upgrades_to_medical_and_adds_only_a_medical_team():
     assert sorted(kinds) == ["guard", "medical"]
 
 
-def test_parent_help_means_a_lost_child_and_guards_go_to_the_child():
+def test_confirmed_search_sends_guards_to_the_child():
     room, keys = _room()
     _seen(room, keys["band-0421"], 17, 160, 1.0)
     _seen(room, keys["tag-0421"], 40, 140, 1.0, role=ROLE_PARENT)
-    room.on_uplink(20.0, 140, FPORT_SOS, build_frame(keys["tag-0421"], 40, flags=F_SOS, role=ROLE_PARENT) + bytes([60]))
+    room.report_missing("tag-0421", "band-0421", 20.0)
     inc = room.dispatcher.incidents[0]
     assert inc.lost_child == "band-0421" and inc.target_pole == 160 and inc.name == "lost child"
     child_wakes = [w for w in room.wakes if w[1] == "band-0421" and w[3][0][4] == CMD_SEPARATION]
@@ -96,18 +96,19 @@ def test_unanswered_incident_escalates_twice_then_stops_and_ack_tells_the_band()
     assert not [e for e in room.events if e.kind == "ESCALATE"]
     room.tick(71.0)
     room.tick(131.0)
-    room.tick(500.0)
     esc = [e for e in room.events if e.kind == "ESCALATE"]
     assert [round(e.time) for e in esc] == [70, 130] and "supervisor" in esc[1].detail
     inc = room.dispatcher.incidents[0]
     assert len(inc.sent) == 2                              # the first guard, then the next one
-    room.acknowledge(inc.iid, 140.0, "guard sanjichhat 2")
+    room.acknowledge(inc.iid, 140.0, inc.sent[-1][1])
     tokens = room.wakes[-1][3]
     k = keys["band-0421"]
     assert any(verify_wake_token(k, c, tok) for c in range(17, 19) for tok in tokens)
     assert tokens[0][4] == CMD_HELP_COMING
     room.close(inc.iid, 400.0, "reunited")
     assert room.events[-1].kind == "CLOSED"
+    room.tick(500.0)
+    assert sum(e.kind == "ESCALATE" for e in room.events) == 2
 
 
 def test_acknowledged_incident_does_not_escalate():
@@ -152,7 +153,7 @@ def test_parent_who_reported_a_lost_child_and_then_needs_medical_gets_a_medical_
     _seen(room, keys["band-0421"], 17, 160, 1.0)
     _seen(room, keys["tag-0421"], 40, 140, 1.0, role=ROLE_PARENT)
     k = keys["tag-0421"]
-    room.on_uplink(20.0, 140, FPORT_SOS, build_frame(k, 40, flags=F_SOS, role=ROLE_PARENT) + bytes([60]))
+    room.report_missing("tag-0421", "band-0421", 20.0)
     room.on_uplink(24.0, 140, FPORT_SOS, build_frame(k, 40, flags=F_SOS, role=ROLE_PARENT, emergency=em.MEDICAL)
                    + bytes([60]))
     lost, med = room.dispatcher.incidents

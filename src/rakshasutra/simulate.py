@@ -224,14 +224,20 @@ def simulate_sos(tags: int = 3000, crowd: int = 50, trials: int = 20000, seed: i
         t = arrival
     delivered = np.isfinite(t)
     t = t[delivered] + P["backhaul_s"]
-    w4 = float((t <= 4.0).mean())
+    def within(seconds):
+        return float(np.count_nonzero(t <= seconds) / trials)
+
+    w4 = within(4)
+    quantiles = np.percentile(t, [50, 95, 99]) if t.size else [None] * 3
     extra = dict(samples=t) if samples else {}
     return dict(**extra, tags=tags, crowd=crowd, fiber=fiber, forwarders=forwarders, jitter_s=jitter,
                 first_try_loss=0.0 if fiber else loss7, retry_loss=loss9,
                 first_try_loss_all=0.0 if fiber else first_all,
-                within_4s_ci95=1.96 * math.sqrt(max(w4 * (1 - w4), 1e-12) / max(len(t), 1)),
-                delivered=float(delivered.mean()), median_s=float(np.median(t)), p95_s=float(np.percentile(t, 95)),
-                within_4s=float((t <= 4.0).mean()), within_5s=float((t <= 5.0).mean()),
+                within_4s_ci95=1.96 * math.sqrt(w4 * (1 - w4) / trials),
+                delivered=float(delivered.mean()), undelivered=float((~delivered).mean()),
+                median_s=quantiles[0], p95_s=quantiles[1], p99_s=quantiles[2],
+                within_1s=within(1), within_4s=w4, within_5s=within(5), within_10s=within(10),
+                within_30s=within(30),
                 toa_sf7_ms=toa7 * 1000, toa_sf9_ms=toa9 * 1000)
 
 
@@ -250,13 +256,14 @@ def demo_registry(t_pair: float = 0.0) -> tuple[Registry, dict]:
     return reg, keys
 
 
-def family_walk(seed: int = 7, uplink_loss: float = 0.12, crowd: int = 30, confirm_s: float = 0.0) -> dict:
+def family_walk(seed: int = 7, uplink_loss: float = 0.12, crowd: int = 30, confirm_s: float = 0.0,
+                sos_delay_s: float | None = 150.0, outages=()) -> dict:
     """A parent and child reach the Adhkuwari junction together and leave by different branches.
 
     Both walk at 1.25 m/s. After the hub the parent continues on the Himkoti track and the
-    child on the Sanjichhat track. The child presses SOS 150 s after the split. Every
+    child on the Sanjichhat track. The child presses SOS after sos_delay_s unless None. Outages are (pole, start, end). Every
     advertisement is a real signed frame; poles run the real edge filter; each LoRa
-    uplink from a non-fibre pole is dropped with probability `uplink_loss`.
+    unconfirmed uplink from a non-fibre pole is dropped with probability `uplink_loss`.
 
     Returns the uplink log the server received and the control room that processed it.
     """
@@ -279,7 +286,7 @@ def family_walk(seed: int = 7, uplink_loss: float = 0.12, crowd: int = 30, confi
         along[uid] = cum
     split_m = along["band-0421"][len(shared) - 1]
     duration = split_m / v + 420.0
-    sos_at = split_m / v + 150.0
+    sos_at = None if sos_delay_s is None else split_m / v + sos_delay_s
     nearby = sorted(set(routes["band-0421"]) | set(routes["tag-0421"]))
     crowd_ok = kinematics.crowd_clear(crowd)
     from_pole = {pid: trek.distances_from(pid) for pid in nearby}
@@ -295,12 +302,17 @@ def family_walk(seed: int = 7, uplink_loss: float = 0.12, crowd: int = 30, confi
     next_flush = {pid: rng.uniform(0, 15) for pid in nearby}
     next_beat = {pid: rng.uniform(0, 60) for pid in nearby}
 
-    wait = np.random.default_rng(seed + 1_000_003)          # the pole's SOS forwarding wait, its own stream
+    # Independent streams prevent an extra radio delivery from changing the walk.
+    radio, timing, loss, timers, wait = [np.random.default_rng(s)
+                                        for s in np.random.SeedSequence(seed).spawn(5)]
+    frames = {}  # repeated advertisements in this demo have identical inputs within a slot
+    deliveries = []
 
     def send(t, pid, up):
-        if trek.pole(pid).fiber or up.confirmed or rng.random() >= uplink_loss:
-            log.append(dict(time_s=round(t, 2), pole=pid, fport=up.fport, payload=up.payload.hex()))
-            room.on_uplink(t, pid, up.fport, up.payload)
+        if any(pid == p and start <= t < end for p, start, end in outages):
+            return
+        if trek.pole(pid).fiber or up.confirmed or loss.random() >= uplink_loss:
+            deliveries.append((t, pid, up))
 
     t = 0.0
     while t < duration:
@@ -309,27 +321,35 @@ def family_walk(seed: int = 7, uplink_loss: float = 0.12, crowd: int = 30, confi
         for pid in nearby:                                    # poles run their timers up to now
             while next_flush[pid] <= t:
                 for up in filters[pid].flush(next_flush[pid]):
-                    send(next_flush[pid] + rng.uniform(0.2, 1.5), pid, up)
+                    send(next_flush[pid] + timers.uniform(0.2, 1.5), pid, up)
                 next_flush[pid] += 15.0
             while next_beat[pid] <= t:
                 up = filters[pid].heartbeat()
                 if up:
                     send(next_beat[pid], pid, up)
                 next_beat[pid] += 60.0
-        sos = uid == "band-0421" and sos_at <= t < sos_at + 20
+        sos = sos_at is not None and uid == "band-0421" and sos_at <= t < sos_at + 20
         c = (counters[uid] + int(t // 900)) & 0xFFFF
-        frame = build_frame(keys[uid], c, flags=F_SOS if sos else 0,
-                            battery_volts=2.98, role=ROLE_PARENT if uid.startswith("tag") else 0)
+        cache_key = (uid, c, sos)
+        if cache_key not in frames:
+            frames[cache_key] = build_frame(keys[uid], c, flags=F_SOS if sos else 0,
+                                            battery_volts=2.98, role=ROLE_PARENT if uid.startswith("tag") else 0)
+        frame = frames[cache_key]
         for pid in nearby:
             d = math.hypot(track_distance(uid, t, pid), 3.0)
             if d > 250:
                 continue
-            rssi = linkbudget.ble_rx_dbm(d) + rng.normal(0, P["ble_sigma_db"])
-            if rssi < P["ble_sens_coded_dbm"] or rng.random() > crowd_ok:
+            rssi = linkbudget.ble_rx_dbm(d) + radio.normal(0, P["ble_sigma_db"])
+            if rssi < P["ble_sens_coded_dbm"] or radio.random() > crowd_ok:
                 continue
             up = filters[pid].on_advertisement(frame, rssi, t)
             if up is not None and up.fport == FPORT_SOS:
                 send(t + wait.uniform(0, P["sos_forward_jitter_s"]) + lora.time_on_air(15), pid, up)
-        next_adv[uid] = t + (0.2 if sos else 0.8) + rng.uniform(0, 0.01)
+        next_adv[uid] = t + (0.2 if sos else 0.8) + timing.uniform(0, 0.01)
+    # No server feedback to the walk. A stable, sorted delivery queue suffices.
+    for t, pid, up in sorted(deliveries, key=lambda delivery: delivery[0]):
+        t = round(t, 6)
+        log.append(dict(time_s=t, pole=pid, fport=up.fport, payload=up.payload.hex()))
+        room.on_uplink(t, pid, up.fport, up.payload)
     return dict(log=log, room=room, registry=registry, keys=keys, trek=trek, split_s=split_m / v, sos_s=sos_at,
                 routes=routes, along=along, duration_s=duration)

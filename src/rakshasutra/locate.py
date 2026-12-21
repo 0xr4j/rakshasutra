@@ -122,7 +122,7 @@ def _streak_share(lost: np.ndarray, valid: np.ndarray, length: int) -> float:
     return hit / max(total, 1)
 
 
-def separation_delays(n: int = 100, seed0: int = 100, confirm_s: float = 0.0) -> dict:
+def separation_delays(n: int = 100, seed0: int = 100, confirm_s: float = 0.0, traces=None) -> dict:
     """Over `n` full-stack family walks (real frames, real edge filters, real server):
 
     * the delay from the moment two family members take different branches to the first separation flag after it;
@@ -131,17 +131,30 @@ def separation_delays(n: int = 100, seed0: int = 100, confirm_s: float = 0.0) ->
     `confirm_s` makes the control room wait until a separation has lasted that long before flagging it.
     """
     from . import simulate
-    delays, false_alarms, together_s = [], 0, 0.0
+    delays, false_alarms, affected, together_s = [], 0, 0, 0.0
+    from .server import ControlRoom
+    if traces is None:
+        traces = {}
     for s in range(seed0, seed0 + n):
-        w = simulate.family_walk(seed=s, confirm_s=confirm_s)
-        seps = [e.time for e in w["room"].events if e.kind == "SEPARATION"]
+        if s not in traces:
+            w = simulate.family_walk(seed=s, confirm_s=confirm_s, sos_delay_s=None)
+            traces[s] = dict(log=w["log"], split_s=w["split_s"])
+            room = w["room"]
+        else:
+            w = traces[s]
+            room = ControlRoom(simulate.demo_registry()[0], separation_confirm_s=confirm_s)
+            for row in w["log"]:
+                room.on_uplink(row["time_s"], row["pole"], row["fport"], bytes.fromhex(row["payload"]))
+        seps = [e.time for e in room.events if e.kind == "SEPARATION"]
+        affected += any(t < w["split_s"] for t in seps)
         false_alarms += sum(1 for t in seps if t < w["split_s"])
         together_s += w["split_s"]
         after = [t for t in seps if t >= w["split_s"]]
         delays.append(after[0] - w["split_s"] if after else math.inf)
     d = np.array(delays)
     fin = d[np.isfinite(d)]
+    q = np.percentile(fin, [50, 95, 100]) if fin.size else [None] * 3
     return dict(walks=n, confirm_s=confirm_s, flagged=float(np.isfinite(d).mean()),
-                median_s=float(np.median(fin)), p95_s=float(np.percentile(fin, 95)), max_s=float(fin.max()),
-                false_alarms=false_alarms, walks_with_false_alarm_share=false_alarms / n,
+                median_s=q[0], p95_s=q[1], max_s=q[2],
+                false_alarms=false_alarms, walks_with_false_alarm_share=affected / n,
                 false_alarms_per_family_hour=false_alarms / (together_s / 3600.0))

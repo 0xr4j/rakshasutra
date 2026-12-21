@@ -56,6 +56,7 @@ class Trek:
     """Poles, the edges between them, and distances along the track."""
 
     def __init__(self):
+        self._distances = {}
         self.poles: list[Pole] = []
         self.edges: dict[int, dict[int, float]] = {}
         self.first: dict[str, int] = {}
@@ -80,6 +81,7 @@ class Trek:
                 self._link(self.last[seg], self.first[nxt], (self._step[seg] + self._step[nxt]) / 2)
 
     def _link(self, a: int, b: int, metres: float) -> None:
+        self._distances.clear()
         self.edges.setdefault(a, {})[b] = metres
         self.edges.setdefault(b, {})[a] = metres
 
@@ -88,6 +90,8 @@ class Trek:
 
     def distances_from(self, source: int) -> dict[int, float]:
         """Shortest track distance in metres from one pole to every other (Dijkstra)."""
+        if source in self._distances:
+            return self._distances[source].copy()
         dist, heap = {source: 0.0}, [(0.0, source)]
         while heap:
             d, u = heapq.heappop(heap)
@@ -97,11 +101,14 @@ class Trek:
                 if d + w < dist.get(v, float("inf")):
                     dist[v] = d + w
                     heapq.heappush(heap, (d + w, v))
+        self._distances[source] = dist.copy()
         return dist
 
     def distance(self, a: int, b: int) -> float:
         """Eq. 1: geodesic distance along the track between two poles."""
-        return self.distances_from(a)[b]
+        if a not in self._distances:
+            self.distances_from(a)
+        return self._distances[a][b]
 
     def neighbourhood(self, pid: int, hops: int = 2) -> list[int]:
         """Poles within `hops` edges: the five-pole set of Layer 2, larger at a junction."""

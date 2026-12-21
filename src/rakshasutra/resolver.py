@@ -64,9 +64,27 @@ class Registry:
     forged_sos: dict = field(default_factory=dict)
     ambiguous: dict = field(default_factory=dict)
 
+    families: dict = field(default_factory=dict, init=False)
+    _ids: dict = field(default_factory=dict, init=False)
+    _refresh_at: float = field(default=0, init=False)
+    _last_refresh: float = field(default=-float("inf"), init=False)
+
+    def __post_init__(self):
+        for tag in self.tags.values():
+            if tag.family:
+                self.families.setdefault(tag.family, set()).add(tag.uid)
+
+    def members(self, family):
+        return [self.tags[u] for u in sorted(self.families.get(family, ()))]
+
     def register(self, uid: str, key: bytes, c_init: int, t_pair: float, family: str = "",
                  role: str = "band", profile: str = "") -> Tag:
         """Pairing at the registration counter: record the counter seen on the pad and the time."""
+        if uid in self.tags:
+            self.unregister(uid)
+        if family:
+            self.families.setdefault(family, set()).add(uid)
+        self._refresh_at = -float("inf")
         tag = self.tags[uid] = Tag(uid, key, c_init & 0xFFFF, t_pair, family, role, profile)
         return tag
 
@@ -79,14 +97,24 @@ class Registry:
 
     def unregister(self, uid: str) -> None:
         """Exit unpairing: forget the tag and everything recorded about it."""
-        self.tags.pop(uid, None)
+        tag = self.tags.pop(uid, None)
+        if tag and tag.family:
+            members = self.families[tag.family]
+            members.discard(uid)
+            if not members:
+                del self.families[tag.family]
         self._built.pop(uid, None)
         self.sightings.pop(uid, None)
         self.location.pop(uid, None)
         self.last_slot.pop(uid, None)
         self.stale.discard(uid)
-        self._table = {r: [x for x in v if x[0] != uid] for r, v in self._table.items()}
-        self._table = {r: v for r, v in self._table.items() if v}
+        self._remove_ids(uid)
+
+    def _remove_ids(self, uid):
+        for rid in self._ids.pop(uid, set()):
+            self._table[rid] = [entry for entry in self._table[rid] if entry[0] != uid]
+            if not self._table[rid]:
+                del self._table[rid]
 
     def expected_counter(self, uid: str, t: float) -> int:
         """Eq. 6."""
@@ -110,17 +138,21 @@ class Registry:
 
     def refresh(self, t: float) -> None:
         """Keep the three-slot window {c-1, c, c+1} of every tag in the table."""
+        if self._last_refresh <= t < self._refresh_at:
+            return
+        self._last_refresh, self._refresh_at = t, float("inf")
         for uid, tag in self.tags.items():
+            next_slot = tag.t_pair + ((t - tag.t_pair) // SLOT_SECONDS + 1) * SLOT_SECONDS
+            self._refresh_at = min(self._refresh_at, next_slot)
             c = self.expected_counter(uid, t)
             if self._built.get(uid) == c:
                 continue
-            for rid in [r for r, v in self._table.items() if any(x[0] == uid for x in v)]:
-                self._table[rid] = [x for x in self._table[rid] if x[0] != uid]
-                if not self._table[rid]:
-                    del self._table[rid]
+            self._remove_ids(uid)
             for k in (c - 1, c, c + 1):
                 k &= 0xFFFF
-                self._table.setdefault(rolling_id(tag.key, k), []).append((uid, k))
+                rid = rolling_id(tag.key, k)
+                self._ids.setdefault(uid, set()).add(rid)
+                self._table.setdefault(rid, []).append((uid, k))
             self._built[uid] = c
 
     def table_size(self) -> int:

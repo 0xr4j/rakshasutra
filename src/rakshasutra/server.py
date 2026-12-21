@@ -1,6 +1,7 @@
 """The control room: turns pole uplinks into locations and alerts."""
 from __future__ import annotations
 
+import heapq
 from dataclasses import dataclass, field
 
 from .bloom import BloomFilter
@@ -41,9 +42,41 @@ class ControlRoom:
     dispatcher: Dispatcher | None = None              # who is sent to an SOS; built from the route if not given
     returned: dict = field(default_factory=dict)      # uid -> time the band was handed back (see purge)
 
+    location_ttl_s: float = 180.0  # provisional, three missed heartbeat periods
+    pole_seen: dict = field(default_factory=dict)
+    _at: dict = field(default_factory=dict, init=False)
+    _indexed: dict = field(default_factory=dict, init=False)
+    _expiry: list = field(default_factory=list, init=False)
+    _dirty: set = field(default_factory=set, init=False)
+
     def __post_init__(self):
+        for uid in self.registry.location:
+            self._observe(uid)
         if self.dispatcher is None:
             self.dispatcher = Dispatcher(self.trek)
+
+    def _observe(self, uid):
+        pole, t = self.registry.location[uid]
+        old = self._indexed.get(uid)
+        if old is not None:
+            self._at[old].discard(uid)
+        self._indexed[uid] = pole
+        self._at.setdefault(pole, set()).add(uid)
+        heapq.heappush(self._expiry, (t + self.location_ttl_s, uid, t))
+        self._changed(uid)
+
+    def _changed(self, uid):
+        family = self.registry.tags[uid].family
+        if family:
+            self._dirty.add(family)
+
+    def location_state(self, uid, time):
+        if uid not in self.registry.location:
+            return "unknown"
+        age = time - self.registry.location[uid][1]
+        if uid in self.registry.stale or age >= self.location_ttl_s:
+            return "stale"
+        return "recent" if age <= 60 else "uncertain"
 
     def _log(self, *a, **k) -> Event:
         e = Event(*a, **k)
@@ -53,7 +86,8 @@ class ControlRoom:
     def on_uplink(self, time: float, pole: int, fport: int, payload: bytes) -> list[Event]:
         """Process one LoRaWAN (or fibre) uplink from a pole."""
         before = len(self.events)
-        self.tick(time)
+        self.tick(time, check_families=False)
+        self.pole_seen[pole] = time
         if fport == FPORT_ARRIVALS:
             for a in decode_arrivals(payload):
                 # tuples carry no MIC, so they never raise an alarm; a real SOS arrives on FPort 10
@@ -74,6 +108,7 @@ class ControlRoom:
             rssi = -float(payload[15]) if len(payload) > 15 else P["rssi_gate_hub_dbm"]
             r = self.registry.resolve_frame(pole, payload[:15], rssi, time)
             if r.status == OK and r.sos:
+                self._observe(r.uid)
                 first = self.last_sos.get(r.uid)
                 if first is None or time - first[0] > 60.0:
                     first = self.last_sos[r.uid] = [time, 1, self._log(time, "SOS", r.uid, r.location, ""), False]
@@ -104,18 +139,20 @@ class ControlRoom:
             # (Without this, one lost arrival kept a walker at the old pole and raised false separations.)
             bloom = BloomFilter(payload)
             self.registry.refresh(time)
-            for uid, (where, _t) in list(self.registry.location.items()):
-                if where == pole:
-                    if any(rid in bloom for rid in self._window_ids(uid, time)):
-                        self.registry.location[uid] = (pole, time)
-                        self.registry.stale.discard(uid)
-                    else:
-                        self.registry.stale.add(uid)
+            for uid in sorted(self._at.get(pole, ())):
+                if any(rid in bloom for rid in self._window_ids(uid, time)):
+                    self.registry.location[uid] = (pole, time)
+                    self.registry.stale.discard(uid)
+                    self._observe(uid)
+                else:
+                    self.registry.stale.add(uid)
+                    self._changed(uid)
         elif fport == FPORT_DEPARTURES:
             # Optional (the paper recommends dropping departure lists): a listed pseudonym makes a location stale.
             gone = {bytes(payload[i:i + 4]) for i in range(0, len(payload) - len(payload) % 4, 4)}
-            for uid, (where, _t) in list(self.registry.location.items()):
-                if where == pole and gone & set(self._window_ids(uid, time)):
+            for uid in self._at.get(pole, ()):
+                if gone & set(self._window_ids(uid, time)):
+                    self._changed(uid)
                     self.registry.stale.add(uid)
         self._check_families(time)
         return self.events[before:]
@@ -124,7 +161,7 @@ class ControlRoom:
     def _wake(self, time, uid, command) -> bool:
         """Queue a signed command for the poles around a wearable: a buzz, a 'help is coming' light. False if the
         wearable has never been located, so there are no poles to reach it through."""
-        if uid not in self.registry.location:
+        if self.location_state(uid, time) in ("unknown", "stale"):
             return False
         poles = self.trek.neighbourhood(self.registry.location[uid][0])
         tokens = tuple(wake_token(self.registry.tags[uid].key, c, command)
@@ -134,105 +171,155 @@ class ControlRoom:
 
     def _family(self, uid, role):
         tag = self.registry.tags[uid]
-        return [t for t in self.registry.tags.values() if tag.family and t.family == tag.family and t.role == role]
+        return [t for t in self.registry.members(tag.family) if t.role == role]
 
     def _dispatch(self, inc, time, exclude=(), kinds=None) -> None:
-        chosen = self.dispatcher.choose(inc, exclude, kinds)
+        roles = kinds or self.dispatcher.needs(inc)
+        for role in roles:
+            inc.deadlines.setdefault(role, time + self.dispatcher.escalate_s)
+        chosen = self.dispatcher.choose(inc, exclude, roles)
+        for role in roles:
+            if not any(post.kind == role for _, post in chosen):
+                self._log(time, "UNSTAFFED", inc.uid, inc.target_pole, f"incident {inc.iid}: no free {role} post")
         for d, post in chosen:
             inc.sent.append((time, post.name))
             self._log(time, "DISPATCH", inc.uid, post.pole, f"incident {inc.iid} ({inc.name}): {post.name} sent to "
                       f"pole {inc.target_pole}, {d:.0f} m along the track")
 
-    def _lost_child(self, uid, pole) -> str | None:
-        """The child a parent tag's HELP is about, if any: a band of the family that is placed, and either flagged
-        as separated or at least the separation distance away along the track. A child beside the parent is not lost:
-        then the parent needs help themself."""
+    def report_missing(self, uid, child, time):
+        """Operator-confirmed search, separate from a caller's personal HELP."""
         tag = self.registry.tags[uid]
-        far = []
-        for t in self._family(uid, "band"):
-            if t.uid not in self.registry.location:
-                continue
-            d = self.trek.distance(pole, self.registry.location[t.uid][0])
-            if tag.family in self.separated or d >= P["separation_alert_m"]:
-                far.append((d, t.uid))
-        return max(far)[1] if far else None
+        if tag.role != "parent" or child not in {t.uid for t in self._family(uid, "band") if t.profile != "elder"}:
+            raise ValueError("Select a child in this guardian's family")
+        existing = next((i for i in self.dispatcher.incidents if i.lost_child == child and i.closed is None), None)
+        if existing:
+            return existing
+        if self.location_state(child, time) != "recent":
+            self._log(time, "SEARCH_REVIEW", uid, None, "Child location uncertain. Operator search required")
+            return None
+        target = self.registry.location[child][0]
+        caller = self.registry.location.get(uid, (None,))[0]
+        inc = self.dispatcher.open(uid, HELP, caller, time, target, child)
+        self._wake(time, child, CMD_SEPARATION)
+        self._dispatch(inc, time)
+        return inc
 
     def _open_incident(self, uid, kind, pole, time) -> None:
-        """A verified SOS opens an incident, or joins the caller's open one. A parent tag's HELP while its child is
-        away means a lost child: guards go to the child."""
+        """A wearable HELP always goes to the caller, even during a family search."""
         if self.dispatcher.open_for(uid) is not None:
-            self._update_incident(uid, kind, pole, time)          # the same emergency, called again
+            self._update_incident(uid, kind, pole, time)
             return
         tag = self.registry.tags[uid]
-        target, child = pole, None
-        if tag.role == "parent" and kind == HELP:
-            child = self._lost_child(uid, pole)
-            if child:
-                target = self.registry.location[child][0]
-                self._wake(time, child, CMD_SEPARATION)          # the child's band buzzes too
-        inc = self.dispatcher.open(uid, kind, pole, time, target, child)
+        inc = self.dispatcher.open(uid, kind, pole, time)
         self._dispatch(inc, time)
         if tag.role != "parent":                             # tell the family's adult, wherever they are
             for p in self._family(uid, "parent"):
                 where = self.registry.location.get(p.uid, (None,))[0]
                 if self._wake(time, p.uid, CMD_NOTIFY_PARENT):
                     self._log(time, "NOTIFY_PARENT", p.uid, where, f"incident {inc.iid}: {NAMES[kind]} SOS from "
-                              f"{uid} at pole {pole}; parent tag told to buzz")
+                              f"{uid} at pole {pole}; parent buzz queued")
                 else:
-                    self._log(time, "NOTIFY_PARENT", p.uid, None, f"incident {inc.iid}: parent tag never located; "
+                    self._log(time, "NOTIFY_PARENT", p.uid, None, f"incident {inc.iid}: parent location unknown or stale; "
                               "it cannot be reached, call the guardian's phone on file")
 
     def _update_incident(self, uid, kind, pole, time) -> None:
         """A later copy of the same SOS: a better pole, or a HELP upgraded to MEDICAL by a second hold."""
         inc = self.dispatcher.open_for(uid)
         if inc is None:
+            self._open_incident(uid, kind, pole, time)
             return
-        if kind in (MEDICAL, FALL) and inc.lost_child:
-            # the parent who reported a lost child now needs a medical team themself: a second incident, at the parent
-            if not any(i.uid == uid and i.closed is None and not i.lost_child for i in self.dispatcher.incidents):
-                med = self.dispatcher.open(uid, kind, pole, time)
-                self._dispatch(med, time)
-            return
+        inc.pole = inc.target_pole = pole
         if kind in (MEDICAL, FALL) and inc.kind == HELP:
             inc.kind = kind
-            self._dispatch(inc, time, kinds=["medical"])     # the guard is already on the way
-        if not inc.lost_child:
-            inc.pole = inc.target_pole = pole
+            self._dispatch(inc, time, kinds=["medical"])
 
-    def tick(self, time: float) -> None:
-        """Escalate incidents nobody has acknowledged: first to the next posts, then to the supervisor."""
+    def tick(self, time: float, check_families=True) -> None:
+        """Advance even without uplinks. A live caller must run this on a timer."""
+        while self._expiry and self._expiry[0][0] <= time:
+            _, uid, observed = heapq.heappop(self._expiry)
+            if self.registry.location.get(uid, (None, None))[1] == observed:
+                self.registry.stale.add(uid)
+                self._changed(uid)
+        if check_families:
+            self._check_families(time)
         while due := self.dispatcher.due(time):
-            inc = min(due, key=lambda i: i.raised + self.dispatcher.escalate_s * (i.escalations + 1))
-            inc.escalations += 1
-            when = inc.raised + self.dispatcher.escalate_s * inc.escalations
-            if inc.escalations == 1:
-                self._log(when, "ESCALATE", inc.uid, inc.target_pole, f"incident {inc.iid}: no acknowledgement in "
-                          f"{self.dispatcher.escalate_s:.0f} s; next posts sent")
-                self._dispatch(inc, when, exclude={n for _t, n in inc.sent})
+            when, iid, role = due[0]
+            inc = self.dispatcher.incidents[iid - 1]
+            if not inc.stages.get(role):
+                inc.stages[role] = 1
+                inc.deadlines[role] = when + self.dispatcher.escalate_s
+                self._log(when, "ESCALATE", inc.uid, inc.target_pole, f"incident {iid}: next {role} post requested")
+                self._dispatch(inc, when, kinds=[role])
             else:
-                self._log(when, "ESCALATE", inc.uid, inc.target_pole, f"incident {inc.iid}: still unanswered; "
-                          "control-room supervisor alerted")
+                inc.stages[role] = 2
+                del inc.deadlines[role]
+                self._log(when, "ESCALATE", inc.uid, inc.target_pole, f"incident {iid}: {role} supervisor alerted")
+
+    def _incident(self, iid):
+        if not 1 <= iid <= len(self.dispatcher.incidents):
+            raise ValueError("Unknown incident")
+        return self.dispatcher.incidents[iid - 1]
 
     def acknowledge(self, iid: int, time: float, by: str = "") -> None:
-        """A responder accepts the call. The caller's band is told help is coming (a light pattern)."""
-        inc = self.dispatcher.incidents[iid - 1]
-        if inc.acked is None:
-            inc.acked = (time, by)
-            self._wake(time, inc.uid, CMD_HELP_COMING)
-            self._log(time, "ACK", inc.uid, inc.target_pole, f"incident {iid}: {by or 'a responder'} on the way; "
-                      "'help is coming' sent to the band")
+        """Accept one dispatched service, using its post name or an unambiguous role."""
+        inc = self._incident(iid)
+        if inc.closed is not None:
+            raise ValueError("Closed incident")
+        names = {n for t, n in inc.sent if t <= time}
+        posts = [p for p in self.dispatcher.posts if p.name in names and by in (p.name, p.kind, "")]
+        if len(posts) != 1:
+            raise ValueError("Specify an assigned post")
+        post = posts[0]
+        if post.kind in inc.acknowledgements:
+            return
+        inc.acknowledgements[post.kind] = (time, post.name)
+        inc.deadlines.pop(post.kind, None)
+        queued = self._wake(time, inc.uid, CMD_HELP_COMING)
+        status = "notification queued" if queued else "notification unavailable"
+        self._log(time, "ACK", inc.uid, inc.target_pole, f"incident {iid}: {post.name} acknowledged, {status}")
+
+    def arrive(self, iid, time, role):
+        inc = self._incident(iid)
+        if inc.closed is not None or role not in inc.acknowledgements or time < inc.acknowledgements[role][0]:
+            raise ValueError("An active acknowledged assignment is required")
+        if role not in inc.arrivals:
+            inc.arrivals[role] = time
+            self._log(time, "ON_SCENE", inc.uid, inc.target_pole, f"incident {iid}: {role} arrived")
 
     def close(self, iid: int, time: float, outcome: str = "resolved") -> None:
-        inc = self.dispatcher.incidents[iid - 1]
+        inc = self._incident(iid)
         if inc.closed is None:
             inc.closed = (time, outcome)
             self._log(time, "CLOSED", inc.uid, inc.target_pole, f"incident {iid}: {outcome}")
 
     # ------------------------------------------------------------ data retention
+    def end_journey(self, uid, time, reason="returned"):
+        """End an expired or lost journey even when the wearable never comes back."""
+        if reason not in {"returned", "lost", "expired"}:
+            raise ValueError("Unknown journey outcome")
+        if uid in self.registry.tags:
+            self._log(time, "JOURNEY_END", uid, None, reason)
+            self.return_band(uid, time)
+
     def return_band(self, uid: str, time: float) -> None:
         """The band is handed back at the exit: it stops resolving at once, and its trail is kept only until purge."""
+        if uid not in self.registry.tags:
+            return
+        family = self.registry.tags[uid].family
+        self._changed(uid)
+        if uid in self._indexed:
+            self._at[self._indexed.pop(uid)].discard(uid)
         self.returned[uid] = time
         self.registry.unregister(uid)
+        self._expiry = [item for item in self._expiry if item[1] != uid]
+        heapq.heapify(self._expiry)
+        if family not in self.registry.families:
+            self.pending.pop(family, None)
+            self.separated.discard(family)
+            self._dirty.discard(family)
+            for event in self.events:
+                if event.uid == family:
+                    event.uid = None
 
     def purge(self, now: float, retention_s: float | None = None) -> int:
         """Delete everything about bands returned at least `retention_s` ago (72 h by default): their track, alarms and
@@ -253,6 +340,11 @@ class ControlRoom:
         for inc in self.dispatcher.incidents:
             if inc.uid in gone:
                 inc.uid = "a returned band"
+            if inc.closed:
+                t, outcome = inc.closed
+                for u in gone:
+                    outcome = outcome.replace(u, "a returned band")
+                inc.closed = t, outcome
             if inc.lost_child in gone:
                 inc.lost_child = "a returned band"
         return len(gone)
@@ -282,6 +374,7 @@ class ControlRoom:
             self._moved(r.uid, time, r.location)
 
     def _moved(self, uid, time, pole) -> None:
+        self._observe(uid)
         tr = self.track.setdefault(uid, [])
         if not tr or tr[-1][1] != pole:
             detail, suspect = "", False
@@ -314,7 +407,7 @@ class ControlRoom:
         far away. A child beside either of two parents is not separated.
         """
         loc, stale = self.registry.location, self.registry.stale
-        fresh = [t for t in self.registry.tags.values() if t.family == family and t.uid in loc and t.uid not in stale]
+        fresh = [t for t in self.registry.members(family) if t.uid in loc and t.uid not in stale]
         parents = [t.uid for t in fresh if t.role == "parent"]
         bands = [t.uid for t in fresh if t.role != "parent"]
         if not parents or not bands:
@@ -322,7 +415,11 @@ class ControlRoom:
         return max(min(self.trek.distance(loc[b][0], loc[p][0]) for p in parents) for b in bands)
 
     def _check_families(self, time: float) -> None:
-        for family in {t.family for t in self.registry.tags.values() if t.family}:
+        families = self._dirty.union(self.pending)
+        self._dirty.clear()
+        for family in sorted(families):
+            if family not in self.registry.families:
+                self.separated.discard(family)
             d = self.separation_m(family)
             if d is None:                             # someone's position is unknown: a separation cannot be confirmed
                 self.pending.pop(family, None)
@@ -333,14 +430,9 @@ class ControlRoom:
                     continue
                 self.pending.pop(family, None)
                 self.separated.add(family)
-                for t in self.registry.tags.values():
-                    if t.family != family or t.uid not in self.registry.location:
-                        continue                      # a member never located has no poles to reach it through
-                    poles = self.trek.neighbourhood(self.registry.location[t.uid][0])
-                    tokens = tuple(wake_token(t.key, c, CMD_SEPARATION)
-                                   for c in self.registry.current_slots(t.uid, time))
-                    self.wakes.append((time, t.uid, poles, tokens))
-                self._log(time, "SEPARATION", family, None, f"{d:.0f} m apart along the track; wake tokens multicast")
+                for t in self.registry.members(family):
+                    self._wake(time, t.uid, CMD_SEPARATION)
+                self._log(time, "SEPARATION", family, None, f"{d:.0f} m apart along the track; wake commands queued")
             elif d < P["separation_alert_m"]:
                 self.pending.pop(family, None)
             if d < P["separation_alert_m"] / 2 and family in self.separated:

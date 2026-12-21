@@ -128,8 +128,13 @@ static void seal(const uint8_t key[16], uint16_t counter, const uint8_t nonce[2]
 
 void rs_build_frame(const uint8_t key[16], uint16_t counter, uint8_t flags, uint8_t battery_code,
                     uint8_t role, uint8_t frame[RS_FRAME_LEN]) {
+    rs_build_emergency(key, counter, flags, battery_code, role, 0, frame);
+}
+
+void rs_build_emergency(const uint8_t key[16], uint16_t counter, uint8_t flags, uint8_t battery_code,
+                        uint8_t role, uint8_t kind, uint8_t frame[RS_FRAME_LEN]) {
     uint8_t tag[16], plain[2], ks[2];
-    plain[0] = (uint8_t)((flags & 0x0fu) | ((role & 1u) ? RS_F_ROLE_PARENT : 0u));
+    plain[0] = (uint8_t)((flags & 0x0fu) | ((role & 1u) ? RS_F_ROLE_PARENT : 0u) | ((kind & 3u) << 5));
     plain[1] = battery_code;
     frame[0] = (uint8_t)(RS_COMPANY_ID & 0xff);
     frame[1] = (uint8_t)(RS_COMPANY_ID >> 8);

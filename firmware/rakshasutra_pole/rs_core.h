@@ -51,6 +51,8 @@ void rs_mac_address(const uint8_t key[16], uint16_t counter, uint8_t mac[6]);
 void rs_token_id(const uint8_t key[16], uint16_t counter, uint8_t id[4]);
 void rs_build_frame(const uint8_t key[16], uint16_t counter, uint8_t flags, uint8_t battery_code,
                     uint8_t role, uint8_t frame[RS_FRAME_LEN]);
+void rs_build_emergency(const uint8_t key[16], uint16_t counter, uint8_t flags, uint8_t battery_code,
+                        uint8_t role, uint8_t kind, uint8_t frame[RS_FRAME_LEN]);
 /* 1 if the frame is this key's frame for slot `counter` (pseudonym, MIC and sealed bytes all check out). */
 int rs_verify_frame(const uint8_t key[16], uint16_t counter, const uint8_t frame[RS_FRAME_LEN]);
 void rs_wake_token(const uint8_t key[16], uint16_t counter, uint8_t command, uint8_t token[8]);
