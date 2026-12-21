@@ -141,7 +141,7 @@ What if a mischief-maker with a gadget tries sending hundreds of fake SOS messag
 
 Let us go back a few minutes, to Dadi on the other track.
 
-When Dadi noticed that the small hand was gone, she did what the helper at the counter had shown her: she **held the button on her own tag** for two seconds. The control room knew that this tag belongs to an adult, so it understood her message as "**I have lost my child**". It did not send the guards to Dadi, who was fine. It sent them to **where Mini was last heard**, and told Mini's band to buzz, so the guard could spot the right wrist in the crowd.
+When Dadi noticed that the small hand was gone, she **held the button on her own tag** for two seconds. A guard came to her. "I have lost Mini," Dadi told him. The operator checked Mini's recent sighting and opened a separate search. A second guard went to **where Mini was last heard**.
 
 When Mini pressed her own button, the opposite happened. The guard went to Mini, and **Dadi's tag buzzed**, so she knew her granddaughter had called for help.
 

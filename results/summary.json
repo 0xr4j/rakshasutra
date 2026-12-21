@@ -1191,7 +1191,7 @@
   "sos_alarm_s": 840.1,
   "sos_delay_s": 0.1,
   "sos_pole": 175,
-  "events": 60,
+  "events": 61,
   "sos_poles": 7,
   "sos_spread_m": 438.0,
   "dispatch": [

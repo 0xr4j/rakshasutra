@@ -112,6 +112,8 @@ def _font(size, bold=False):
                  "/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf" % ("-Bold" if bold else "")):
         if os.path.exists(path):
             return ImageFont.truetype(path, size)
+    if os.name == "nt":
+        return ImageFont.truetype("arialbd.ttf" if bold else "arial.ttf", size)
     return ImageFont.load_default()
 
 
@@ -135,7 +137,7 @@ def walk_gif():
             pole_xy[pid] = xy(uid, m)
     f_s, f_b, f_t = _font(13), _font(14, True), _font(21, True)
     uplinks = [(r["time_s"], r["pole"], r["fport"]) for r in w["log"]]
-    events = [(e.time, e.kind, e.detail) for e in room.events if e.kind in ("SEPARATION", "SOS")]
+    events = [(e.time, e.kind, e.detail) for e in room.events if e.kind in ("SEPARATION", "REUNITED", "SOS")]
     frames, step = [], 7.0
     t = 0.0
     while t <= w["duration_s"]:
@@ -170,6 +172,10 @@ def walk_gif():
             et, k, det = msg[-1]
             text = (f"SEPARATION flagged at {et:.0f} s: {det.split(';')[0]}" if k == "SEPARATION"
                     else f"SOS at {et:.0f} s: alarm raised, MIC verified, placed at the strongest pole")
+            if k == "REUNITED":
+                text = f"Early alert cleared at {et:.0f} s"
+            elif k == "SEPARATION" and et < w["split_s"]:
+                text = f"False alert at {et:.0f} s. The family is still together."
             d.rectangle([150, 354, 860, 384], fill=INK)
             d.text((162, 361), text, font=f_b, fill=PAPER)
         frames.append(im.quantize(colors=24, method=Image.MEDIANCUT, dither=Image.NONE))

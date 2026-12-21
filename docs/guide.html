@@ -318,7 +318,7 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 <li><strong>Resolve.</strong> Each report's Rolling ID is looked up among the three slots of every wearable. Whole frames (SOS) are verified by MIC; a forged SOS is counted against its pole and dropped.</li>
 <li><strong>Locate.</strong> A wearable is placed at the pole that last reported it with the strongest signal. In simulation, the pole named is a median <strong>46 m</strong> from where a walker really is (95th percentile 130 m), and the report is a median 59 s old (simulated, 4,000 walks). With no radio loss at all the median error would still be 42 m: most of the error comes from the pole spacing.</li>
 <li><strong>Measure along the route.</strong> The route is a weighted graph. Distance between a band and its parent tag is measured along it, not in a straight line: consecutive pole numbers can be 3.0 km apart on foot across a fork.</li>
-<li><strong>Detect separation.</strong> A separation is raised when the graph distance exceeds 200 m. A location is marked <strong>stale</strong> when the pole's heartbeat no longer lists the band, and no separation is flagged on a stale location. A 30 s confirmation is recommended: in 100 simulated full-stack walks of a family splitting at Adhkuwari, separations were flagged a median <strong>151 s</strong> after the split, with about 0.05 false alarms per family per hour (simulated). Across 2,000 families that would still be about 104 an hour, so a separation alert is a prompt to look, not an emergency.</li>
+<li><strong>Detect separation.</strong> At 200 m from the nearest guardian, the server starts a confirmation timer. It ignores stale positions and expires silent locations after a provisional 180 s. Across 100 no-SOS walks, 30 s confirmation gave a median delay of 160 s with 0 false alarms during 19 simulated family-hours. The sample is too small to predict operator workload.</li>
 <li><strong>Defend.</strong> Five forged SOS frames at one pole within 60 s raise an <strong>SOS_FLOOD</strong> event for that pole (at most one per pole per 5 minutes). Replays cannot move a band's recorded slot backwards.</li>
 </ul>
 <h2 id="8-alerts-tether-wake-up-sos-and-dispatch">8. Alerts: tether, wake-up, SOS and dispatch</h2>
@@ -330,8 +330,8 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 <li><strong>Kind, sealed.</strong> Bits 5–6 of the sealed status byte say <em>help</em> (lost or unsafe), <em>medical</em>, or <em>fall</em>. A listener sees only the SOS header bit. Older frames read as help.</li>
 <li><strong>Pressing.</strong> A 2 s hold raises help; a second 2 s hold starting within 3 s of letting go upgrades it to medical. Taps do nothing. Help is sent at once and upgraded, never delayed.</li>
 <li><strong>Falling.</strong> An impact above 2.5 g followed by 10 s of stillness makes the band buzz for 20 s; a press cancels, otherwise it raises a fall (30.5 s after the impact). The thresholds are assumed and untested on real falls.</li>
-<li><strong>Dispatch.</strong> Help sends the nearest guard post along the track; medical and fall send the nearest medical post and guard. A child's help makes the family's parent tag buzz. A parent tag's help while its child is 200 m or more away (or the family is flagged as separated) is read as "I have lost my child": guards go to the child's last pole and the child's band is told to buzz. With the child beside them, the parent is helped themself, and a second hold brings a medical team to the parent in either case. Unacknowledged after 60 s, the incident goes to the next posts, then to the supervisor. An acknowledgement sends "help is coming" to the caller's band.</li>
-<li><strong>Time to a responder</strong> (simulated; responder values assumed: acknowledgement mean 15 s, 10% unanswered, walking 1.0 m/s). With guard posts every 1,000 m, a guard is beside the caller a median <strong>4.1 min</strong> after the button, 55% within 5 min. The radio is under a second of that; about 93% is walking. Posts every 500 m give 2.3 min and 91% within 5 min. Six medical posts are too few for the long lower tracks (median 14 min); one every kilometre gives 4.2 min.</li>
+<li><strong>Dispatch.</strong> HELP routes to the caller. An operator can open a separate search for a specific child with a recent sighting. An uncertain location requires review. Medical and fall calls request a guard and a medical team. Each service escalates independently after 60 s, then again to a supervisor. Acknowledgements queue a command where possible. A queued message does not prove delivery.</li>
+<li><strong>Time to a responder</strong> (simulated; responder values assumed: acknowledgement mean 15 s, 10% unanswered, walking 1.0 m/s). With guard posts every 1,000 m, a guard is beside the caller a median <strong>4.1 min</strong> after the button, 55% within 5 min. The radio is under a second of that; about 93% is walking. Posts every 500 m give 2.3 min and 90% within 5 min. Six medical posts are too few for the long lower tracks (median 14 min); one every kilometre gives 4.2 min.</li>
 </ul>
 <h2 id="9-power">9. Power</h2>
 <p>The wearable runs on one CR2450 coin cell (620 mAh). With the long-range Coded PHY it lasts about <strong>12.8 months</strong> at 25 °C and 9.0 months at −5 °C; on the 1M PHY about 48.2 months (calculated, design currents). At −5 °C the cell's internal resistance makes a 32 mA buzzer pulse pull the supply to 1.61 V, below the chip's 1.70 V reset, unless a hold-up capacitor of about 895 µF is fitted. Poles are mains-powered, which is what lets them listen continuously.</p>
@@ -377,7 +377,7 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 </tr>
 <tr>
 <td>Separation flagged after, median, 30 s confirmation</td>
-<td>151 s</td>
+<td>160 s</td>
 <td>simulated</td>
 </tr>
 <tr>
@@ -466,7 +466,7 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 </tr>
 </tbody>
 </table>
-<p>The full list is in <a href="audit.html">AUDIT.md</a>. The reviews are AI-assisted pre-submission reviews, not journal peer review. 168 automated tests check the Python model, the C firmware core and the browser code against each other.</p>
+<p>The full list is in <a href="audit.html">AUDIT.md</a>. The reviews are AI-assisted pre-submission reviews, not journal peer review. 185 automated tests check the Python model, the C firmware core and the browser code against each other.</p>
 <h2 id="14-the-repository-and-how-to-reproduce-it">14. The repository and how to reproduce it</h2>
 <table>
 <thead>

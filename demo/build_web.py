@@ -9,6 +9,7 @@
 import html
 import json
 import os
+import sys
 import re
 import subprocess
 
@@ -385,7 +386,12 @@ def main():
         with open(os.path.join(DOCS, name), "w", encoding="utf-8") as fh:
             fh.write(fill(template, dict(values, ROWS=audit_rows(items))))
     journal(values)
+    sys.path.insert(0, os.path.join(ROOT, "src"))
+    import drill
+    drill.build()
     open(os.path.join(DOCS, ".nojekyll"), "w").close()
+    if "--pages-only" in sys.argv:
+        return
     icons()
     card(os.path.join(DOCS, "img", "og-card.png"))
     card(os.path.join(DOCS, "banner.png"), size=(1280, 420), title=("A thread through", "the crowd."),

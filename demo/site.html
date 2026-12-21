@@ -921,7 +921,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
       </button>
       <p class="sosread" id="sosRead" aria-live="polite">Tap it: nothing happens. Hold it for two seconds.</p>
       <div class="kinds" role="group" aria-label="Or pick an emergency">
-        <button data-k="help">Help · lost</button><button data-k="medical">Medical</button><button data-k="fall">A fall</button><button data-k="lost">Parent: lost my child</button>
+        <button data-k="help">Help · lost</button><button data-k="medical">Medical</button><button data-k="fall">A fall</button><button data-k="lost">Confirmed child search</button>
       </div>
       <div class="cancelbox" id="cancelBox" hidden><b>The band is buzzing.</b> <span id="cancelLeft">20</span> s to cancel before it calls. <button id="cancelBtn">I'm fine: cancel</button></div>
     </div>
@@ -1041,7 +1041,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
       <div class="hbar"><span class="lab">Six cells, no capture</span><div class="track"><div class="fill" data-w="{{InterfSix}}"></div></div><span class="val">{{InterfSix}}%</span></div></div>
   </div>
   <figure class="rv"><img src="img/walk.png" alt="Track distance of the parent tag and the child's band over time as reconstructed by the server, with the moment they take different branches, the moment the separation is flagged, and the SOS." loading="lazy">
-  <figcaption>One simulated family, reconstructed by the server from {{WalkUplinks}} uplinks: separation flagged {{WalkSepDelay}} s after they part, {{WalkSepM}} m apart; SOS on screen {{WalkSosDelay}} s after the button. <span class="tag">simulated</span></figcaption></figure>
+  <figcaption><a href="drill.html">Replay the trace</a> and inspect the early false alert. The server receives {{WalkUplinks}} uplinks: separation flagged {{WalkSepDelay}} s after they part, {{WalkSepM}} m apart; SOS on screen {{WalkSosDelay}} s after the button. <span class="tag">simulated</span></figcaption></figure>
 <pre><span class="c"># replay the same log yourself</span>
 <span class="p">$</span> git clone https://github.com/0xr4j/rakshasutra && cd rakshasutra
 <span class="p">$</span> pip install -e .
@@ -1339,7 +1339,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
         log(r, base, "<b>SOS</b> on air every 200 ms. A stranger sees only \"SOS\"; the kind is sealed.", "sos"); });
       at(base + RADIO, function(){
         log(r, base + RADIO, "Control room: <b>" + label + "</b>, signature verified.", "sos");
-        if (kind === "lost") { place("dChild", target, true); log(r, base + RADIO, "Read as <b>lost child</b>: guards go to where the child was last heard, " + Math.round(Math.abs(target - caller)) + " m away. The child's band is told to buzz."); }
+        if (kind === "lost") { place("dChild", target, true); log(r, base + RADIO, "Operator confirms a <b>missing child report</b>: guards go to where the child was last heard, " + Math.round(Math.abs(target - caller)) + " m away. The child's band is told to buzz."); }
         var g = nearest(target), d = Math.abs(g - target); r.guard = g;
         line("dDown", CR, pt(g), true);
         log(r, base + RADIO, "Sent: <b>guard post</b> " + Math.round(d) + " m along the track.");

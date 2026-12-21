@@ -98,7 +98,7 @@ When Mini and Dadi were more than **200 metres apart along the path**, and staye
 
 > **SEPARATION · family 0421**
 
-In the computer's practice runs, this happened a middle ("median") time of **151 seconds** after a family split up *(simulated)*.
+In the computer's practice runs, this happened a middle ("median") time of **160 seconds** after a family split up *(simulated)*.
 
 Why wait 30 seconds? Because sometimes a pole's message gets lost in the radio crowd. Then the server might think that Mini is still at the last pole while Dadi has moved on, and shout "separation!" when there isn't one. Waiting half a minute stops most of those false alarms. It does not stop all of them, so the designers say a separation alert should mean "**go and look**", not "**emergency**".
 
@@ -142,7 +142,7 @@ What if a mischief-maker with a gadget tries sending hundreds of fake SOS messag
 
 Let us go back a few minutes, to Dadi on the other track.
 
-When Dadi noticed that the small hand was gone, she did what the helper at the counter had shown her: she **held the button on her own tag** for two seconds. The control room knew that this tag belongs to an adult, so it understood her message as "**I have lost my child**". It did not send the guards to Dadi, who was fine. It sent them to **where Mini was last heard**, and told Mini's band to buzz, so the guard could spot the right wrist in the crowd.
+When Dadi noticed that the small hand was gone, she **held the button on her own tag** for two seconds. A guard came to her. "I have lost Mini," Dadi told him. The operator checked Mini's recent sighting and opened a separate search. A second guard went to **where Mini was last heard**.
 
 When Mini pressed her own button, the opposite happened. The guard went to Mini, and **Dadi's tag buzzed**, so she knew her granddaughter had called for help.
 
@@ -174,7 +174,7 @@ The battery is a coin cell about the size of a big button. In the model, with th
 
 This is the most important chapter.
 
-**Rakshasutra has not been built yet.** It is a careful plan, with a computer model, a lot of maths and 168 automatic tests that check the code does what the plan says. But nobody has yet tied a band on a real child on a real mountain.
+**Rakshasutra has not been built yet.** It is a careful plan, with a computer model, a lot of maths and 185 automatic tests that check the code does what the plan says. But nobody has yet tied a band on a real child on a real mountain.
 
 The designers also did something brave. They wrote a first version of their plan, then **checked their own numbers** with open computer code that anyone can run. They found that some of their first numbers were wrong. They counted **42** numbers that could be checked, and they lit a lamp for each one. After four rounds of strict review, **34** of them are settled: they stand, or they have been corrected, or the design has been fixed. **6** are still waiting for a real measurement.
 

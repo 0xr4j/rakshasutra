@@ -223,7 +223,11 @@ def fig_walk():
     for uid, col, name in (("tag-0421", INDIGO, "Parent tag"), ("band-0421", RED, "Child's band")):
         tr = room.track[uid]
         ax.step([p[0] for p in tr], [trek.distance(ref, p[1]) for p in tr], where="post", color=col, lw=1.8, label=name)
-    sep = next(e for e in room.events if e.kind == "SEPARATION")
+    sep = next(e for e in room.events if e.kind == "SEPARATION" and e.time >= w["split_s"])
+    for event in room.events:
+        if event.kind == "SEPARATION" and event.time < w["split_s"]:
+            ax.axvline(event.time, color=OCHRE, lw=0.8, ls=":")
+            ax.text(event.time + 8, 760, "Early false alert", color=INK, fontsize=8)
     sos = next(e for e in room.events if e.kind == "SOS")
     ax.axvline(w["split_s"], color=MUTED, lw=0.8, ls=(0, (4, 3)))
     ax.text(w["split_s"] - 6, 80, "they take different\nbranches at the junction", ha="right", fontsize=7.6, color=MUTED)

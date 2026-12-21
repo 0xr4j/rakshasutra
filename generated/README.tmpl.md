@@ -25,18 +25,33 @@
 
 <p align="center"><img src="docs/img/walk.gif" alt="A simulated parent and child reach a junction and take different tracks. Poles flash as they send uplinks, rings show where the server places each of them, and the control room flags the separation and then an SOS." width="88%"></p>
 
-<p align="center"><sub>One simulated family at a junction. Every advertisement is a real signed frame, the poles run the real filter, and the server sees only {{WalkUplinks}} uplinks. It flags the separation {{WalkSepDelay}} s after they part and raises the SOS {{WalkSosDelay}} s after the button is pressed.</sub></p>
+<p align="center"><sub>One simulated family at a junction. Every advertisement is a real signed frame, the poles run the real filter, and the server sees only {{WalkUplinks}} uplinks. After an early false alert, it flags the separation {{WalkSepDelay}} s after they part and raises the SOS {{WalkSosDelay}} s after the button is pressed.</sub></p>
 
 > [!TIP]
-> **New in revision 4:** an SOS now says what kind it is (help, medical, or a fall the band detects), the control room
-> sends the nearest guard or medical team and escalates if nobody answers, and a simulation shows that the spacing of
-> guard posts, not the radio, decides how fast help comes. The website has a hold-to-call SOS button, a 3D model of the
-> route and a 3D wristband. [What changed](CHANGELOG.md).
+> **Revision 5** routes HELP to the caller and tracks medical and guard responses separately.
+> [Compare confirmation settings](docs/drill.html) or read the [daily log](journal/daily/2026-12-21.md).
 
 > [!IMPORTANT]
 > **This is a design. Nothing has been built or measured.** Every result here is *calculated* from a stated model or *simulated* with a fixed seed, and says which. It is a design study, not a safety system.
 
 ---
+
+## Daily logs
+
+[21 December 2026 · Reliability review, changes and test results](journal/daily/2026-12-21.md) · [All entries](journal/daily/) · [Pilot and publication plan](journal/RESEARCH.md)
+
+Revision 5 changes the Python reference and bench code. The downloadable PDFs are earlier snapshots. [Open the offline training replay](docs/drill.html) to compare confirmation settings. The current trace includes a brief false alert before the split. The delay above counts the first alert after the split. The 100-walk separation study disables manual SOS.
+
+### Reproduce the reliability checks
+
+```sh
+python -m pytest tests -q
+python experiments/reliability.py
+python experiments/reliability.py --benchmark
+python demo/build_web.py --pages-only
+```
+
+[Stress scenarios](results/reliability.json) include clustered loss, simultaneous calls and an outage. The benchmark times one family update after indexing, excluding startup and radio processing. The [training journal](src/rakshasutra/drill.py) simulates roles and persists until the SQLite file is removed. Use only the synthetic demo family.
 
 ## Contents
 
@@ -188,7 +203,7 @@ Nothing can be checked in the field yet, so every formula is checked against som
 
 **When someone needs help** <sub>(simulated; responder values assumed)</sub>
 
-An SOS now says what kind it is, sealed so only the control room can read it: **help** (hold {{EmHold}} s), **medical** (hold twice), or a **fall** the band detects itself (impact, {{EmStill}} s still, {{EmCancel}} s to cancel). Help sends the nearest guard post; medical and fall add the nearest medical post. A child's alarm makes the family's parent tag buzz; a parent tag's alarm while the child is 200 m or more away means "I have lost my child" and sends the guards to the child. Unanswered calls escalate after {{EmEscalate}} s ([`emergency.py`](src/rakshasutra/emergency.py)).
+A wearable sends **help** after a {{EmHold}} s hold, **medical** after two holds or **fall** after an impact, {{EmStill}} s of stillness and a {{EmCancel}} s cancellation window. HELP goes to the caller. A missing-child report requires separate operator confirmation. Guards and medical posts have independent {{EmEscalate}} s acknowledgement timers. The model queues wearable feedback. Delivery still needs hardware validation.
 
 | Check | Result |
 |---|---|
@@ -283,9 +298,9 @@ rs_pole_heartbeat(&pole, send, NULL);                 /* every 60 s: 64-byte Blo
 
 - `rakshasutra_pole/rs_core.c`, `rs_core.h`: the core; compiled with `-Wall -Wextra -Werror -pedantic` and compared byte for byte with Python by `tests/test_firmware.py`
 - `host_test.c`: the harness that test drives
-- `rakshasutra_pole/rakshasutra_pole.ino`: an ESP32-S3 sketch (Coded PHY scan, the core, LoRaWAN). **Reference only: not compiled in CI and never run on hardware.**
+- `rakshasutra_pole/rakshasutra_pole.ino`: an ESP32-S3 sketch (Coded PHY scan, the core, LoRaWAN). Bench sketch with a CI build target. No field tests.
 
-There is no wristband firmware yet.
+The [wearable core](firmware/wearable/) runs on a host. Sensor drivers, a BLE transport and physical feedback still need board integration.
 
 ## Python API
 
@@ -365,10 +380,10 @@ Every result in the book, the white paper, this README and the website is writte
 - **A genuine SOS can be replayed** within its slot window. The server raises it and flags an impossible jump.
 - **Bluetooth scanning in a dense crowd is modelled only roughly**, including the time a Coded PHY scanner spends following extended advertisements.
 - **A pole cannot verify an SOS.** A sustained flood of forged frames that copy heard pseudonyms can use up its alarm budget.
-- **Separation alarms are noisy:** about {{SepFalseRateThirty}} false alarms per family per hour even with the recommended 30 s confirmation.
+- **False alerts remain uncertain.** At 30 s confirmation, the study recorded {{SepFalseThirty}} false alerts across {{SepFamilyHours}} simulated family-hours. The 95% Poisson interval for the expected count extends to {{SepFalseThirtyHigh}}. This small sample cannot establish the field rate.
 - **Listening in step is modelled, not built:** with connectable advertising a command reaches a band in a median {{CmdMedian}} s instead of {{WakeMedian}} s, if the chosen chip supports it on the long-range PHY.
 - **A channel reserved for SOS is a trade-off:** one channel traps alarms from several poles ({{ResOneSeven}}% within 4 s with seven); two cost routine capacity ({{LossRakNd}}% → {{ResTwoLoss}}% loss in a surge). The shared channels stay.
-- **The pole sketch has never run on hardware** and there is no wristband firmware.
+- **Neither device has been field tested.** The pole compiles in CI. The wearable core still needs drivers and radio integration.
 - This is research software and a design study. It is not a safety system and must not be relied on as one.
 
 ## Review and changes
@@ -385,7 +400,7 @@ A third review then read the code, the white paper and the book line by line: [r
 
 A fourth review ([review/fourth-review.md](review/fourth-review.md)) found three smaller inconsistencies, all fixed with regression tests (`tests/test_fourth_review.py`): the SOS timing left out the pole's forwarding wait; a replayed old frame could misdirect a wake token; and the papers said the server reports a forged-SOS flood, which it did not. It now does.
 
-A fifth review ([review/fifth-review.md](review/fifth-review.md)) read the emergency layer of revision 4. Its main finding: a parent tag's alarm was always read as "I have lost my child", even with the child at the parent's side, so a grandmother who felt faint had the guards sent to the child and her second hold brought no medical team. Now the lost-child reading needs the child to be 200 m or more away, and a parent's medical call always brings a team to the parent. Two smaller fixes and a new `respond` command came with it, each with a regression test.
+A fifth review ([review/fifth-review.md](review/fifth-review.md)) read the emergency layer of revision 4. Its main finding: a parent tag's alarm was always read as "I have lost my child", even with the child at the parent's side, so a grandmother who felt faint had the guards sent to the child and her second hold brought no medical team. Revision 4 added a distance check. Revision 5 separates the missing-child report from personal HELP. Two smaller fixes and a new `respond` command came with it, each with a regression test.
 
 ## Next
 

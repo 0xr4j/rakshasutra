@@ -142,7 +142,7 @@ The reference server is `src/rakshasutra/server.py` (identity resolution in `res
 - **Resolve.** Each report's Rolling ID is looked up among the three slots of every wearable. Whole frames (SOS) are verified by MIC; a forged SOS is counted against its pole and dropped.
 - **Locate.** A wearable is placed at the pole that last reported it with the strongest signal. In simulation, the pole named is a median **46 m** from where a walker really is (95th percentile 130 m), and the report is a median 59 s old (simulated, 4,000 walks). With no radio loss at all the median error would still be 42 m: most of the error comes from the pole spacing.
 - **Measure along the route.** The route is a weighted graph. Distance between a band and its parent tag is measured along it, not in a straight line: consecutive pole numbers can be 3.0 km apart on foot across a fork.
-- **Detect separation.** A separation is raised when the graph distance exceeds 200 m. A location is marked **stale** when the pole's heartbeat no longer lists the band, and no separation is flagged on a stale location. A 30 s confirmation is recommended: in 100 simulated full-stack walks of a family splitting at Adhkuwari, separations were flagged a median **151 s** after the split, with about 0.05 false alarms per family per hour (simulated). Across 2,000 families that would still be about 104 an hour, so a separation alert is a prompt to look, not an emergency.
+- **Detect separation.** At 200 m from the nearest guardian, the server starts a confirmation timer. It ignores stale positions and expires silent locations after a provisional 180 s. Across 100 no-SOS walks, 30 s confirmation gave a median delay of 160 s with 0 false alarms during 19 simulated family-hours. The sample is too small to predict operator workload.
 - **Defend.** Five forged SOS frames at one pole within 60 s raise an **SOS_FLOOD** event for that pole (at most one per pole per 5 minutes). Replays cannot move a band's recorded slot backwards.
 
 ## 8. Alerts: tether, wake-up, SOS and dispatch
@@ -158,8 +158,8 @@ The reference server is `src/rakshasutra/server.py` (identity resolution in `res
 - **Kind, sealed.** Bits 5–6 of the sealed status byte say *help* (lost or unsafe), *medical*, or *fall*. A listener sees only the SOS header bit. Older frames read as help.
 - **Pressing.** A 2 s hold raises help; a second 2 s hold starting within 3 s of letting go upgrades it to medical. Taps do nothing. Help is sent at once and upgraded, never delayed.
 - **Falling.** An impact above 2.5 g followed by 10 s of stillness makes the band buzz for 20 s; a press cancels, otherwise it raises a fall (30.5 s after the impact). The thresholds are assumed and untested on real falls.
-- **Dispatch.** Help sends the nearest guard post along the track; medical and fall send the nearest medical post and guard. A child's help makes the family's parent tag buzz. A parent tag's help while its child is 200 m or more away (or the family is flagged as separated) is read as "I have lost my child": guards go to the child's last pole and the child's band is told to buzz. With the child beside them, the parent is helped themself, and a second hold brings a medical team to the parent in either case. Unacknowledged after 60 s, the incident goes to the next posts, then to the supervisor. An acknowledgement sends "help is coming" to the caller's band.
-- **Time to a responder** (simulated; responder values assumed: acknowledgement mean 15 s, 10% unanswered, walking 1.0 m/s). With guard posts every 1,000 m, a guard is beside the caller a median **4.1 min** after the button, 55% within 5 min. The radio is under a second of that; about 93% is walking. Posts every 500 m give 2.3 min and 91% within 5 min. Six medical posts are too few for the long lower tracks (median 14 min); one every kilometre gives 4.2 min.
+- **Dispatch.** HELP routes to the caller. An operator can open a separate search for a specific child with a recent sighting. An uncertain location requires review. Medical and fall calls request a guard and a medical team. Each service escalates independently after 60 s, then again to a supervisor. Acknowledgements queue a command where possible. A queued message does not prove delivery.
+- **Time to a responder** (simulated; responder values assumed: acknowledgement mean 15 s, 10% unanswered, walking 1.0 m/s). With guard posts every 1,000 m, a guard is beside the caller a median **4.1 min** after the button, 55% within 5 min. The radio is under a second of that; about 93% is walking. Posts every 500 m give 2.3 min and 90% within 5 min. Six medical posts are too few for the long lower tracks (median 14 min); one every kilometre gives 4.2 min.
 
 ## 9. Power
 
@@ -184,7 +184,7 @@ Physical safety comes first: a separation alert sends a person to look. The syst
 | SOS to control room, median | 0.7 s | simulated |
 | SOS within 4 s, one / three forwarding poles | 89% / 98.3% | simulated |
 | Location error, median (95th percentile) | 46 m (130 m) | simulated |
-| Separation flagged after, median, 30 s confirmation | 151 s | simulated |
+| Separation flagged after, median, 30 s confirmation | 160 s | simulated |
 | Bluetooth range under the roof, 1M / Coded PHY | 82 m / 174 m | calculated |
 | Passenger capture at 20 km/h, 150 / 300 bands nearby | 97.1% / 83.7% | calculated |
 | Battery life, Coded PHY, 25 °C / −5 °C | 12.8 / 9.0 months | calculated |
@@ -218,7 +218,7 @@ The white paper's first draft made 42 checkable numerical claims. Each was recom
 | Fix specified but not built | 2 |
 | Still open | 6 |
 
-The full list is in [AUDIT.md](../AUDIT.md). The reviews are AI-assisted pre-submission reviews, not journal peer review. 168 automated tests check the Python model, the C firmware core and the browser code against each other.
+The full list is in [AUDIT.md](../AUDIT.md). The reviews are AI-assisted pre-submission reviews, not journal peer review. 185 automated tests check the Python model, the C firmware core and the browser code against each other.
 
 ## 14. The repository and how to reproduce it
 

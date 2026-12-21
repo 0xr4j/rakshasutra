@@ -8,7 +8,7 @@
 <a href="https://github.com/0xr4j/rakshasutra/actions"><img src="https://github.com/0xr4j/rakshasutra/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
 <img src="https://img.shields.io/badge/python-3.10%2B-3776ab" alt="python">
 <img src="https://img.shields.io/badge/firmware-C99%20%C2%B7%20ESP32--S3-555" alt="firmware">
-<img src="https://img.shields.io/badge/tests-168%20passing-2ea44f" alt="168 tests">
+<img src="https://img.shields.io/badge/tests-185%20passing-2ea44f" alt="185 tests">
 <img src="https://img.shields.io/badge/status-design%20%C2%B7%20nothing%20measured-C0271D" alt="status: design, nothing measured">
 <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
 </p>
@@ -25,18 +25,33 @@
 
 <p align="center"><img src="docs/img/walk.gif" alt="A simulated parent and child reach a junction and take different tracks. Poles flash as they send uplinks, rings show where the server places each of them, and the control room flags the separation and then an SOS." width="88%"></p>
 
-<p align="center"><sub>One simulated family at a junction. Every advertisement is a real signed frame, the poles run the real filter, and the server sees only 151 uplinks. It flags the separation 120 s after they part and raises the SOS 0.5 s after the button is pressed.</sub></p>
+<p align="center"><sub>One simulated family at a junction. Every advertisement is a real signed frame, the poles run the real filter, and the server sees only 142 uplinks. After an early false alert, it flags the separation 123 s after they part and raises the SOS 0.1 s after the button is pressed.</sub></p>
 
 > [!TIP]
-> **New in revision 4:** an SOS now says what kind it is (help, medical, or a fall the band detects), the control room
-> sends the nearest guard or medical team and escalates if nobody answers, and a simulation shows that the spacing of
-> guard posts, not the radio, decides how fast help comes. The website has a hold-to-call SOS button, a 3D model of the
-> route and a 3D wristband. [What changed](CHANGELOG.md).
+> **Revision 5** routes HELP to the caller and tracks medical and guard responses separately.
+> [Compare confirmation settings](docs/drill.html) or read the [daily log](journal/daily/2026-12-21.md).
 
 > [!IMPORTANT]
 > **This is a design. Nothing has been built or measured.** Every result here is *calculated* from a stated model or *simulated* with a fixed seed, and says which. It is a design study, not a safety system.
 
 ---
+
+## Daily logs
+
+[21 December 2026 · Reliability review, changes and test results](journal/daily/2026-12-21.md) · [All entries](journal/daily/) · [Pilot and publication plan](journal/RESEARCH.md)
+
+Revision 5 changes the Python reference and bench code. The downloadable PDFs are earlier snapshots. [Open the offline training replay](docs/drill.html) to compare confirmation settings. The current trace includes a brief false alert before the split. The delay above counts the first alert after the split. The 100-walk separation study disables manual SOS.
+
+### Reproduce the reliability checks
+
+```sh
+python -m pytest tests -q
+python experiments/reliability.py
+python experiments/reliability.py --benchmark
+python demo/build_web.py --pages-only
+```
+
+[Stress scenarios](results/reliability.json) include clustered loss, simultaneous calls and an outage. The benchmark times one family update after indexing, excluding startup and radio processing. The [training journal](src/rakshasutra/drill.py) simulates roles and persists until the SQLite file is removed. Use only the synthetic demo family.
 
 ## Contents
 
@@ -69,12 +84,12 @@ Rakshasutra 2026.11  |  8 uplinks from 4 poles, 3700 s
      30.0 s  DROPPED                    pole 200 sanjichhat  unknown or stale pseudonym
      40.0 s  SOS           band-0421    pole 131 adhkuwari   HELP priority alarm, MIC verified; heard by 1 pole(s), strongest here
      40.0 s  DISPATCH      band-0421    pole 131 adhkuwari   incident 1 (help): guard adhkuwari 1 sent to pole 131, 0 m along the track
-     40.0 s  NOTIFY_PARENT tag-0421                          incident 1: parent tag never located; it cannot be reached, call the guardian's phone on file
+     40.0 s  NOTIFY_PARENT tag-0421                          incident 1: parent location unknown or stale; it cannot be reached, call the guardian's phone on file
      70.0 s  ARRIVED       band-0421    pole 250 bhairon     5173 m in 30 s, 172.4 m/s
      70.0 s  SUSPECT       band-0421    pole 250 bhairon     faster than any vehicle on the track; possible replay
-    100.0 s  ESCALATE      band-0421    pole 131 adhkuwari   incident 1: no acknowledgement in 60 s; next posts sent
+    100.0 s  ESCALATE      band-0421    pole 131 adhkuwari   incident 1: next guard post requested
     100.0 s  DISPATCH      band-0421    pole 145 himkoti     incident 1 (help): guard himkoti 1 sent to pole 131, 645 m along the track
-    160.0 s  ESCALATE      band-0421    pole 131 adhkuwari   incident 1: still unanswered; control-room supervisor alerted
+    160.0 s  ESCALATE      band-0421    pole 131 adhkuwari   incident 1: guard supervisor alerted
    3700.0 s  DROPPED                    pole 250 bhairon     unknown or stale pseudonym
    3710.0 s  DROPPED                    pole 250 bhairon     unknown or stale pseudonym
   Last seen: band-0421 at pole 250 (bhairon), 70 s
@@ -186,7 +201,7 @@ Nothing can be checked in the field yet, so every formula is checked against som
 | Browser explorer | its JavaScript kernel against Python, under Node | `tests/test_demo_parity.py` |
 | The whole chain | a simulated family walk through 48 poles | `simulate.family_walk` |
 
-**168 automated tests** also pin the headline numbers, keep `data/params.csv` in step with the package, and fail if a saved result no longer matches the code. All seeds are fixed, so a rerun reproduces every saved result exactly.
+**185 automated tests** also pin the headline numbers, keep `data/params.csv` in step with the package, and fail if a saved result no longer matches the code. All seeds are fixed, so a rerun reproduces every saved result exactly.
 
 ## Results
 
@@ -221,12 +236,12 @@ Nothing can be checked in the field yet, so every formula is checked against som
 
 **When someone needs help** <sub>(simulated; responder values assumed)</sub>
 
-An SOS now says what kind it is, sealed so only the control room can read it: **help** (hold 2 s), **medical** (hold twice), or a **fall** the band detects itself (impact, 10 s still, 20 s to cancel). Help sends the nearest guard post; medical and fall add the nearest medical post. A child's alarm makes the family's parent tag buzz; a parent tag's alarm while the child is 200 m or more away means "I have lost my child" and sends the guards to the child. Unanswered calls escalate after 60 s ([`emergency.py`](src/rakshasutra/emergency.py)).
+A wearable sends **help** after a 2 s hold, **medical** after two holds or **fall** after an impact, 10 s of stillness and a 20 s cancellation window. HELP goes to the caller. A missing-child report requires separate operator confirmation. Guards and medical posts have independent 60 s acknowledgement timers. The model queues wearable feedback. Delivery still needs hardware validation.
 
 | Check | Result |
 |---|---|
 | Button to a guard beside the caller, guard posts every 1 km | median 4.1 min; 55% within 5 min; the radio is 0.7 s of it |
-| Same, guard posts every 500 m / every 2 km | median 2.3 / 7.2 min; 91% / 35% within 5 min |
+| Same, guard posts every 500 m / every 2 km | median 2.3 / 7.2 min; 90% / 35% within 5 min |
 | Button to a medical team, six medical posts / one every 1 km | median 14 / 4.2 min |
 
 <p align="center"><img src="docs/img/emergency.png" alt="Time from the button until a responder is beside the caller, for several spacings of guard and medical posts." width="100%"></p>
@@ -316,9 +331,9 @@ rs_pole_heartbeat(&pole, send, NULL);                 /* every 60 s: 64-byte Blo
 
 - `rakshasutra_pole/rs_core.c`, `rs_core.h`: the core; compiled with `-Wall -Wextra -Werror -pedantic` and compared byte for byte with Python by `tests/test_firmware.py`
 - `host_test.c`: the harness that test drives
-- `rakshasutra_pole/rakshasutra_pole.ino`: an ESP32-S3 sketch (Coded PHY scan, the core, LoRaWAN). **Reference only: not compiled in CI and never run on hardware.**
+- `rakshasutra_pole/rakshasutra_pole.ino`: an ESP32-S3 sketch (Coded PHY scan, the core, LoRaWAN). Bench sketch with a CI build target. No field tests.
 
-There is no wristband firmware yet.
+The [wearable core](firmware/wearable/) runs on a host. Sensor drivers, a BLE transport and physical feedback still need board integration.
 
 ## Python API
 
@@ -363,7 +378,7 @@ rakshasutra/
 │   └── cli.py                  the `rakshasutra` command
 ├── firmware/              C core, host test, ESP32-S3 pole sketch
 ├── experiments/           one script per study, figures, README assets
-├── tests/                 168 automated tests
+├── tests/                 185 automated tests
 ├── data/                  parameters, zones and poles
 ├── results/               saved output of every study
 ├── generated/             numbers, tables and figures written from the results
@@ -379,7 +394,7 @@ rakshasutra/
 
 ```bash
 pip install -r requirements.txt && pip install --no-deps -e .
-make test         # 168 tests, about two minutes; compiles the firmware core and runs the browser kernel
+make test         # 185 tests, about two minutes; compiles the firmware core and runs the browser kernel
 make results      # every study, a few seconds, all seeds fixed
 make examples generated assets
 make book whitepaper site
@@ -398,10 +413,10 @@ Every result in the book, the white paper, this README and the website is writte
 - **A genuine SOS can be replayed** within its slot window. The server raises it and flags an impossible jump.
 - **Bluetooth scanning in a dense crowd is modelled only roughly**, including the time a Coded PHY scanner spends following extended advertisements.
 - **A pole cannot verify an SOS.** A sustained flood of forged frames that copy heard pseudonyms can use up its alarm budget.
-- **Separation alarms are noisy:** about 0.05 false alarms per family per hour even with the recommended 30 s confirmation.
+- **False alerts remain uncertain.** At 30 s confirmation, the study recorded 0 false alerts across 19 simulated family-hours. The 95% Poisson interval for the expected count extends to 3.7. This small sample cannot establish the field rate.
 - **Listening in step is modelled, not built:** with connectable advertising a command reaches a band in a median 1.6 s instead of 16 s, if the chosen chip supports it on the long-range PHY.
 - **A channel reserved for SOS is a trade-off:** one channel traps alarms from several poles (23% within 4 s with seven); two cost routine capacity (22.0% → 28.2% loss in a surge). The shared channels stay.
-- **The pole sketch has never run on hardware** and there is no wristband firmware.
+- **Neither device has been field tested.** The pole compiles in CI. The wearable core still needs drivers and radio integration.
 - This is research software and a design study. It is not a safety system and must not be relied on as one.
 
 ## Review and changes
@@ -418,7 +433,7 @@ A third review then read the code, the white paper and the book line by line: [r
 
 A fourth review ([review/fourth-review.md](review/fourth-review.md)) found three smaller inconsistencies, all fixed with regression tests (`tests/test_fourth_review.py`): the SOS timing left out the pole's forwarding wait; a replayed old frame could misdirect a wake token; and the papers said the server reports a forged-SOS flood, which it did not. It now does.
 
-A fifth review ([review/fifth-review.md](review/fifth-review.md)) read the emergency layer of revision 4. Its main finding: a parent tag's alarm was always read as "I have lost my child", even with the child at the parent's side, so a grandmother who felt faint had the guards sent to the child and her second hold brought no medical team. Now the lost-child reading needs the child to be 200 m or more away, and a parent's medical call always brings a team to the parent. Two smaller fixes and a new `respond` command came with it, each with a regression test.
+A fifth review ([review/fifth-review.md](review/fifth-review.md)) read the emergency layer of revision 4. Its main finding: a parent tag's alarm was always read as "I have lost my child", even with the child at the parent's side, so a grandmother who felt faint had the guards sent to the child and her second hold brought no medical team. Revision 4 added a distance check. Revision 5 separates the missing-child report from personal HELP. Two smaller fixes and a new `respond` command came with it, each with a regression test.
 
 ## Next
 

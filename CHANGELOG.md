@@ -1,5 +1,13 @@
 # Changelog
 
+## Revision 5 · Reliability branch
+
+- Route personal HELP to the caller. Track guard and medical acknowledgements independently.
+- Expire silent locations after a provisional 180 seconds. Index families, poles and route distances.
+- Count all SOS attempts in delivery deadlines. Replay sorted deliveries and disable SOS in separation studies.
+- Add wearable C logic, pole compilation, synthetic drill recovery and [daily logs](journal/daily/).
+- The packaged PDFs document revision 4. See the [current results](results/) for this revision.
+
 ## 2026.12-r4.6: a professional website
 
 - The site, the explorer and the story and guide pages move from the night-yatra theme to a survey-sheet look:
