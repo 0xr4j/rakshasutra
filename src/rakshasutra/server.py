@@ -329,6 +329,8 @@ class ControlRoom:
             return
         family = self.registry.tags[uid].family
         self._changed(uid)
+        # Confirmation time belongs to this roster, not to its remaining subset.
+        self.pending.pop(family, None)
         if uid in self._indexed:
             self._at[self._indexed.pop(uid)].discard(uid)
         self.returned[uid] = time
@@ -425,16 +427,27 @@ class ControlRoom:
     def separation_m(self, family: str) -> float | None:
         """How far the most distant band of a family is from its nearest parent tag, along the track.
 
-        Only fresh locations count: a member never located, or whose pole no longer lists them, is unknown, not
-        far away. A child beside either of two parents is not separated.
+        With an incomplete roster, return a bound only when it proves the relevant
+        threshold comparison. A missing guardian can lower the score and a missing
+        dependent can raise it. Otherwise return None and hold the alert state.
         """
         loc, stale = self.registry.location, self.registry.stale
-        fresh = [t for t in self.registry.members(family) if t.uid in loc and t.uid not in stale]
+        members = self.registry.members(family)
+        fresh = [t for t in members if t.uid in loc and t.uid not in stale]
         parents = [t.uid for t in fresh if t.role == "parent"]
         bands = [t.uid for t in fresh if t.role != "parent"]
         if not parents or not bands:
             return None
-        return max(min(self.trek.distance(loc[b][0], loc[p][0]) for p in parents) for b in bands)
+        d = max(min(self.trek.distance(loc[b][0], loc[p][0]) for p in parents) for b in bands)
+        if len(fresh) == len(members):
+            return d
+        missing_parent = any(t.role == "parent" and (t.uid not in loc or t.uid in stale) for t in members)
+        missing_band = any(t.role != "parent" and (t.uid not in loc or t.uid in stale) for t in members)
+        if d >= P["separation_alert_m"] and not missing_parent:
+            return d
+        if d < P["separation_alert_m"] / 2 and not missing_band:
+            return d
+        return None
 
     def _check_families(self, time: float) -> None:
         families = self._dirty.union(self.pending)
@@ -454,9 +467,10 @@ class ControlRoom:
                 self.separated.add(family)
                 for t in self.registry.members(family):
                     self._wake(time, t.uid, CMD_SEPARATION)
-                self._log(time, "SEPARATION", family, None, f"{d:.0f} m apart along the track; wake commands queued")
+                self._log(time, "SEPARATION", family, None,
+                          f"observed gap {d:.0f} m along the track; wake commands queued")
             elif d < P["separation_alert_m"]:
                 self.pending.pop(family, None)
             if d < P["separation_alert_m"] / 2 and family in self.separated:
                 self.separated.discard(family)
-                self._log(time, "REUNITED", family, None, f"{d:.0f} m apart")
+                self._log(time, "REUNITED", family, None, f"observed gap {d:.0f} m along the track")
