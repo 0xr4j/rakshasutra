@@ -259,4 +259,18 @@ body.home,.home .cream,.home .hero,.lab,.audit-page{background-color:var(--stock
 .home .mounts .flight button:hover{background:var(--press);color:var(--stock)}
 .home .mounts.relief button[aria-pressed=true]:after{animation:none;transform:scale(1.25)}
 .home .mounts.relief button[data-detail]{touch-action:manipulation}
+#replay-note{margin-top:15px;font:500 13px/1.6 var(--sans);color:#344b53}
+#replay-note a{color:#8e301b;font-weight:750;text-underline-offset:4px}
+.home .mounts button[data-detail]:nth-of-type(3) span{top:70px;left:25px;text-align:left}
+@media(max-width:360px){
+ .home .summit .overline{letter-spacing:0;gap:7px}
+ .home .mounts.relief{aspect-ratio:1.1}
+}
+@media(max-width:760px){
+ .home .mounts button[data-detail]:nth-of-type(3) span{top:44px;left:22px}
+ .home .summit .actions{gap:14px}
+ .home .summit a.filled{padding:0 12px}
+ .home .summit a.filled span{font-size:16px}
+ #replay-note{font-size:12px}
+}
 @media(max-width:760px){.mounts.relief .flight{right:4%;top:3%}.home .mounts .flight button{font-size:9px;padding:7px}.home .mounts .place-note{top:auto;bottom:4%;right:4%;width:65%;font-size:11px}}

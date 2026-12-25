@@ -130,6 +130,49 @@
   const flag=cloth.attributes.position;
   const rest=flag.array.slice();
 
+  // Bhawan sits on its own terrace beside the junction below Bhairon Ghati.
+  const ivory=basic({color:0xfff4dd}), shade=basic({color:0xd7c5b3});
+  const trim=basic({color:0xc34320}), lamp=basic({color:0xffce70});
+  const terrace=markers[2].z+47;
+  const windows=[];
+  for(const [x,y,w,floors] of [[793,384,54,2],[841,392,44,3],[888,400,54,2]]){
+    box(w,9,39,ledge,x,y-5,terrace);
+    for(let j=-2;j<=2;j++){
+      const height=16+pick()*24;
+      cone(w*.16,w*.07,height,ledge,x+j*w*.19,y-6-height/2,terrace+8);
+    }
+    box(w+4,4,42,shade,x,y,terrace);
+    for(let i=0;i<floors;i++){
+      const h=y+8+i*13;
+      box(w,13,31,ivory,x,h,terrace);
+      box(w+3,2,35,trim,x,h+6,terrace);
+      for(let j=0;j<5;j++){
+        const u=x+(j-2)*w/5.6;
+        windows.push(V(u,h,terrace+16));
+      }
+    }
+  }
+  // Batch the recessed openings and lit windows to limit draw calls on phones.
+  for(const [w,h,z,mat] of [[6,9,0,ledge],[4,6,1,lamp]]){
+    const panes=new T.BufferGeometry(), vertices=[];
+    for(const v of windows){
+      for(const [dx,dy] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])
+        vertices.push(v.x+dx*w/2,v.y+dy*h/2,v.z+z);
+    }
+    panes.setAttribute('position',new T.BufferAttribute(new Float32Array(vertices),3));
+    mesh(panes,mat);
+  }
+  for(const [x,y,r] of [[789,411,9],[841,432,13],[884,427,8]]){
+    cone(r*.42,r,r*1.45,ivory,x,y+r*.7,terrace);
+    cone(0,r*.55,r*.85,gold,x,y+r*1.8,terrace);
+  }
+  box(1.6,22,1.6,trim,841,470,terrace);
+  const pennant=at(cloth,basic({color:0xe74913,side:T.DoubleSide}),825.4,475,terrace);
+  pennant.scale.setScalar(.6);
+  const lightAtBhawan=new T.PointLight(0xffaf48,850,85,1.5);
+  lightAtBhawan.position.set(828,401,terrace+32);
+  scene.add(lightAtBhawan);
+
   // A luminous inlaid thread with a traveling highlight.
   for(const [radius,color,opacity] of [[3.8,0xff4f1b,1],[8,0xff5814,.18],[14,0xff7b12,.075]]){
     mesh(new T.TubeGeometry(trail,280,radius,6),basic({color,opacity,transparent:opacity<1,depthWrite:opacity===1}));
@@ -153,7 +196,8 @@
   function draw(now){
     frame=0;
     if(!visible || document.hidden || lost)return;
-    const dt=min(.065,(now-last)/1000);
+    // A frame timestamp can precede setup when the first render is expensive.
+    const dt=clamp((now-last)/1000,0,.065);
     last=now;
     if(!paused)time+=dt;
     const active=stops.findIndex(b=>b.getAttribute('aria-pressed')==='true');
@@ -197,7 +241,7 @@
   root.addEventListener('pointermove',e=>{
     if(e.pointerType==='touch'||e.target.closest('button'))return;
     const rect=root.getBoundingClientRect();
-    target=clamp(((e.clientX-rect.left)/rect.width-.55)*.48,-.21,.21);
+    target=clamp(((e.clientX-rect.left)/rect.width-.55)*.32,-.14,.14);
   });
   root.addEventListener('pointerleave',()=>target=0);
   toggle.onclick=()=>{paused=!paused;label();request()};
@@ -214,6 +258,5 @@
   canvas.addEventListener('webglcontextrestored',()=>{lost=false;root.classList.add('relief');size()});
   label();
   size();
-  draw(performance.now());
   root.classList.add('relief');
 })();

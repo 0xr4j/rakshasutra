@@ -15,7 +15,7 @@ li b{color:#913218;font:600 14px/1.8 monospace}time{font-variant-numeric:tabular
 </style>
 <link rel="icon" href="rs-icon.svg"><link rel="stylesheet" href="theme.css"></head>
 <body class="training">{{NAV}}
-<main><div class="overline"><i></i>Training · Saved example</div>
+<main><div class="overline"><i></i>Simulated scenario · Saved replay</div>
 <h1>Control room replay</h1><p>Adhkuwari junction · Synthetic observations only. Step through the same walk with either confirmation setting.</p>
 <div class="controls"><button id="play">Play</button><button id="early">Early alert</button><button id="split">Route split</button><button id="alarm">SOS</button>
 <label>Confirmation <select id="delay"><option>0 s</option><option>30 s</option></select></label></div>
@@ -61,5 +61,6 @@ el('play').onclick=()=>{
 el('early').onclick=()=>jump(139.99);
 el('split').onclick=()=>jump(690);
 el('alarm').onclick=()=>jump(840.1);
-slider.oninput=render;el('delay').onchange=render;jump(840.1);
+slider.oninput=render;el('delay').onchange=render;
+jump(location.hash==='#separation'?690:840.1);
 </script></body></html>
