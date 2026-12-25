@@ -248,3 +248,15 @@ body.home,.home .cream,.home .hero,.lab,.audit-page{background-color:var(--stock
  .instruments .jump{display:grid;grid-template-columns:1fr 1fr}
  .instruments .jump a{display:flex;align-items:center;padding:12px 8px}
 }
+.mounts canvas,.mounts .flight{display:none}
+.home .mounts.relief{background-image:url(img/dawn.webp)}
+.home .mounts.relief:before{z-index:0;pointer-events:none}
+.mounts.relief canvas{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.mounts.relief .topo{visibility:hidden}
+.mounts.relief .flight{display:block;position:absolute;right:6%;top:5%;z-index:1}
+.home .mounts .flight button{position:static;width:auto;height:auto;padding:9px 12px;background:#fff8e7da;color:#102735;border:1px solid #13283255;border-radius:20px;transform:none;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+.home .mounts .flight button::before,.home .mounts .flight button::after{display:none}
+.home .mounts .flight button:hover{background:var(--press);color:var(--stock)}
+.home .mounts.relief button[aria-pressed=true]:after{animation:none;transform:scale(1.25)}
+.home .mounts.relief button[data-detail]{touch-action:manipulation}
+@media(max-width:760px){.mounts.relief .flight{right:4%;top:3%}.home .mounts .flight button{font-size:9px;padding:7px}.home .mounts .place-note{top:auto;bottom:4%;right:4%;width:65%;font-size:11px}}

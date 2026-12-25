@@ -10,6 +10,8 @@
     </div>
   </div>
   <div class="mounts" role="group" aria-label="Illustrated route. Choose a landmark to view its details.">
+    <canvas aria-hidden="true"></canvas>
+    <div class="flight"><button type="button">Pause</button></div>
 
     <svg class="topo" viewBox="0 0 1000 740" preserveAspectRatio="none" aria-hidden="true">
      <defs><path id="ridge" d="M0 753 Q191 701 238 623 C274 578 349 593 381 561 S359 531 406 515 Q445 503 454 491 C499 430 620 490 631 448 S559 442 614 413 C650 394 703 407 748 373 S708 331 739 316 S842 291 800 257"/></defs>
@@ -51,7 +53,7 @@
 </div>
 <script>
 (()=>{
- const map=document.querySelector('.mounts'), points=map.querySelectorAll('button'), note=map.querySelector('.place-note');
+ const map=document.querySelector('.mounts'), points=map.querySelectorAll('[data-detail]'), note=map.querySelector('.place-note');
  points.forEach(p=>p.onclick=()=>{
    const hide=p.getAttribute("aria-pressed")==="true";
    points.forEach(q=>q.setAttribute('aria-pressed',String(!hide && q===p)));
