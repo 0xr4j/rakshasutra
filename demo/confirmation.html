@@ -1,0 +1,29 @@
+<div class="deadlines" id="confirmation">
+  <div class="chart-head"><h3>Separation alerts</h3>
+    <div role="group" aria-label="Delay statistic">
+      <button type="button" aria-pressed="true" data-metric="median_s">Median</button>
+      <button type="button" aria-pressed="false" data-metric="p95_s">95th percentile</button>
+    </div>
+  </div>
+  <p class="chart-note">Time from taking different branches to the first alert after the split</p>
+  <div id="comparison" aria-live="polite"></div>
+  <div class="chart-key">Confirmation wait <span>Delay / false alerts before split</span></div>
+  <p class="takeaway" id="delta"></p>
+  <p class="chart-note">100 saved synthetic walks per setting, one fork, manual SOS disabled. About 19 family-hours together. Zero observed false alerts leaves the field rate uncertain.</p>
+</div>
+<script>
+(()=>{
+ const results={{SEPARATION}};
+ const buttons=document.querySelectorAll('[data-metric]');
+ function plot(metric){
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.metric===metric)));
+  const max=Math.ceil(Math.max(...results.map(r=>+r.p95_s))/50)*50;
+  document.getElementById('comparison').innerHTML=results.map(row=>
+    '<div class="barrow"><span>'+Number(row.confirm_s)+' s wait</span><i><b style="width:'+100*Number(row[metric])/max+'%"></b></i><strong>'+Number(row[metric]).toFixed(1)+' s</strong><small>'+row.false_alarms+' false</small></div>').join('');
+  const diff=results[1][metric]-results[0][metric];
+  document.getElementById('delta').textContent='A 30 s wait added '+diff.toFixed(1)+' s to the '+(metric==='median_s'?'median':'95th percentile')+' delay. False alerts fell from '+results[0].false_alarms+' to '+results[1].false_alarms+' in these walks.'
+ }
+ buttons.forEach(b=>b.onclick=()=>plot(b.dataset.metric));
+ plot('median_s')
+})();
+</script>

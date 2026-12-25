@@ -16,6 +16,7 @@
 <p align="center">
 <a href="https://0xr4j.github.io/rakshasutra/"><b>Website</b></a> ·
 <a href="https://0xr4j.github.io/rakshasutra/explorer.html"><b>Open the explorer</b></a> ·
+<a href="https://0xr4j.github.io/rakshasutra/results.html"><b>Results</b></a> ·
 <a href="journal/STORY.md"><b>The story</b></a> ·
 <a href="journal/GUIDE.md"><b>The guide</b></a> ·
 <a href="docs/A-Thread-Through-the-Crowd-Rakshasutra.pdf"><b>The book</b></a> ·
@@ -37,6 +38,8 @@
 ---
 
 ## Daily logs
+
+[26 December 2026 · Website and results explorer](journal/daily/2026-12-26.md)
 
 [21 December 2026 · Reliability review, changes and test results](journal/daily/2026-12-21.md) · [All entries](journal/daily/) · [Pilot and publication plan](journal/RESEARCH.md)
 

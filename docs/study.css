@@ -1,0 +1,90 @@
+.instruments,.training{background:#091219;color:#f7f5ef;--marigold:var(--sun);--saffron:var(--sun)}
+.research-head,.instruments header,.jhero,.training,.audit-page header{background:linear-gradient(90deg,#091219 8%,#091219df 42%,#09121935),linear-gradient(0deg,#091219,transparent 80%),url(img/relief.webp) right 36%/cover;color:white;padding:66px 0}
+.training{background-size:100% 540px;background-position:top right;background-repeat:no-repeat;background-color:#091219;padding:0}
+.training main{padding-top:56px}
+.lab,.audit-page{background:#f7f6f1;color:#142130}
+.lab header h1,.instruments header h1,.training h1,.audit-page header h1,.jhero h1{font:470 clamp(40px,5.1vw,72px)/1.05 var(--serif);letter-spacing:-.05em;margin:20px 0 16px;max-width:22ch}
+.lab h1 em,.instruments header em,.chart-head label,.training a,.instruments .case-intro a,.audit-page .eyebrow{color:var(--sun)}
+.lab header p,.training p,.audit-page header p{color:#c6d0d7;max-width:62ch;font-size:17px;line-height:1.7}
+.jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.jump a,.jhero .sw a{padding:10px 14px;border:1px solid #ffffff38;font:600 14px var(--sans);border-radius:8px;color:#f7f5ef;background:#142331;text-decoration:none}
+.jump a:hover,.jhero .sw a:hover{background:#233849;color:#fff}
+.jhero svg,.jhero .deva{display:none}
+.deadlines{margin:30px 0;border:1px solid #364853;background:#101f2a;color:#f7fafb;border-radius:18px;overflow:hidden;box-shadow:0 16px 45px -25px #09121980}
+.case-intro{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.case-intro h2,.pair-notes h3,.instruments .panel h2{font-size:28px;letter-spacing:-.04em}
+.case-intro p,.pair-notes p{color:#c1d2db;font-size:16px;margin:10px 0 0}
+.case-intro+.deadlines{margin-bottom:68px}
+.instruments header{padding-bottom:58px}
+.instruments .panel{border-radius:16px;border-color:#ffffff29;background:#101f2a;box-shadow:none;margin-bottom:64px}
+.panel>div{min-width:0}
+.instruments .panel:before{background:var(--sun);border-radius:5px;box-shadow:none}
+.lab section{padding:58px 0;border-bottom:1px solid #d2d6d6}
+.lab main .overline,.lab main a{color:#974315}
+.lab main a{font-weight:650}
+.lab main section>p,.lab .pair-notes p{max-width:76ch;color:#3d5260}
+.pair-notes{grid-template-columns:1fr 1fr;gap:42px;padding:18px 0 38px}
+.deadlines{padding:32px}
+.deadlines label{display:flex;justify-content:space-between;align-items:center;font-weight:650}
+#seconds{font:500 28px var(--mono);color:var(--sun)}
+.deadlines input,.training input{width:100%;margin:14px 0;accent-color:var(--sun);cursor:pointer}
+.scale{display:flex;justify-content:space-between;margin-bottom:32px}
+.barrow{display:grid;align-items:center;grid-template-columns:96px 1fr 90px 70px;gap:18px;font:500 14px var(--mono);margin:18px 0}
+.barrow i,.barrow b{display:block;height:13px;border-radius:6px;background:#ffffff13}
+.barrow b{background:var(--sun);transition:width .18s}
+.lab footer{background:#091219;color:#c3d1db}
+.training #play{background:var(--sun);color:#091219;font-weight:750}
+.training article{background:#122330;border:1px solid #ffffff30;color:white}
+.training article span,.training small{color:#b5c8d5}
+.training li{border-color:#ffffff28;font-size:15px;overflow-wrap:anywhere}
+.training li b{color:var(--sun)}
+.training select{margin-left:10px}
+.audit-note{margin:34px 0 0}
+.audit-page .tally{color:var(--sun)}
+.audit-page .claim[hidden]{display:none}
+.audit-page .filters button{border-radius:7px}
+.audit-page .v,.audit-page .what{overflow-wrap:anywhere;min-width:0}
+@media(max-width:700px){
+ .pair-notes{grid-template-columns:1fr;gap:26px}
+ .deadlines{padding:20px 12px}
+ .barrow{grid-template-columns:64px 1fr 66px 50px;gap:6px;font-size:11px}
+ .barrow small{font-size:11px}
+ .lab summary{font-size:15px}
+ .lab summary code{padding:0 4px}
+ .research-head,.instruments header,.jhero,.audit-page header{padding:40px 0}
+ .instruments .panel{grid-template-columns:minmax(0,1fr)}
+ .training li{grid-template-columns:62px minmax(0,1fr)}
+ .training li span{grid-column:2}
+ article{overflow-wrap:anywhere}article table{display:block;overflow-x:auto}
+}
+#mast .github-small{display:none}
+.home .hero .actions{margin:0 0 25px;gap:10px 22px}
+.home .hero .actions a{text-decoration:none;border-bottom:1px solid #b4bdc6}
+.home .hero .actions a:hover{border-color:#a44813;color:#a44813}
+@media(max-width:600px){#mast .github-small{display:flex}}
+@media(min-width:761px) and (max-width:835px){.summit .actions a{font-size:13px;padding:0 11px}}
+@media(max-width:760px){.mounts{margin-top:10px}}
+.chart-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.chart-head h3,.subhead{font:700 25px/1.2 var(--sans);letter-spacing:-.03em}
+.subhead{margin:48px 0 16px}
+.chart-head label{font:650 18px var(--sans)}
+.chart-head [role=group]{display:flex;padding:3px;border-radius:9px;background:#08121b;border:1px solid #ffffff29}
+.chart-head button,.chart-head select{padding:10px 15px;font:650 14px/1.4 var(--sans);border:0;background:transparent;color:white;border-radius:6px;cursor:pointer}
+.chart-head select{background:#203344;border:1px solid #ffffff35}
+.chart-head button[aria-pressed=true]{background:var(--sun);color:#091219}
+.chart-head button:hover:not([aria-pressed=true]){background:#213442}
+.deadlines .chart-note,.chart-key{font:500 14px/1.6 var(--sans);color:#b9cad7;margin:12px 0 0;max-width:none}
+.chart-key{display:flex;justify-content:space-between;font:12px var(--mono)}
+#comparison{margin-top:28px}
+.barrow small{font-size:13px}
+.deadlines .takeaway{font:600 17px/1.55 var(--sans);margin:24px 0 0;padding-top:22px;border-top:1px solid #ffffff29;max-width:none;color:#f9f8f4}
+.figures{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:32px 0 18px;font-size:14px;color:#b9cad7}
+.figures b{display:block;font:600 32px/1.5 var(--sans);color:white}
+.rate{background:#ffffff10;border-radius:5px;overflow:hidden}
+.rate i{display:block;height:10px;background:var(--sun);transition:width .28s}
+@media(max-width:700px){
+ .chart-key{font-size:10px;gap:18px}.barrow small{font-size:11px}
+ .chart-head button{font-size:13px}
+ .figures{font-size:12px}.figures b{font-size:20px}
+ .deadlines .takeaway{font-size:15px}
+}

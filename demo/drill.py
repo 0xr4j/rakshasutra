@@ -27,11 +27,18 @@ def snapshots(confirm):
     return result
 
 
-def build():
-    data = json.dumps([snapshots(0), snapshots(30)], separators=(",", ":")).replace("</", "<\\/")
-    page = (ROOT / "demo/drill.html").read_text(encoding="utf-8").replace("/*DATA*/", data)
-    (ROOT / "docs/drill.html").write_bytes(page.encode())
+def build(nav, reuse=False):
+    target = ROOT / "docs/drill.html"
+    if reuse:
+        old = target.read_text(encoding="utf-8")
+        data = old.split("const streams=", 1)[1].split(";\n", 1)[0]
+        json.loads(data)
+    else:
+        data = json.dumps([snapshots(0), snapshots(30)], separators=(",", ":")).replace("</", "<\\/")
+    page = (ROOT / "demo/drill.html").read_text(encoding="utf-8")
+    target.write_bytes(page.replace("{{NAV}}", nav).replace("/*DATA*/", data).encode())
 
 
 if __name__ == "__main__":
-    build()
+    from build_web import navigation
+    build(navigation("drill"))

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Results · Rakshasutra</title>
+<meta name="description" content="Compare saved results for family separation, emergency response and radio reliability in Rakshasutra's pilgrimage route model.">
+<link rel="icon" href="rs-icon.svg">
+<style>{{CSS}}</style>
+<link rel="stylesheet" href="theme.css">
+</head><body class="lab">
+{{NAV}}
+<header class="research-head"><div class="wrap"><div class="overline"><i></i>Revision 5 · Model results</div>
+<h1>From the first signal<br><em>to the first response.</em></h1>
+<p>Trace the time it takes to flag a separation, see what happens when several people need help, and compare guard post locations. All figures come from saved model runs.</p>
+<div class="jump"><a href="#timing">Separation ↓</a><a href="#dispatch">Response ↓</a><a href="#release">Revision 5 ↓</a></div>
+</div></header>
+<main class="wrap">
+<section id="timing">
+<div class="overline">01 &nbsp; / &nbsp; Detection</div>
+<h2>How long should an alert wait?</h2>
+<p>The same child and guardian take different paths at Adhkuwari. The server waits for their estimated walking distance to stay at or above 200 m. All 100 splits were flagged at each setting. The timing changed.</p>
+{{COMPARISON}}
+<a href="https://github.com/0xr4j/rakshasutra/blob/main/results/separation.csv">View separation data ↗</a> &nbsp; · &nbsp; <a href="drill.html">Replay the separate SOS example →</a>
+</section>
+<section id="dispatch"><div class="overline">02 &nbsp; / &nbsp; Emergency response</div>
+<h2>How soon can a guard arrive?</h2>
+<p>Compare three guard layouts using the same model for acknowledgement and walking speed. Arrival time starts when the wearer presses the button.</p>
+<div class="deadlines">
+<div class="chart-head"><label for="spacingPick">Guard post spacing</label>
+<select id="spacingPick"><option value="0">500 metres</option><option selected value="1">1 kilometre</option><option value="2">2 kilometres</option></select></div>
+<div class="figures" aria-live="polite" id="arrivals"></div>
+<div class="rate"><i id="fillRate"></i></div>
+<p class="chart-note">The bar shows the share reached within five minutes. This scenario assumes available responders. Real crowds and staffing may differ.</p>
+</div>
+<a href="https://github.com/0xr4j/rakshasutra/blob/main/results/emergency.csv">View arrival data ↗</a>
+<h3 class="subhead">When medical calls overlap</h3>
+<p>Each call requests both a guard and a medical team. In this separate capacity check, each post has one available team. Choose a saved workload to inspect how many requests receive an assignment.</p>
+<div class="deadlines">
+<div class="chart-head"><label for="calls">Concurrent medical calls</label><select id="calls"></select></div>
+<div class="figures" aria-live="polite" id="assignments"></div>
+<div class="rate"><i id="fillWork"></i></div>
+<p class="chart-note">Each assignment reserves one service. Dispatch, acknowledgement and arrival are separate events.</p>
+</div>
+<a href="https://github.com/0xr4j/rakshasutra/blob/main/results/reliability.json">View the reliability checks ↗</a>
+</section>
+<section id="release"><div class="overline">03 &nbsp; / &nbsp; Release notes</div>
+<h2>Inside Revision 5</h2>
+<div class="pair-notes">
+<div><h3>Personal HELP</h3><p>HELP sends assistance to the caller. An operator can separately confirm a missing-child report and check how recent the child’s last sighting is.</p></div>
+<div><h3>Independent response tracking</h3><p>Guard and medical teams have distinct acknowledgement deadlines. The control room records overdue arrivals and services without an available team.</p></div>
+<div><h3>Location freshness</h3><p>Silent locations expire after a provisional 180 seconds. The server indexes families and pole occupancy and caches distances along the track.</p></div>
+<div><h3>Delivery and coverage</h3><p>Timely delivery includes every SOS attempt. During a modeled outage covering every receiver, the test SOS never reached the server. Field testing remains open.</p></div>
+</div>
+<a href="https://github.com/0xr4j/rakshasutra/blob/main/journal/daily/2026-12-21.md">Read the reliability log ↗</a> &nbsp; · &nbsp; <a href="audit.html">Explore the original claim audit →</a>
+</section></main>
+<footer><div class="wrap">Rakshasutra · Independent research by Raj Jha · Simulated results, no field validation. <a href="index.html#read">Project library →</a></div></footer>
+<script>
+const posts={{GUARDS}}, workloads={{MEDICAL}}, el=id=>document.getElementById(id);
+function figure(number,name){return '<div><b>'+number+'</b>'+name+'</div>'}
+function arrivals(){
+ const row=posts[el('spacingPick').selectedIndex], rate=(100*row.within_5min).toFixed(1)+'%';
+ el('arrivals').innerHTML=figure(+row.posts,'Guard posts')+figure((row.median_s/60).toFixed(1)+' min','Median arrival')+figure(rate,'Within 5 min');
+ el('fillRate').style.width=rate
+}
+workloads.forEach(row=>el('calls').add(new Option(row.calls+(row.calls===1?' call':' calls'),row.calls)));
+el('calls').selectedIndex=1;
+function assignments(){
+ const row=workloads[el('calls').selectedIndex], total=row.assigned_posts+row.unstaffed_services;
+ el('assignments').innerHTML=figure(total,'Requested')+figure(row.assigned_posts,'Assigned')+figure(row.unstaffed_services,'Unstaffed');
+ el('fillWork').style.width=(100*row.assigned_posts/total)+'%'
+}
+el('spacingPick').onchange=arrivals;el('calls').onchange=assignments;
+arrivals();assignments()
+</script></body></html>

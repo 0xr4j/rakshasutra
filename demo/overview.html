@@ -1,0 +1,68 @@
+<header id="top" class="summit">
+<div class="summit-inner">
+  <div class="summit-copy">
+    <div class="overline"><i></i>Open research project</div>
+    <h1>A thread through<br><em>the crowd.</em></h1>
+    <p>Rakshasutra explores how wristbands and trailside receivers could help families find each other on mountain pilgrimages, even without mobile coverage.</p>
+    <div class="actions">
+      <a class="action filled" href="explorer.html">Open explorer <span aria-hidden="true">→</span></a>
+      <a class="action" href="Rakshasutra-White-Paper-WP01.pdf"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 2h9l5 5v15H5z M14 2v6h5M8 12h8M8 16h6"/></svg>White paper</a>
+    </div>
+  </div>
+  <div class="mounts" role="group" aria-label="Illustrated route. Choose a landmark to view its details.">
+    <svg class="topo" viewBox="0 0 980 620" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <path id="ridge" d="M268 480 Q310 464 318 442 T365 417 Q431 402 413 384 T450 357 C487 355 478 316 537 305 C562 299 612 314 614 288 C615 268 556 268 574 245 S661 236 684 217 S729 199 744 181 C758 162 713 164 711 147 Q709 130 732 117"/>
+        <path id="detour" d="M268 480 C348 487 374 440 432 436 S534 410 509 389 S537 350 537 305 C553 257 663 299 694 272 C727 244 685 232 744 181"/>
+        <filter id="aura" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>
+      </defs>
+      <g fill="none" stroke-linecap="round">
+        <use href="#detour" stroke="#f9b965" stroke-width="2" stroke-dasharray="3 6" opacity=".76"/>
+        <use href="#ridge" stroke="#ff6500" stroke-width="11" filter="url(#aura)"/>
+        <use href="#ridge" stroke="#ff9638" stroke-width="4.2"/>
+        <use href="#ridge" stroke="#ffe5a0" stroke-width="1.6"/>
+        <use href="#ridge" stroke="#fff" stroke-width="4" stroke-dasharray="0.1 30"/>
+        <use class="runner" href="#ridge" stroke="#fff9db" stroke-width="4.6" stroke-dasharray="14 950"/>
+      </g>
+    </svg>
+    <button style="--x:27.35%;--y:77.42%" data-detail="The modeled climb begins at 762 m. Two paths lead toward Adhkuwari."><span>Banganga<small>762 m</small></span></button>
+    <button style="--x:54.8%;--y:49.19%" class="left" data-detail="The route forks here. In the saved walk, the child and guardian take different branches." aria-pressed="true"><span>Adhkuwari<small>Junction</small></span></button>
+    <button style="--x:75.92%;--y:29.19%" data-detail="The Himkoti and Sanjichhat branches rejoin near the shrine."><span>Bhawan<small>1,585 m</small></span></button>
+    <button style="--x:74.69%;--y:18.87%" class="left" data-detail="At 2,017 m, this is the highest point in the route model."><span>Bhairon Ghati<small>2,017 m</small></span></button>
+    <div class="place-note" role="status" hidden></div>
+    <a class="terrain-key" href="#climb"><svg width="22" height="15" viewBox="0 0 22 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 13 7 5l3 4 5-7 6 11H1Z"/></svg>Route profile <span>↓</span></a>
+  </div>
+</div>
+</header>
+<div class="readings">
+ <dl>
+  <div><dt><svg viewBox="0 0 32 32"><path d="M2 25 12 9l5 8 5-10 9 18H2ZM8 16l4 2 3-3M17 17l4 8"/></svg>Modeled network</dt><dd>{{TrekKm}} <small>km</small></dd></div>
+  <div><dt><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="2"/><path d="M11 6a7 7 0 0 0 0 10M21 6a7 7 0 0 1 0 10M7 2a12 12 0 0 0 0 18M25 2a12 12 0 0 1 0 18M16 14l-5 15m5-15 5 15m-8-5h6"/></svg>Listening poles</dt><dd>{{PolesTotal}}</dd></div>
+  <div><dt><svg viewBox="0 0 32 32"><circle cx="16" cy="6" r="4"/><circle cx="6" cy="25" r="4"/><circle cx="26" cy="25" r="4"/><path d="M14 10 8 21M18 10l6 11m-14 4h12"/></svg>LoRaWAN gateways</dt><dd>{{Gateways}}</dd></div>
+  <div><dt><svg viewBox="0 0 32 32"><rect x="7" y="8" width="18" height="16" rx="5"/><path d="M10 8l1-6h10l1 6M10 24l1 6h10l1-6M10 16h3l2-4 3 8 2-4h2"/></svg>Signed frame</dt><dd>15 <small>bytes</small></dd></div>
+ </dl>
+</div>
+<div class="study-feature">
+  <div><div class="overline">Revision 5 &nbsp; / &nbsp; Simulated results</div>
+  <h2>One fork, two paths.</h2>
+  <p>In {{SepWalks}} synthetic walks, the system flagged every separation. Waiting 30 seconds for confirmation reduced early alerts from five to zero in this sample. The median delay rose to {{SepMedianThirty}} seconds.</p>
+  <a href="results.html">Explore the results <span>→</span></a></div>
+  <a class="preview" href="drill.html" aria-label="Open control room replay">
+    <div class="preview-title">Adhkuwari <span>Replay walk ↗</span></div>
+    <div class="preview-line"><span>Guardian</span><b></b><span>Child</span></div>
+    <div class="preview-title">Recorded uplinks <strong>{{WalkUplinks}}</strong></div>
+  </a>
+</div>
+<script>
+(()=>{
+ const map=document.querySelector('.mounts'), points=map.querySelectorAll('button'), note=map.querySelector('.place-note');
+ points.forEach(p=>p.onclick=()=>{
+   const hide=p.getAttribute('aria-pressed')==='true'&&!note.hidden;
+   points.forEach(q=>q.setAttribute('aria-pressed',String(q===p)));
+   note.textContent=p.querySelector('span').firstChild.textContent+' · '+p.dataset.detail;
+   note.hidden=hide
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')note.hidden=true});
+ document.addEventListener('click',e=>{if(!map.contains(e.target))note.hidden=true})
+})();
+</script>

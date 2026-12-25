@@ -2,9 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mini and the Listening Lamps · Rakshasutra</title>
 <meta name="description" content="The whole of Rakshasutra told as a story a child can follow: a lost girl, a red thread, and the poles that listen.">
-<meta name="theme-color" content="#121A23"><link rel="icon" href="rs-icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#091219"><link rel="icon" href="rs-icon.svg" type="image/svg+xml">
 <style>
 :root{--paper:#F6F1E7;--paper2:#EDE6D6;--ink:#171A2B;--muted:#626880;--red:#C0271D;--rule:#D9D2C2;--night:#14172A;--cream:#F6F1E7;
 --serif:"Fraunces",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
@@ -94,14 +92,44 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 .ill .flick{animation:fl 1.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes fl{100%{transform:scale(1.06,1.14)}}
 @media (prefers-reduced-motion:reduce){.ill *{animation:none!important}}
 @media print{nav,.jhero svg,.progress{display:none}.jhero{background:none;color:#000;padding:20px 0}.jhero p{color:#333}}
-</style></head>
+</style><link rel="stylesheet" href="theme.css"></head>
 <body class="story"><div class="progress" id="progress"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="skyS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16202B"/><stop offset=".65" stop-color="#25303C"/><stop offset="1" stop-color="#3A4A57"/></linearGradient>
 <radialGradient id="haloG"><stop offset="0" stop-color="#E3AC3B" stop-opacity=".75"/><stop offset="1" stop-color="#E3AC3B" stop-opacity="0"/></radialGradient>
 <radialGradient id="flameg" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#FAF6EA"/><stop offset=".35" stop-color="#EBC77A"/><stop offset=".75" stop-color="#D99A1E"/><stop offset="1" stop-color="#B5121B" stop-opacity=".2"/></radialGradient></defs></svg>
-<nav><div class="wrap"><a class="brand" href="./"><span class="knot"></span>Rakshasutra</a>
-<div class="links"><a href="./">Home</a><a href="story.html" aria-current="page">Story</a><a href="guide.html">Guide</a><a href="explorer.html">Explorer</a><a href="audit.html">Audit</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div></div></nav>
+<nav id="mast" aria-label="Main">
+  <div class="mast-row">
+    <a class="wordmark" href="index.html" aria-label="Rakshasutra home">
+      <svg viewBox="0 0 44 44" width="39" height="39" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+        <rect x="14" y="2" width="16" height="40" rx="8" transform="rotate(45 22 22)"/>
+        <rect x="14" y="2" width="16" height="40" rx="8" transform="rotate(-45 22 22)"/>
+        <circle cx="22" cy="22" r="3.3" fill="currentColor" stroke="none"/>
+      </svg>Rakshasutra
+    </a>
+    <button class="toggle" type="button" aria-expanded="false" aria-controls="destinations">Menu <span aria-hidden="true">☰</span></button>
+    <div id="destinations">
+      <a href="index.html">Overview</a>
+      <a href="index.html#how">System</a>
+      <a href="explorer.html">Explorer</a>
+      <a href="results.html">Results</a>
+      <a href="drill.html">Replay</a>
+      <a href="audit.html">Audit</a>
+      <a class="github-small" href="https://github.com/0xr4j/rakshasutra">GitHub ↗</a>
+    </div>
+    <a class="gh" href="https://github.com/0xr4j/rakshasutra"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.05c-3.06.67-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.6-1.22-1.6-1-.68.08-.67.08-.67 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.58 1.2 3.2.91.1-.71.38-1.2.7-1.47-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .93-.3 3.03 1.13a10.4 10.4 0 0 1 5.5 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.52.23 2.63.12 2.91.71.77 1.13 1.75 1.13 2.95 0 4.23-2.57 5.16-5.02 5.43.4.35.75 1.02.75 2.06v3c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"/></svg>GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</nav>
+<script>
+(()=>{
+ const btn=document.querySelector('#mast .toggle'), menu=document.querySelector('#destinations');
+ function open(on){btn.setAttribute('aria-expanded',String(on));menu.classList.toggle('shown',on)}
+ btn.onclick=()=>open(btn.getAttribute('aria-expanded')!=='true');
+ document.addEventListener('click',e=>{if(!btn.contains(e.target))open(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape' && menu.classList.contains('shown')){open(false);btn.focus()}});
+})();
+</script>
+
 <header class="jhero"><span class="deva" aria-hidden="true">रक्षासूत्र</span>
 <svg viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path fill="#1E2A36" d="M0 110 L160 70 L300 96 L460 40 L560 78 L700 18 L760 50 L840 34 L980 84 L1120 52 L1260 90 L1440 64 L1440 150 L0 150Z"/><path fill="#F4F5F1" d="M0 132 C 240 112, 480 140, 720 124 S 1200 112, 1440 130 L1440 150 L0 150Z"/><g fill="#EBC77A"><circle cx="700" cy="18" r="3.4"/><circle cx="560" cy="78" r="1.8"/><circle cx="840" cy="34" r="1.8"/><circle cx="460" cy="40" r="1.8"/><circle cx="1120" cy="52" r="1.8"/></g></svg>
 <div class="wrap"><span class="eyebrow">The story</span><h1>Mini and the Listening Lamps</h1><p>The whole of Rakshasutra told as a story a child can follow: a lost girl, a red thread, and the poles that listen.</p>

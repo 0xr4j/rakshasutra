@@ -1,17 +1,20 @@
 """Build the website in docs/ from the templates here and the saved results.
 
-    docs/index.html      from demo/site.html
+    docs/index.html      from demo/site.html and overview.html
+    docs/results.html   from saved separation, emergency and reliability results
     docs/explorer.html   from demo/template.html, with demo/kernel.js inlined
     docs/audit.html      from results/audit.json
     docs/story.html, docs/guide.html and journal/STORY.md, GUIDE.md   from journal/*.tmpl.md
     icons and the social card
 """
+import csv
 import html
 import json
 import os
 import sys
 import re
 import subprocess
+from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -44,9 +47,7 @@ AUDIT_PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rakshasutra Audit</title>
 <meta name="description" content="Every checkable number in the first draft of the Rakshasutra white paper, recomputed by open code, with a verdict for each.">
-<meta name="theme-color" content="#F6F1E7"><link rel="icon" href="rs-icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#091219"><link rel="icon" href="rs-icon.svg" type="image/svg+xml">
 <style>
 {{CSS}}
 header{padding:54px 0 30px}header h1{font-size:clamp(36px,5.6vw,60px)}header p{margin-top:16px;color:#33384F;font-size:18px}
@@ -66,10 +67,8 @@ header{padding:54px 0 30px}header h1{font-size:clamp(36px,5.6vw,60px)}header p{m
 main{padding-bottom:80px}
 .nownote{margin-top:4px}.nowtag{font:500 12px var(--mono);margin-right:6px}
 .nowtag.stands,.nowtag.corrected,.nowtag.fixed{color:#0B6B62}.nowtag.fix-specified{color:#7A5800}.nowtag.still-open{color:var(--red)}
-</style></head><body>
-<nav><div class="wrap"><a class="brand" href="./"><span class="knot"></span>Rakshasutra</a>
-<div class="links"><a href="./">Home</a><a href="explorer.html">Explorer</a><a href="audit.html" aria-current="page">Audit</a>
-<a href="A-Thread-Through-the-Crowd-Rakshasutra.pdf">Book</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div></div></nav>
+</style><link rel="stylesheet" href="theme.css"></head><body class="audit-page">
+{{NAV}}
 <header><div class="wrap"><span class="eyebrow">Reproduction audit</span>
 <h1>{{AuditTotal}} claims, recomputed.</h1>
 <p>The first draft of White Paper WP-01 described its results as empirical. Nothing had been measured. Each checkable number was recomputed by the code in the repository from the paper's own equations and parameters, and the revised paper and the book use the model's values. All values are calculated or simulated.</p>
@@ -77,6 +76,7 @@ main{padding-bottom:80px}
 <p style="margin-top:18px"><b>After four review rounds:</b> {{NowStands}} stand, {{NowCorrected}} are corrected, {{NowFixed}} are fixed in the design or code, {{NowSpecified}} have a fix specified but not built, and {{NowOpen}} are still open.</p>
 </div></header>
 <main class="wrap">
+<p class="audit-note">This table covers the original WP-01 claims. See <a href="results.html">Revision 5 results</a> for separation timing, emergency response and the latest reliability checks.</p>
 <div class="filters" role="group" aria-label="Filter by verdict"><button data-f="all" aria-pressed="true">All</button><button data-f="reproduced" aria-pressed="false">Reproduced</button><button data-f="differs" aria-pressed="false">Differs</button><button data-f="fix" aria-pressed="false">Design fix</button><button data-f="open" aria-pressed="false">Open</button></div>
 {{ROWS}}
 </main>
@@ -106,7 +106,6 @@ def audit_rows(items):
 
 def route_json(root):
     """The poles for the 3D mountain: segment, distance along it, altitude, fibre; and each segment's length."""
-    import csv
     rows = list(csv.DictReader(open(os.path.join(root, "data", "poles.csv"), encoding="utf-8")))
     seg = {}
     for r in rows:
@@ -119,7 +118,6 @@ def route_json(root):
 
 def climb_svg(root):
     """Elevation profile of the model route from data/poles.csv: the main line as a lit thread, the second track dashed."""
-    import csv
     rows = list(csv.DictReader(open(os.path.join(root, "data", "poles.csv"), encoding="utf-8")))
     seg = {}
     for r in rows:
@@ -186,9 +184,7 @@ JOURNAL_PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{{TITLE}} · Rakshasutra</title>
 <meta name="description" content="{{DESC}}">
-<meta name="theme-color" content="#121A23"><link rel="icon" href="rs-icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#091219"><link rel="icon" href="rs-icon.svg" type="image/svg+xml">
 <style>
 {{CSS}}
 
@@ -242,14 +238,13 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 .ill .flick{animation:fl 1.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes fl{100%{transform:scale(1.06,1.14)}}
 @media (prefers-reduced-motion:reduce){.ill *{animation:none!important}}
 @media print{nav,.jhero svg,.progress{display:none}.jhero{background:none;color:#000;padding:20px 0}.jhero p{color:#333}}
-</style></head>
+</style><link rel="stylesheet" href="theme.css"></head>
 <body class="{{KIND}}"><div class="progress" id="progress"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="skyS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16202B"/><stop offset=".65" stop-color="#25303C"/><stop offset="1" stop-color="#3A4A57"/></linearGradient>
 <radialGradient id="haloG"><stop offset="0" stop-color="#E3AC3B" stop-opacity=".75"/><stop offset="1" stop-color="#E3AC3B" stop-opacity="0"/></radialGradient>
 <radialGradient id="flameg" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#FAF6EA"/><stop offset=".35" stop-color="#EBC77A"/><stop offset=".75" stop-color="#D99A1E"/><stop offset="1" stop-color="#B5121B" stop-opacity=".2"/></radialGradient></defs></svg>
-<nav><div class="wrap"><a class="brand" href="./"><span class="knot"></span>Rakshasutra</a>
-<div class="links"><a href="./">Home</a><a href="story.html"{{CUR_STORY}}>Story</a><a href="guide.html"{{CUR_GUIDE}}>Guide</a><a href="explorer.html">Explorer</a><a href="audit.html">Audit</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div></div></nav>
+{{NAV}}
 <header class="jhero"><span class="deva" aria-hidden="true">रक्षासूत्र</span>
 <svg viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path fill="#1E2A36" d="M0 110 L160 70 L300 96 L460 40 L560 78 L700 18 L760 50 L840 34 L980 84 L1120 52 L1260 90 L1440 64 L1440 150 L0 150Z"/><path fill="#F4F5F1" d="M0 132 C 240 112, 480 140, 720 124 S 1200 112, 1440 130 L1440 150 L0 150Z"/><g fill="#EBC77A"><circle cx="700" cy="18" r="3.4"/><circle cx="560" cy="78" r="1.8"/><circle cx="840" cy="34" r="1.8"/><circle cx="460" cy="40" r="1.8"/><circle cx="1120" cy="52" r="1.8"/></g></svg>
 <div class="wrap"><span class="eyebrow">{{EYEBROW}}</span><h1>{{TITLE}}</h1><p>{{DESC}}</p>
@@ -290,11 +285,12 @@ def journal(values):
         for a, b in (('href="GUIDE.md', 'href="guide.html'), ('href="STORY.md', 'href="story.html'),
                      ('href="../AUDIT.md"', 'href="audit.html"'),
                      ('href="https://0xr4j.github.io/rakshasutra/explorer.html"', 'href="explorer.html"'),
+                     ('href="https://0xr4j.github.io/rakshasutra/results.html"', 'href="results.html"'),
                      ('href="https://0xr4j.github.io/rakshasutra/"', 'href="./"')):
             body = body.replace(a, b)
         if kind == "story":
-            body = illustrate(body, fill(read(HERE, "site.html"), dict(values, CSS="", KERNEL="", AUDIT_JSON="[]", CLIMB_SVG="")))
-        page = fill(JOURNAL_PAGE, dict(CSS=values["CSS"], TITLE=title, DESC=desc, EYEBROW=eyebrow, KIND=kind, BODY=body,
+            body = illustrate(body, fill(read(HERE, "site.html"), dict(values, NAV="", CSS="", KERNEL="", AUDIT_JSON="[]", CLIMB_SVG="")))
+        page = fill(JOURNAL_PAGE, dict(NAV=navigation(kind), CSS=values["CSS"], TITLE=title, DESC=desc, EYEBROW=eyebrow, KIND=kind, BODY=body,
                                        SRC=kind + ".tmpl.md",
                                        CUR_STORY=' aria-current="page"' if kind == "story" else "",
                                        CUR_GUIDE=' aria-current="page"' if kind == "guide" else ""))
@@ -363,10 +359,30 @@ def card(path, size=(1200, 630), title=("A thread", "through", "the crowd."), su
     im.resize((w, h), Image.LANCZOS).save(path)
 
 
+def navigation(page):
+    target = f'href="{page}.html"'
+    return read(HERE, "nav.html").replace(target, target + ' aria-current="page"')
+
+
+def results(values):
+    """Fill the site from the published Revision 5 outputs only."""
+    def rows(name):
+        with (Path(ROOT) / "results" / name).open(encoding="utf-8") as stream:
+            return list(csv.DictReader(stream))
+
+    separation = sorted(rows("separation.csv"), key=lambda row: float(row["confirm_s"]))
+    guards = [row for row in rows("emergency.csv") if row["posts_kind"] == "guard"]
+    values["SEPARATION"] = json.dumps(separation)
+    values["GUARDS"] = json.dumps(sorted(guards, key=lambda row: float(row["spacing_m"])))
+    values["MEDICAL"] = json.dumps(json.loads(read(ROOT, "results", "reliability.json"))["simultaneous_medical"])
+    values["COMPARISON"] = fill(read(HERE, "confirmation.html"), values)
+    values["OVERVIEW"] = fill(read(HERE, "overview.html"), values)
+
+
 def main():
     os.makedirs(os.path.join(DOCS, "img"), exist_ok=True)
     values = json.loads(read(ROOT, "generated", "numbers.json"))
-    params = {r[0]: r[1] for r in __import__("csv").reader(open(os.path.join(ROOT, "data", "params.csv")))}
+    params = {r[0]: r[1] for r in csv.reader(open(os.path.join(ROOT, "data", "params.csv")))}
     values.update(CSS=read(HERE, "base.css"), KERNEL=read(HERE, "kernel.js"), GiBle=params["gi_loss_ble_db"],
                   TrekKm=params["trek_km"], PolesTotal=params["poles_total"],
                   Gateways=params["gateways"],
@@ -381,14 +397,15 @@ def main():
     os.makedirs(os.path.join(DOCS, "js"), exist_ok=True)
     with open(os.path.join(DOCS, "js", "scenes3d.js"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(read(HERE, "scenes3d.js"))
-    for name, template in (("index.html", read(HERE, "site.html")), ("explorer.html", read(HERE, "template.html")),
+    results(values)
+    for name, template in (("results.html", read(HERE, "results.html")), ("index.html", read(HERE, "site.html")), ("explorer.html", read(HERE, "template.html")),
                            ("audit.html", AUDIT_PAGE)):
         with open(os.path.join(DOCS, name), "w", encoding="utf-8") as fh:
-            fh.write(fill(template, dict(values, ROWS=audit_rows(items))))
+            fh.write(fill(template, dict(values, NAV=navigation(name[:-5]), ROWS=audit_rows(items))))
     journal(values)
     sys.path.insert(0, os.path.join(ROOT, "src"))
     import drill
-    drill.build()
+    drill.build(navigation("drill"), reuse="--saved-replay" in sys.argv)
     open(os.path.join(DOCS, ".nojekyll"), "w").close()
     if "--pages-only" in sys.argv:
         return

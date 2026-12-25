@@ -127,7 +127,8 @@ def test_readme_python_examples_run_and_print_what_they_say(capsys):
 
 def test_readme_and_site_have_no_unfilled_placeholders():
     for name in ("README.md", "AUDIT.md", "docs/index.html", "docs/explorer.html", "docs/audit.html",
-                 "docs/story.html", "docs/guide.html", "journal/STORY.md", "journal/GUIDE.md"):
+                 "docs/story.html", "docs/guide.html", "docs/results.html", "docs/drill.html",
+                 "journal/STORY.md", "journal/GUIDE.md"):
         with open(os.path.join(ROOT, name), encoding="utf-8") as fh:
             assert "{{" not in fh.read(), name
 

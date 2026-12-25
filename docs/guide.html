@@ -2,9 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rakshasutra, explained · Rakshasutra</title>
 <meta name="description" content="A plain-language technical guide: what each part is, how it works, what the numbers say and how sure we are.">
-<meta name="theme-color" content="#121A23"><link rel="icon" href="rs-icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#091219"><link rel="icon" href="rs-icon.svg" type="image/svg+xml">
 <style>
 :root{--paper:#F6F1E7;--paper2:#EDE6D6;--ink:#171A2B;--muted:#626880;--red:#C0271D;--rule:#D9D2C2;--night:#14172A;--cream:#F6F1E7;
 --serif:"Fraunces",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
@@ -94,14 +92,44 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 .ill .flick{animation:fl 1.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes fl{100%{transform:scale(1.06,1.14)}}
 @media (prefers-reduced-motion:reduce){.ill *{animation:none!important}}
 @media print{nav,.jhero svg,.progress{display:none}.jhero{background:none;color:#000;padding:20px 0}.jhero p{color:#333}}
-</style></head>
+</style><link rel="stylesheet" href="theme.css"></head>
 <body class="guide"><div class="progress" id="progress"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="skyS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16202B"/><stop offset=".65" stop-color="#25303C"/><stop offset="1" stop-color="#3A4A57"/></linearGradient>
 <radialGradient id="haloG"><stop offset="0" stop-color="#E3AC3B" stop-opacity=".75"/><stop offset="1" stop-color="#E3AC3B" stop-opacity="0"/></radialGradient>
 <radialGradient id="flameg" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#FAF6EA"/><stop offset=".35" stop-color="#EBC77A"/><stop offset=".75" stop-color="#D99A1E"/><stop offset="1" stop-color="#B5121B" stop-opacity=".2"/></radialGradient></defs></svg>
-<nav><div class="wrap"><a class="brand" href="./"><span class="knot"></span>Rakshasutra</a>
-<div class="links"><a href="./">Home</a><a href="story.html">Story</a><a href="guide.html" aria-current="page">Guide</a><a href="explorer.html">Explorer</a><a href="audit.html">Audit</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div></div></nav>
+<nav id="mast" aria-label="Main">
+  <div class="mast-row">
+    <a class="wordmark" href="index.html" aria-label="Rakshasutra home">
+      <svg viewBox="0 0 44 44" width="39" height="39" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+        <rect x="14" y="2" width="16" height="40" rx="8" transform="rotate(45 22 22)"/>
+        <rect x="14" y="2" width="16" height="40" rx="8" transform="rotate(-45 22 22)"/>
+        <circle cx="22" cy="22" r="3.3" fill="currentColor" stroke="none"/>
+      </svg>Rakshasutra
+    </a>
+    <button class="toggle" type="button" aria-expanded="false" aria-controls="destinations">Menu <span aria-hidden="true">☰</span></button>
+    <div id="destinations">
+      <a href="index.html">Overview</a>
+      <a href="index.html#how">System</a>
+      <a href="explorer.html">Explorer</a>
+      <a href="results.html">Results</a>
+      <a href="drill.html">Replay</a>
+      <a href="audit.html">Audit</a>
+      <a class="github-small" href="https://github.com/0xr4j/rakshasutra">GitHub ↗</a>
+    </div>
+    <a class="gh" href="https://github.com/0xr4j/rakshasutra"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.05c-3.06.67-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.6-1.22-1.6-1-.68.08-.67.08-.67 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.58 1.2 3.2.91.1-.71.38-1.2.7-1.47-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .93-.3 3.03 1.13a10.4 10.4 0 0 1 5.5 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.52.23 2.63.12 2.91.71.77 1.13 1.75 1.13 2.95 0 4.23-2.57 5.16-5.02 5.43.4.35.75 1.02.75 2.06v3c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"/></svg>GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</nav>
+<script>
+(()=>{
+ const btn=document.querySelector('#mast .toggle'), menu=document.querySelector('#destinations');
+ function open(on){btn.setAttribute('aria-expanded',String(on));menu.classList.toggle('shown',on)}
+ btn.onclick=()=>open(btn.getAttribute('aria-expanded')!=='true');
+ document.addEventListener('click',e=>{if(!btn.contains(e.target))open(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape' && menu.classList.contains('shown')){open(false);btn.focus()}});
+})();
+</script>
+
 <header class="jhero"><span class="deva" aria-hidden="true">रक्षासूत्र</span>
 <svg viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path fill="#1E2A36" d="M0 110 L160 70 L300 96 L460 40 L560 78 L700 18 L760 50 L840 34 L980 84 L1120 52 L1260 90 L1440 64 L1440 150 L0 150Z"/><path fill="#F4F5F1" d="M0 132 C 240 112, 480 140, 720 124 S 1200 112, 1440 130 L1440 150 L0 150Z"/><g fill="#EBC77A"><circle cx="700" cy="18" r="3.4"/><circle cx="560" cy="78" r="1.8"/><circle cx="840" cy="34" r="1.8"/><circle cx="460" cy="40" r="1.8"/><circle cx="1120" cy="52" r="1.8"/></g></svg>
 <div class="wrap"><span class="eyebrow">The guide</span><h1>Rakshasutra, explained</h1><p>A plain-language technical guide: what each part is, how it works, what the numbers say and how sure we are.</p>
@@ -325,7 +353,7 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 <p><strong>Layer 1: the direct tether.</strong> At pairing the parent tag receives the band's next 96 identifiers (24 hours). It scans periodically and sounds its own buzzer if it misses the band four times in a row, with no network involved. The audit found the first draft's scan (5 ms every 5 s) catches a whole advertisement only 0.48% of the time, so the tag would be in false alarm 98% of the time with the child beside it. A long enough window costs too much battery. <strong>The fix, now specified and modelled (<code>sync.py</code>):</strong> the child's band adds a Bluetooth <em>periodic advertising</em> train, one tiny packet every 4 s at a fixed interval; the tag locks on at pairing and wakes only for each packet (1.2 ms). That costs the tag 1.4 µA instead of 746 µA, gives about 0.001 false alarms an hour with 150 bands nearby, and notices a child out of range after 16 s.</p>
 <p><strong>Layer 2: wake tokens.</strong> On a separation or a guard's request, the server sends an 8-byte signed wake token to the poles within two hops of the band, which broadcast it. The band opens a 5 ms listening window every 4 s, so it catches a repeated token only about 19% of the time per window and the median wait is about 16 s (calculated). <strong>The fix:</strong> the band's advertising becomes <em>connectable</em>; after each advertisement it listens about half a millisecond, and a pole holding a command connects at once and writes the token. A command then arrives a median <strong>1.6 s</strong> after the server decides, 99.8% within 5 s (simulated, assuming 1 s for the command to reach the poles), and the band's battery life is unchanged because this replaces the blind scan. Poles also connect to random bands with dummy tokens so a listener cannot tell who is being paged, and a band accepts at most one connection every 10 s. The server sends tokens for both the band's last resolved slot and the next, because the band can be one slot ahead of the server's prediction.</p>
 <p><strong>SOS.</strong> Holding the button sets the SOS bit and speeds advertising to every 0.2 s. A pole forwards the whole signed frame ahead of all other traffic, after a random 0–200 ms wait so that several poles' copies do not collide. The server verifies the MIC before raising the alarm. In simulation an SOS reaches the control room in a median <strong>0.7 s</strong>; within 4 s in <strong>89%</strong> of cases with one forwarding pole and <strong>98.3%</strong> with three (simulated). In the simulated walk, 7 poles heard one SOS.</p>
-<p><strong>Emergencies: what kind, and who is sent.</strong> An alarm on a screen is not help; a person beside the caller is. Revision 4 adds what happens around the button (<code>src/rakshasutra/emergency.py</code>):</p>
+<p><strong>Emergency response in Revision 5.</strong> The button identifies the type of call. The control room tracks each requested service separately. See the <a href="results.html">interactive results</a> for response times and staffing examples.</p>
 <ul>
 <li><strong>Kind, sealed.</strong> Bits 5–6 of the sealed status byte say <em>help</em> (lost or unsafe), <em>medical</em>, or <em>fall</em>. A listener sees only the SOS header bit. Older frames read as help.</li>
 <li><strong>Pressing.</strong> A 2 s hold raises help; a second 2 s hold starting within 3 s of letting go upgrades it to medical. Taps do nothing. Help is sent at once and upgraded, never delayed.</li>
@@ -514,7 +542,7 @@ figure.ill{margin:1.2em 0 1.6em}figure.ill svg{display:block;width:100%;height:a
 </tr>
 <tr>
 <td><code>review/</code></td>
-<td>Four review rounds and the responses.</td>
+<td>Five design and code reviews and their responses.</td>
 </tr>
 <tr>
 <td><code>tests/</code></td>
@@ -608,7 +636,7 @@ make site        # the website, this guide and the story
 </tr>
 <tr>
 <td><strong>Stale location</strong></td>
-<td>A position the server no longer trusts because the pole's heartbeat stopped listing the band.</td>
+<td>A position the server no longer trusts after a departure, exclusion from a heartbeat or the 180 s expiry interval.</td>
 </tr>
 </tbody>
 </table>

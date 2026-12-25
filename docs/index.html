@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rakshasutra · A thread through the crowd</title>
 <meta name="description" content="Rakshasutra is an open design for finding separated children and elders on a mountain pilgrimage route without phones or cellular coverage: a signed Bluetooth wristband, poles that filter at the edge, and LoRaWAN. Design and calculation; nothing built or measured yet.">
-<meta name="theme-color" content="#F4F5F1">
+<meta name="theme-color" content="#091219">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rakshasutra">
 <meta property="og:title" content="Rakshasutra · A thread through the crowd">
@@ -16,8 +16,6 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="rs-icon.svg" type="image/svg+xml"><link rel="icon" href="rs-icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="rs-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#F6F1E7;--paper2:#EDE6D6;--ink:#171A2B;--muted:#626880;--red:#C0271D;--rule:#D9D2C2;--night:#14172A;--cream:#F6F1E7;
 --serif:"Fraunces",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
@@ -660,7 +658,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
 .when,.place,.kpi span,.vcell small,.clock span,.legend span,.blegend span,.bstats span,.racebar span,.mtnbar,.dlab,.counts,.climbkey,.sosread,.vlab span,.vfoot,.filmnote,.hud .foot,.bigsos small{text-transform:none!important;letter-spacing:0!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-</head>
+<link rel="stylesheet" href="theme.css"></head>
 <body class="home">
 <div class="progress" id="progress"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -671,18 +669,111 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
   <linearGradient id="meterg" x1="0" x2="1"><stop offset="0" stop-color="#B5121B"/><stop offset=".5" stop-color="#D99A1E"/><stop offset="1" stop-color="#E3AC3B"/></linearGradient>
 </defs></svg>
 
-<nav><div class="wrap">
-  <a class="brand" href="./"><span class="deva" aria-hidden="true">र</span>Rakshasutra</a>
-  <div class="links"><a href="#problem">Problem</a><a href="#how">How it works</a><a href="#emergency">SOS</a><a href="#radio">Radio</a><a href="#numbers">Results</a><a href="#audit">Audit</a><a href="explorer.html">Explorer</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div>
-</div></nav>
-
-<!-- ============================================================ HERO: a night yatra -->
-<header class="hero" id="top"><div class="wrap">
-  <div class="hero-text">
-    <h1>Finding a lost child on a mountain path, without a phone network.</h1>
-    <p class="lede">About 9.5 million pilgrims a year climb routes like this one. When a child lets go of a hand, phones are in a locker, the network is down in the valley and the path forks twice. Rakshasutra is an open design for finding them: a signed wristband that only announces itself, and poles along the path that listen.</p>
-    <div class="cta"><a class="btn primary" href="explorer.html">Open the explorer</a><a class="btn" href="Rakshasutra-White-Paper-WP01.pdf">Read the white paper</a><a class="btn quiet" href="https://github.com/0xr4j/rakshasutra">Code on GitHub</a></div>
+<nav id="mast" aria-label="Main">
+  <div class="mast-row">
+    <a class="wordmark" href="index.html" aria-current="page" aria-label="Rakshasutra home">
+      <svg viewBox="0 0 44 44" width="39" height="39" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+        <rect x="14" y="2" width="16" height="40" rx="8" transform="rotate(45 22 22)"/>
+        <rect x="14" y="2" width="16" height="40" rx="8" transform="rotate(-45 22 22)"/>
+        <circle cx="22" cy="22" r="3.3" fill="currentColor" stroke="none"/>
+      </svg>Rakshasutra
+    </a>
+    <button class="toggle" type="button" aria-expanded="false" aria-controls="destinations">Menu <span aria-hidden="true">☰</span></button>
+    <div id="destinations">
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="index.html#how">System</a>
+      <a href="explorer.html">Explorer</a>
+      <a href="results.html">Results</a>
+      <a href="drill.html">Replay</a>
+      <a href="audit.html">Audit</a>
+      <a class="github-small" href="https://github.com/0xr4j/rakshasutra">GitHub ↗</a>
+    </div>
+    <a class="gh" href="https://github.com/0xr4j/rakshasutra"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.05c-3.06.67-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.6-1.22-1.6-1-.68.08-.67.08-.67 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.58 1.2 3.2.91.1-.71.38-1.2.7-1.47-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .93-.3 3.03 1.13a10.4 10.4 0 0 1 5.5 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.52.23 2.63.12 2.91.71.77 1.13 1.75 1.13 2.95 0 4.23-2.57 5.16-5.02 5.43.4.35.75 1.02.75 2.06v3c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"/></svg>GitHub <span aria-hidden="true">↗</span></a>
   </div>
+</nav>
+<script>
+(()=>{
+ const btn=document.querySelector('#mast .toggle'), menu=document.querySelector('#destinations');
+ function open(on){btn.setAttribute('aria-expanded',String(on));menu.classList.toggle('shown',on)}
+ btn.onclick=()=>open(btn.getAttribute('aria-expanded')!=='true');
+ document.addEventListener('click',e=>{if(!btn.contains(e.target))open(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape' && menu.classList.contains('shown')){open(false);btn.focus()}});
+})();
+</script>
+
+
+<header id="top" class="summit">
+<div class="summit-inner">
+  <div class="summit-copy">
+    <div class="overline"><i></i>Open research project</div>
+    <h1>A thread through<br><em>the crowd.</em></h1>
+    <p>Rakshasutra explores how wristbands and trailside receivers could help families find each other on mountain pilgrimages, even without mobile coverage.</p>
+    <div class="actions">
+      <a class="action filled" href="explorer.html">Open explorer <span aria-hidden="true">→</span></a>
+      <a class="action" href="Rakshasutra-White-Paper-WP01.pdf"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 2h9l5 5v15H5z M14 2v6h5M8 12h8M8 16h6"/></svg>White paper</a>
+    </div>
+  </div>
+  <div class="mounts" role="group" aria-label="Illustrated route. Choose a landmark to view its details.">
+    <svg class="topo" viewBox="0 0 980 620" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <path id="ridge" d="M268 480 Q310 464 318 442 T365 417 Q431 402 413 384 T450 357 C487 355 478 316 537 305 C562 299 612 314 614 288 C615 268 556 268 574 245 S661 236 684 217 S729 199 744 181 C758 162 713 164 711 147 Q709 130 732 117"/>
+        <path id="detour" d="M268 480 C348 487 374 440 432 436 S534 410 509 389 S537 350 537 305 C553 257 663 299 694 272 C727 244 685 232 744 181"/>
+        <filter id="aura" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>
+      </defs>
+      <g fill="none" stroke-linecap="round">
+        <use href="#detour" stroke="#f9b965" stroke-width="2" stroke-dasharray="3 6" opacity=".76"/>
+        <use href="#ridge" stroke="#ff6500" stroke-width="11" filter="url(#aura)"/>
+        <use href="#ridge" stroke="#ff9638" stroke-width="4.2"/>
+        <use href="#ridge" stroke="#ffe5a0" stroke-width="1.6"/>
+        <use href="#ridge" stroke="#fff" stroke-width="4" stroke-dasharray="0.1 30"/>
+        <use class="runner" href="#ridge" stroke="#fff9db" stroke-width="4.6" stroke-dasharray="14 950"/>
+      </g>
+    </svg>
+    <button style="--x:27.35%;--y:77.42%" data-detail="The modeled climb begins at 762 m. Two paths lead toward Adhkuwari."><span>Banganga<small>762 m</small></span></button>
+    <button style="--x:54.8%;--y:49.19%" class="left" data-detail="The route forks here. In the saved walk, the child and guardian take different branches." aria-pressed="true"><span>Adhkuwari<small>Junction</small></span></button>
+    <button style="--x:75.92%;--y:29.19%" data-detail="The Himkoti and Sanjichhat branches rejoin near the shrine."><span>Bhawan<small>1,585 m</small></span></button>
+    <button style="--x:74.69%;--y:18.87%" class="left" data-detail="At 2,017 m, this is the highest point in the route model."><span>Bhairon Ghati<small>2,017 m</small></span></button>
+    <div class="place-note" role="status" hidden></div>
+    <a class="terrain-key" href="#climb"><svg width="22" height="15" viewBox="0 0 22 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 13 7 5l3 4 5-7 6 11H1Z"/></svg>Route profile <span>↓</span></a>
+  </div>
+</div>
+</header>
+<div class="readings">
+ <dl>
+  <div><dt><svg viewBox="0 0 32 32"><path d="M2 25 12 9l5 8 5-10 9 18H2ZM8 16l4 2 3-3M17 17l4 8"/></svg>Modeled network</dt><dd>22.5 <small>km</small></dd></div>
+  <div><dt><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="2"/><path d="M11 6a7 7 0 0 0 0 10M21 6a7 7 0 0 1 0 10M7 2a12 12 0 0 0 0 18M25 2a12 12 0 0 1 0 18M16 14l-5 15m5-15 5 15m-8-5h6"/></svg>Listening poles</dt><dd>255</dd></div>
+  <div><dt><svg viewBox="0 0 32 32"><circle cx="16" cy="6" r="4"/><circle cx="6" cy="25" r="4"/><circle cx="26" cy="25" r="4"/><path d="M14 10 8 21M18 10l6 11m-14 4h12"/></svg>LoRaWAN gateways</dt><dd>6</dd></div>
+  <div><dt><svg viewBox="0 0 32 32"><rect x="7" y="8" width="18" height="16" rx="5"/><path d="M10 8l1-6h10l1 6M10 24l1 6h10l1-6M10 16h3l2-4 3 8 2-4h2"/></svg>Signed frame</dt><dd>15 <small>bytes</small></dd></div>
+ </dl>
+</div>
+<div class="study-feature">
+  <div><div class="overline">Revision 5 &nbsp; / &nbsp; Simulated results</div>
+  <h2>One fork, two paths.</h2>
+  <p>In 100 synthetic walks, the system flagged every separation. Waiting 30 seconds for confirmation reduced early alerts from five to zero in this sample. The median delay rose to 160 seconds.</p>
+  <a href="results.html">Explore the results <span>→</span></a></div>
+  <a class="preview" href="drill.html" aria-label="Open control room replay">
+    <div class="preview-title">Adhkuwari <span>Replay walk ↗</span></div>
+    <div class="preview-line"><span>Guardian</span><b></b><span>Child</span></div>
+    <div class="preview-title">Recorded uplinks <strong>142</strong></div>
+  </a>
+</div>
+<script>
+(()=>{
+ const map=document.querySelector('.mounts'), points=map.querySelectorAll('button'), note=map.querySelector('.place-note');
+ points.forEach(p=>p.onclick=()=>{
+   const hide=p.getAttribute('aria-pressed')==='true'&&!note.hidden;
+   points.forEach(q=>q.setAttribute('aria-pressed',String(q===p)));
+   note.textContent=p.querySelector('span').firstChild.textContent+' · '+p.dataset.detail;
+   note.hidden=hide
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')note.hidden=true});
+ document.addEventListener('click',e=>{if(!map.contains(e.target))note.hidden=true})
+})();
+</script>
+
+<div class="hero" id="network"><div class="wrap">
+  <h2>Along the model route</h2>
+  <div class="actions"><a href="#problem">Setting</a><a href="#story">Story</a><a href="#how">Architecture</a><a href="#emergency">SOS</a><a href="#radio">Radio</a><a href="#numbers">Results</a><a href="#reviews">Reviews</a><a href="#read">Library</a></div>
   <figure class="hero-map">
     <div class="routebox">
     <div class="routecard rv">
@@ -733,18 +824,11 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
   </div>
     <figcaption>The model route from Banganga to Bhairon Ghati. Wristbands move up the path, each pole lights when it hears one, and a parent and child take different tracks at Adhkuwari. An animation of the design, not live data.</figcaption>
   </figure>
-  <dl class="keyline">
-    <div><dt>Modelled route</dt><dd>22.5 km</dd></div>
-    <div><dt>Listening poles</dt><dd>255</dd></div>
-    <div><dt>Signed frame</dt><dd>15 bytes</dd></div>
-    <div><dt>Audited claims settled</dt><dd>34 of 42</dd></div>
-    <div><dt>Status</dt><dd class="status">Design study: nothing built or measured yet</dd></div>
-  </dl>
-</div></header>
+  </div></div>
 
 <!-- ============================================================ PROBLEM -->
 <section class="cream" id="problem"><div class="wrap">
-  <div class="section-head"><div><h2 class="rv">Four ordinary facts defeat every tracker you can buy.</h2></div>
+  <div class="section-head"><div><h2 class="rv">Why tracking on a pilgrimage is difficult</h2></div>
   <p class="rv d1">A crowded, forked mountain path under steel roofs, where phones are left behind before the sanctum. Each fact alone breaks a familiar tool.</p></div>
   <div class="plaques">
     <article class="plaque rv"><div class="ic"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#EBC77A" stroke-width="2.4" stroke-linecap="round"><path d="M8 26v-4M14 26v-9M20 26v-13M26 26v-17" opacity=".7"/><path d="M5 5l24 24" stroke="#E0584F"/></svg></div>
@@ -820,7 +904,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
         <rect x="120" y="172" width="80" height="16" fill="#25303C"/><rect x="90" y="186" width="140" height="8" rx="4" fill="#25303C"/>
       </svg>
       <span class="when">160 s later · control room</span><h3>The map notices</h3>
-      <p>The server measures distance along the path, not as the crow flies. When band and tag are more than 200 m apart for 30 s, it raises a separation: a median 160 s after they part (simulated).</p>
+      <p>The server measures distance along the path, not as the crow flies. With 30 s confirmation, it flags a separation at a sustained distance of at least 200 m, a median 160 s after they part (simulated).</p>
     </li>
     <li class="frame6 rv d1">
       <svg viewBox="0 0 320 210" role="img" aria-label="A guard with a handheld radio walks toward the pole where the girl was last heard while the grandmother's tag shows her last pole.">
@@ -946,8 +1030,8 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
 
 <!-- ============================================================ EMERGENCY: press, dispatch, arrive -->
 <section class="sosnight" id="emergency"><div class="wrap">
-  <div class="section-head"><div><h2 class="rv">An alarm is not help. A person beside you is.</h2></div>
-  <p class="rv d1">Hold for help, hold twice for medical, or fall and let the band call by itself. The control room sends the nearest guard or medical team, tells the family's adult, and escalates if nobody answers. Try it: the button is real, and the timings are the model's.</p></div>
+  <div class="section-head"><div><h2 class="rv">From SOS to arrival</h2></div>
+  <p class="rv d1">Hold for help, hold twice for medical, or fall and let the band call by itself. In this illustration HELP goes to the caller. Medical and fall alerts request both a guard and a medical team. A child search starts with a separate operator report. All timings are modeled.</p></div>
 
   <div class="sosgrid">
     <div class="sospad rv">
@@ -957,7 +1041,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
       </button>
       <p class="sosread" id="sosRead" aria-live="polite">Tap it: nothing happens. Hold it for two seconds.</p>
       <div class="kinds" role="group" aria-label="Or pick an emergency">
-        <button data-k="help">Help · lost</button><button data-k="medical">Medical</button><button data-k="fall">A fall</button><button data-k="lost">Confirmed child search</button>
+        <button data-k="help">Personal HELP</button><button data-k="medical">Medical</button><button data-k="fall">A fall</button><button data-k="lost">Confirmed child search</button>
       </div>
       <div class="cancelbox" id="cancelBox" hidden><b>The band is buzzing.</b> <span id="cancelLeft">20</span> s to cancel before it calls. <button id="cancelBtn">I'm fine: cancel</button></div>
     </div>
@@ -1103,15 +1187,15 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
 
 <!-- ============================================================ REVIEWS: the yatra -->
 <section class="sand" id="reviews"><div class="wrap">
-  <div class="section-head"><div><h2 class="rv">Reviewed in the open, mistakes included.</h2></div>
-  <p class="rv d1">Each round read the work as a strict referee would, reproduced what it could by running the code, and left a point-by-point response in the repository. AI-assisted pre-submission reviews, not journal peer review.</p></div>
+  <div class="section-head"><div><h2 class="rv">The review record</h2></div>
+  <p class="rv d1">Four AI-assisted reviews covered the original design. Revision 5 updated the reference code and bench checks. <a href="results.html">Explore the updated results</a>. These reviews precede journal peer review.</p></div>
   <div class="yatra">
     <div class="stops">
       <div class="stop rv"><span class="place">Banganga</span> <span class="alt">· review 1</span><h3>The protocol</h3><p>A slot counter and a "tether lost" flag were sent in clear. Protocol version 5 seals the status and keeps the counter off air.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/external-review-WP01-rev2.md">Read</a></div>
       <div class="stop rv d1"><span class="place">Adhkuwari</span> <span class="alt">· review 2</span><h3>The claims</h3><p>Contributions trimmed to what is shown to work; capture modelled; how wrong and how stale the control room is.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/second-review-WP01-rev3.md">Read</a></div>
       <div class="stop rv d2"><span class="place">Sanjichhat</span> <span class="alt">· review 3</span><h3>The code</h3><p>A forged SOS that could block a real one, wake tokens sent to the wrong slot, a control-room crash. Fixed, each with a test.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/third-review-full-audit.md">Read</a></div>
       <div class="stop rv d3"><span class="place">Bhawan</span> <span class="alt">· review 4</span><h3>The details</h3><p>The SOS wait missing from the timing, replay pulling a slot backwards, no alert for a forged-SOS flood. Fixed.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/fourth-review.md">Read</a></div>
-      <div class="stop next rv d3"><span class="place">Bhairon Ghati</span> <span class="alt">· next</span><h3>A measurement</h3><p>Roof loss and range under one real steel shed. The number that decides the rest.</p><a style="color:var(--marigold)" href="https://github.com/0xr4j/rakshasutra/issues/new?template=offer-data.yml">Offer one</a></div>
+      <div class="stop rv d3"><span class="place">Bhairon Ghati</span> <span class="alt">· review 5</span><h3>Reliability</h3><p>Personal HELP goes to the caller. Search reports are separate, and each response team has its own deadline.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/fifth-review.md">Read</a></div>
     </div>
   </div>
 </div></section>
@@ -1121,8 +1205,8 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
   <div class="section-head"><div><h2 class="rv">Play with it, read it, or run it.</h2></div><p class="rv d1">Everything is open: code under MIT, text and figures under CC BY 4.0.</p></div>
   <div class="cards">
     <a class="card rv" href="explorer.html"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M10 3v14M3 10h14"/></svg></span><h3>The explorer</h3><p>Build a signed frame, crowd a gateway cell, fill a Bloom filter, drain a battery. Runs in your browser.</p><span class="go">Open</span></a>
-    <a class="card rv d1" href="A-Thread-Through-the-Crowd-Rakshasutra.pdf"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M3 4h6a2 2 0 0 1 2 2v11a2 2 0 0 0-2-2H3zM17 4h-6a2 2 0 0 0-2 2"/><path d="M17 4v11h-6"/></svg></span><h3>A Thread Through the Crowd</h3><p>The book: the design, every derivation worked through, and the audit. 50 pages.</p><span class="go">PDF</span></a>
-    <a class="card rv d2" href="Rakshasutra-White-Paper-WP01.pdf"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4M8 11h6M8 14h6"/></svg></span><h3>White Paper WP-01</h3><p>The architecture in 19 pages, revision 4, with the model's numbers.</p><span class="go">PDF</span></a>
+    <a class="card rv d1" href="A-Thread-Through-the-Crowd-Rakshasutra.pdf"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M3 4h6a2 2 0 0 1 2 2v11a2 2 0 0 0-2-2H3zM17 4h-6a2 2 0 0 0-2 2"/><path d="M17 4v11h-6"/></svg></span><h3>A Thread Through the Crowd</h3><p>An earlier snapshot of the design, derivations and audit. 50 pages.</p><span class="go">PDF</span></a>
+    <a class="card rv d2" href="Rakshasutra-White-Paper-WP01.pdf"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4M8 11h6M8 14h6"/></svg></span><h3>White Paper WP-01</h3><p>The architecture in 19 pages, revision 4. For the current implementation see Revision 5 results.</p><span class="go">PDF</span></a>
     <a class="card rv" href="story.html"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M10 17s-6-3.5-6-8a3.5 3.5 0 0 1 6-2.4A3.5 3.5 0 0 1 16 9c0 4.5-6 8-6 8z"/></svg></span><h3>The story</h3><p>Mini, her Dadi and the listening lamps: the whole design told as a story a child can follow.</p><span class="go">Read the story</span></a>
     <a class="card rv d1" href="guide.html"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M4 3h12v14H4z"/><path d="M7 7h6M7 10h6M7 13h4"/></svg></span><h3>The guide</h3><p>The formal explanation: every part, every number and where it comes from, in plain language.</p><span class="go">Read the guide</span></a>
     <a class="card rv d3" href="https://github.com/0xr4j/rakshasutra"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M7 6l-4 4 4 4M13 6l4 4-4 4"/></svg></span><h3>The code</h3><p>Python package and command line, C firmware core, 185 tests, every result and the script that wrote it.</p><span class="go">GitHub</span></a>
@@ -1514,12 +1598,13 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
         base = 0.5 + STILL + CANCEL;
         at(base, function(){ $("cancelBox").hidden = true; });
       }
-      var label = {help:"HELP", medical:"MEDICAL", fall:"FALL", lost:"HELP from a parent tag"}[kind];
+      var label = {help:"HELP", medical:"MEDICAL", fall:"FALL", lost:"Child search"}[kind];
       at(base, function(){ var q = place("dCaller", caller, true); line("dUp", q, CR, true);
+        if(kind==="lost"){log(r, base, "Operator receives a separate report from the guardian."); return;}
         log(r, base, "<b>SOS</b> on air every 200 ms. A stranger sees only \"SOS\"; the kind is sealed.", "sos"); });
       at(base + RADIO, function(){
-        log(r, base + RADIO, "Control room: <b>" + label + "</b>, signature verified.", "sos");
-        if (kind === "lost") { place("dChild", target, true); log(r, base + RADIO, "Operator confirms a <b>missing child report</b>: guards go to where the child was last heard, " + Math.round(Math.abs(target - caller)) + " m away. The child's band is told to buzz."); }
+        if(kind!=="lost") log(r, base + RADIO, "Control room: <b>" + label + "</b>, signature verified.", "sos");
+        if (kind === "lost") { place("dChild", target, true); log(r, base + RADIO, "Operator confirms a <b>missing child report</b>: guards go to where the child was last heard, " + Math.round(Math.abs(target - caller)) + " m away. A command to buzz is queued for the child’s band."); }
         var g = nearest(target), d = Math.abs(g - target); r.guard = g;
         line("dDown", CR, pt(g), true);
         log(r, base + RADIO, "Sent: <b>guard post</b> " + Math.round(d) + " m along the track.");
@@ -1527,7 +1612,10 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
         if (kind === "help") log(r, base + RADIO, "The family's <b>parent tag buzzes</b>: your child called for help.");
         r.walkFrom = base + RADIO + ACK;
         r.end = r.walkFrom + Math.max(d, r.medical ? Math.abs(MED - target) : 0)/V;
-        at(r.walkFrom, function(){ log(r, r.walkFrom, "Guard <b>acknowledged</b>. The caller's band shows <b>help is coming</b>.", "ok"); });
+        at(r.walkFrom, function(){
+          log(r,r.walkFrom,"Guard <b>acknowledged</b>.","ok");
+          if(r.medical) log(r,r.walkFrom,"Medical team <b>acknowledged</b>.","ok");
+        });
         at(r.walkFrom + d/V, function(){ log(r, r.walkFrom + d/V, "<b>A guard is beside " + (kind === "lost" ? "the child" : "the caller") + "</b>.", "ok big"); });
         if (r.medical) at(r.walkFrom + Math.abs(MED - target)/V, function(){ log(r, r.walkFrom + Math.abs(MED - target)/V, "<b>The medical team is there.</b>", "ok big"); });
       });
@@ -1599,7 +1687,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
 })();
 </script>
 <script>window.RS_ROUTE={"length":{"old-track":6000.0,"tarakote":7000.0,"adhkuwari":500.0,"himkoti":3500.0,"sanjichhat":3000.0,"bhawan":1000.0,"bhairon":1500.0},"poles":[{"seg":"old-track","along":53.6,"alt":768.3,"fibre":false},{"seg":"old-track","along":160.7,"alt":780.8,"fibre":false},{"seg":"old-track","along":267.9,"alt":793.3,"fibre":false},{"seg":"old-track","along":375.0,"alt":805.8,"fibre":false},{"seg":"old-track","along":482.1,"alt":818.3,"fibre":false},{"seg":"old-track","along":589.3,"alt":830.8,"fibre":false},{"seg":"old-track","along":696.4,"alt":843.4,"fibre":false},{"seg":"old-track","along":803.6,"alt":855.9,"fibre":false},{"seg":"old-track","along":910.7,"alt":868.4,"fibre":false},{"seg":"old-track","along":1017.9,"alt":880.9,"fibre":false},{"seg":"old-track","along":1125.0,"alt":893.4,"fibre":false},{"seg":"old-track","along":1232.1,"alt":906.0,"fibre":false},{"seg":"old-track","along":1339.3,"alt":918.5,"fibre":false},{"seg":"old-track","along":1446.4,"alt":931.0,"fibre":false},{"seg":"old-track","along":1553.6,"alt":943.5,"fibre":false},{"seg":"old-track","along":1660.7,"alt":956.0,"fibre":false},{"seg":"old-track","along":1767.9,"alt":968.5,"fibre":false},{"seg":"old-track","along":1875.0,"alt":981.1,"fibre":false},{"seg":"old-track","along":1982.1,"alt":993.6,"fibre":false},{"seg":"old-track","along":2089.3,"alt":1006.1,"fibre":false},{"seg":"old-track","along":2196.4,"alt":1018.6,"fibre":false},{"seg":"old-track","along":2303.6,"alt":1031.1,"fibre":false},{"seg":"old-track","along":2410.7,"alt":1043.7,"fibre":false},{"seg":"old-track","along":2517.9,"alt":1056.2,"fibre":false},{"seg":"old-track","along":2625.0,"alt":1068.7,"fibre":false},{"seg":"old-track","along":2732.1,"alt":1081.2,"fibre":false},{"seg":"old-track","along":2839.3,"alt":1093.7,"fibre":false},{"seg":"old-track","along":2946.4,"alt":1106.2,"fibre":false},{"seg":"old-track","along":3053.6,"alt":1118.8,"fibre":false},{"seg":"old-track","along":3160.7,"alt":1131.3,"fibre":false},{"seg":"old-track","along":3267.9,"alt":1143.8,"fibre":false},{"seg":"old-track","along":3375.0,"alt":1156.3,"fibre":false},{"seg":"old-track","along":3482.1,"alt":1168.8,"fibre":false},{"seg":"old-track","along":3589.3,"alt":1181.3,"fibre":false},{"seg":"old-track","along":3696.4,"alt":1193.9,"fibre":false},{"seg":"old-track","along":3803.6,"alt":1206.4,"fibre":false},{"seg":"old-track","along":3910.7,"alt":1218.9,"fibre":false},{"seg":"old-track","along":4017.9,"alt":1231.4,"fibre":false},{"seg":"old-track","along":4125.0,"alt":1243.9,"fibre":false},{"seg":"old-track","along":4232.1,"alt":1256.5,"fibre":false},{"seg":"old-track","along":4339.3,"alt":1269.0,"fibre":false},{"seg":"old-track","along":4446.4,"alt":1281.5,"fibre":false},{"seg":"old-track","along":4553.6,"alt":1294.0,"fibre":false},{"seg":"old-track","along":4660.7,"alt":1306.5,"fibre":false},{"seg":"old-track","along":4767.9,"alt":1319.0,"fibre":false},{"seg":"old-track","along":4875.0,"alt":1331.6,"fibre":false},{"seg":"old-track","along":4982.1,"alt":1344.1,"fibre":false},{"seg":"old-track","along":5089.3,"alt":1356.6,"fibre":false},{"seg":"old-track","along":5196.4,"alt":1369.1,"fibre":false},{"seg":"old-track","along":5303.6,"alt":1381.6,"fibre":false},{"seg":"old-track","along":5410.7,"alt":1394.2,"fibre":false},{"seg":"old-track","along":5517.9,"alt":1406.7,"fibre":false},{"seg":"old-track","along":5625.0,"alt":1419.2,"fibre":false},{"seg":"old-track","along":5732.1,"alt":1431.7,"fibre":false},{"seg":"old-track","along":5839.3,"alt":1444.2,"fibre":false},{"seg":"old-track","along":5946.4,"alt":1456.7,"fibre":false},{"seg":"tarakote","along":53.8,"alt":767.4,"fibre":false},{"seg":"tarakote","along":161.5,"alt":778.2,"fibre":false},{"seg":"tarakote","along":269.2,"alt":789.0,"fibre":false},{"seg":"tarakote","along":376.9,"alt":799.7,"fibre":false},{"seg":"tarakote","along":484.6,"alt":810.5,"fibre":false},{"seg":"tarakote","along":592.3,"alt":821.3,"fibre":false},{"seg":"tarakote","along":700.0,"alt":832.1,"fibre":false},{"seg":"tarakote","along":807.7,"alt":842.9,"fibre":false},{"seg":"tarakote","along":915.4,"alt":853.7,"fibre":false},{"seg":"tarakote","along":1023.1,"alt":864.5,"fibre":false},{"seg":"tarakote","along":1130.8,"alt":875.2,"fibre":false},{"seg":"tarakote","along":1238.5,"alt":886.0,"fibre":false},{"seg":"tarakote","along":1346.2,"alt":896.8,"fibre":false},{"seg":"tarakote","along":1453.8,"alt":907.6,"fibre":false},{"seg":"tarakote","along":1561.5,"alt":918.4,"fibre":false},{"seg":"tarakote","along":1669.2,"alt":929.2,"fibre":false},{"seg":"tarakote","along":1776.9,"alt":939.9,"fibre":false},{"seg":"tarakote","along":1884.6,"alt":950.7,"fibre":false},{"seg":"tarakote","along":1992.3,"alt":961.5,"fibre":false},{"seg":"tarakote","along":2100.0,"alt":972.3,"fibre":false},{"seg":"tarakote","along":2207.7,"alt":983.1,"fibre":false},{"seg":"tarakote","along":2315.4,"alt":993.9,"fibre":false},{"seg":"tarakote","along":2423.1,"alt":1004.7,"fibre":false},{"seg":"tarakote","along":2530.8,"alt":1015.4,"fibre":false},{"seg":"tarakote","along":2638.5,"alt":1026.2,"fibre":false},{"seg":"tarakote","along":2746.2,"alt":1037.0,"fibre":false},{"seg":"tarakote","along":2853.8,"alt":1047.8,"fibre":false},{"seg":"tarakote","along":2961.5,"alt":1058.6,"fibre":false},{"seg":"tarakote","along":3069.2,"alt":1069.4,"fibre":false},{"seg":"tarakote","along":3176.9,"alt":1080.1,"fibre":false},{"seg":"tarakote","along":3284.6,"alt":1090.9,"fibre":false},{"seg":"tarakote","along":3392.3,"alt":1101.7,"fibre":false},{"seg":"tarakote","along":3500.0,"alt":1112.5,"fibre":false},{"seg":"tarakote","along":3607.7,"alt":1123.3,"fibre":false},{"seg":"tarakote","along":3715.4,"alt":1134.1,"fibre":false},{"seg":"tarakote","along":3823.1,"alt":1144.9,"fibre":false},{"seg":"tarakote","along":3930.8,"alt":1155.6,"fibre":false},{"seg":"tarakote","along":4038.5,"alt":1166.4,"fibre":false},{"seg":"tarakote","along":4146.2,"alt":1177.2,"fibre":false},{"seg":"tarakote","along":4253.8,"alt":1188.0,"fibre":false},{"seg":"tarakote","along":4361.5,"alt":1198.8,"fibre":false},{"seg":"tarakote","along":4469.2,"alt":1209.6,"fibre":false},{"seg":"tarakote","along":4576.9,"alt":1220.3,"fibre":false},{"seg":"tarakote","along":4684.6,"alt":1231.1,"fibre":false},{"seg":"tarakote","along":4792.3,"alt":1241.9,"fibre":false},{"seg":"tarakote","along":4900.0,"alt":1252.7,"fibre":false},{"seg":"tarakote","along":5007.7,"alt":1263.5,"fibre":false},{"seg":"tarakote","along":5115.4,"alt":1274.3,"fibre":false},{"seg":"tarakote","along":5223.1,"alt":1285.1,"fibre":false},{"seg":"tarakote","along":5330.8,"alt":1295.8,"fibre":false},{"seg":"tarakote","along":5438.5,"alt":1306.6,"fibre":false},{"seg":"tarakote","along":5546.2,"alt":1317.4,"fibre":false},{"seg":"tarakote","along":5653.8,"alt":1328.2,"fibre":false},{"seg":"tarakote","along":5761.5,"alt":1339.0,"fibre":false},{"seg":"tarakote","along":5869.2,"alt":1349.8,"fibre":false},{"seg":"tarakote","along":5976.9,"alt":1360.5,"fibre":false},{"seg":"tarakote","along":6084.6,"alt":1371.3,"fibre":false},{"seg":"tarakote","along":6192.3,"alt":1382.1,"fibre":false},{"seg":"tarakote","along":6300.0,"alt":1392.9,"fibre":false},{"seg":"tarakote","along":6407.7,"alt":1403.7,"fibre":false},{"seg":"tarakote","along":6515.4,"alt":1414.5,"fibre":false},{"seg":"tarakote","along":6623.1,"alt":1425.3,"fibre":false},{"seg":"tarakote","along":6730.8,"alt":1436.0,"fibre":false},{"seg":"tarakote","along":6838.5,"alt":1446.8,"fibre":false},{"seg":"tarakote","along":6946.2,"alt":1457.6,"fibre":false},{"seg":"adhkuwari","along":12.5,"alt":1463.2,"fibre":true},{"seg":"adhkuwari","along":37.5,"alt":1463.5,"fibre":true},{"seg":"adhkuwari","along":62.5,"alt":1463.9,"fibre":true},{"seg":"adhkuwari","along":87.5,"alt":1464.2,"fibre":true},{"seg":"adhkuwari","along":112.5,"alt":1464.6,"fibre":true},{"seg":"adhkuwari","along":137.5,"alt":1464.9,"fibre":true},{"seg":"adhkuwari","along":162.5,"alt":1465.3,"fibre":true},{"seg":"adhkuwari","along":187.5,"alt":1465.6,"fibre":true},{"seg":"adhkuwari","along":212.5,"alt":1466.0,"fibre":true},{"seg":"adhkuwari","along":237.5,"alt":1466.3,"fibre":true},{"seg":"adhkuwari","along":262.5,"alt":1466.7,"fibre":true},{"seg":"adhkuwari","along":287.5,"alt":1467.0,"fibre":true},{"seg":"adhkuwari","along":312.5,"alt":1467.4,"fibre":true},{"seg":"adhkuwari","along":337.5,"alt":1467.7,"fibre":true},{"seg":"adhkuwari","along":362.5,"alt":1468.1,"fibre":true},{"seg":"adhkuwari","along":387.5,"alt":1468.4,"fibre":true},{"seg":"adhkuwari","along":412.5,"alt":1468.8,"fibre":true},{"seg":"adhkuwari","along":437.5,"alt":1469.1,"fibre":true},{"seg":"adhkuwari","along":462.5,"alt":1469.5,"fibre":true},{"seg":"adhkuwari","along":487.5,"alt":1469.8,"fibre":true},{"seg":"himkoti","along":54.7,"alt":1471.8,"fibre":false},{"seg":"himkoti","along":164.1,"alt":1475.4,"fibre":false},{"seg":"himkoti","along":273.4,"alt":1479.0,"fibre":false},{"seg":"himkoti","along":382.8,"alt":1482.6,"fibre":false},{"seg":"himkoti","along":492.2,"alt":1486.2,"fibre":false},{"seg":"himkoti","along":601.6,"alt":1489.8,"fibre":false},{"seg":"himkoti","along":710.9,"alt":1493.4,"fibre":false},{"seg":"himkoti","along":820.3,"alt":1497.0,"fibre":false},{"seg":"himkoti","along":929.7,"alt":1500.5,"fibre":false},{"seg":"himkoti","along":1039.1,"alt":1504.1,"fibre":false},{"seg":"himkoti","along":1148.4,"alt":1507.7,"fibre":false},{"seg":"himkoti","along":1257.8,"alt":1511.3,"fibre":false},{"seg":"himkoti","along":1367.2,"alt":1514.9,"fibre":false},{"seg":"himkoti","along":1476.6,"alt":1518.5,"fibre":false},{"seg":"himkoti","along":1585.9,"alt":1522.1,"fibre":false},{"seg":"himkoti","along":1695.3,"alt":1525.7,"fibre":false},{"seg":"himkoti","along":1804.7,"alt":1529.3,"fibre":false},{"seg":"himkoti","along":1914.1,"alt":1532.9,"fibre":false},{"seg":"himkoti","along":2023.4,"alt":1536.5,"fibre":false},{"seg":"himkoti","along":2132.8,"alt":1540.1,"fibre":false},{"seg":"himkoti","along":2242.2,"alt":1543.7,"fibre":false},{"seg":"himkoti","along":2351.6,"alt":1547.3,"fibre":false},{"seg":"himkoti","along":2460.9,"alt":1550.9,"fibre":false},{"seg":"himkoti","along":2570.3,"alt":1554.5,"fibre":false},{"seg":"himkoti","along":2679.7,"alt":1558.0,"fibre":false},{"seg":"himkoti","along":2789.1,"alt":1561.6,"fibre":false},{"seg":"himkoti","along":2898.4,"alt":1565.2,"fibre":false},{"seg":"himkoti","along":3007.8,"alt":1568.8,"fibre":false},{"seg":"himkoti","along":3117.2,"alt":1572.4,"fibre":false},{"seg":"himkoti","along":3226.6,"alt":1576.0,"fibre":false},{"seg":"himkoti","along":3335.9,"alt":1579.6,"fibre":false},{"seg":"himkoti","along":3445.3,"alt":1583.2,"fibre":false},{"seg":"sanjichhat","along":53.6,"alt":1472.1,"fibre":false},{"seg":"sanjichhat","along":160.7,"alt":1476.2,"fibre":false},{"seg":"sanjichhat","along":267.9,"alt":1480.3,"fibre":false},{"seg":"sanjichhat","along":375.0,"alt":1484.4,"fibre":false},{"seg":"sanjichhat","along":482.1,"alt":1488.5,"fibre":false},{"seg":"sanjichhat","along":589.3,"alt":1492.6,"fibre":false},{"seg":"sanjichhat","along":696.4,"alt":1496.7,"fibre":false},{"seg":"sanjichhat","along":803.6,"alt":1500.8,"fibre":false},{"seg":"sanjichhat","along":910.7,"alt":1504.9,"fibre":false},{"seg":"sanjichhat","along":1017.9,"alt":1509.0,"fibre":false},{"seg":"sanjichhat","along":1125.0,"alt":1513.1,"fibre":false},{"seg":"sanjichhat","along":1232.1,"alt":1517.2,"fibre":false},{"seg":"sanjichhat","along":1339.3,"alt":1521.3,"fibre":false},{"seg":"sanjichhat","along":1446.4,"alt":1525.4,"fibre":false},{"seg":"sanjichhat","along":1553.6,"alt":1529.6,"fibre":false},{"seg":"sanjichhat","along":1660.7,"alt":1533.7,"fibre":false},{"seg":"sanjichhat","along":1767.9,"alt":1537.8,"fibre":false},{"seg":"sanjichhat","along":1875.0,"alt":1541.9,"fibre":false},{"seg":"sanjichhat","along":1982.1,"alt":1546.0,"fibre":false},{"seg":"sanjichhat","along":2089.3,"alt":1550.1,"fibre":false},{"seg":"sanjichhat","along":2196.4,"alt":1554.2,"fibre":false},{"seg":"sanjichhat","along":2303.6,"alt":1558.3,"fibre":false},{"seg":"sanjichhat","along":2410.7,"alt":1562.4,"fibre":false},{"seg":"sanjichhat","along":2517.9,"alt":1566.5,"fibre":false},{"seg":"sanjichhat","along":2625.0,"alt":1570.6,"fibre":false},{"seg":"sanjichhat","along":2732.1,"alt":1574.7,"fibre":false},{"seg":"sanjichhat","along":2839.3,"alt":1578.8,"fibre":false},{"seg":"sanjichhat","along":2946.4,"alt":1582.9,"fibre":false},{"seg":"bhawan","along":12.5,"alt":1585.2,"fibre":true},{"seg":"bhawan","along":37.5,"alt":1585.6,"fibre":true},{"seg":"bhawan","along":62.5,"alt":1585.9,"fibre":true},{"seg":"bhawan","along":87.5,"alt":1586.3,"fibre":true},{"seg":"bhawan","along":112.5,"alt":1586.7,"fibre":true},{"seg":"bhawan","along":137.5,"alt":1587.1,"fibre":true},{"seg":"bhawan","along":162.5,"alt":1587.4,"fibre":true},{"seg":"bhawan","along":187.5,"alt":1587.8,"fibre":true},{"seg":"bhawan","along":212.5,"alt":1588.2,"fibre":true},{"seg":"bhawan","along":237.5,"alt":1588.6,"fibre":true},{"seg":"bhawan","along":262.5,"alt":1588.9,"fibre":true},{"seg":"bhawan","along":287.5,"alt":1589.3,"fibre":true},{"seg":"bhawan","along":312.5,"alt":1589.7,"fibre":true},{"seg":"bhawan","along":337.5,"alt":1590.1,"fibre":true},{"seg":"bhawan","along":362.5,"alt":1590.4,"fibre":true},{"seg":"bhawan","along":387.5,"alt":1590.8,"fibre":true},{"seg":"bhawan","along":412.5,"alt":1591.2,"fibre":true},{"seg":"bhawan","along":437.5,"alt":1591.6,"fibre":true},{"seg":"bhawan","along":462.5,"alt":1591.9,"fibre":true},{"seg":"bhawan","along":487.5,"alt":1592.3,"fibre":true},{"seg":"bhawan","along":512.5,"alt":1592.7,"fibre":true},{"seg":"bhawan","along":537.5,"alt":1593.1,"fibre":true},{"seg":"bhawan","along":562.5,"alt":1593.4,"fibre":true},{"seg":"bhawan","along":587.5,"alt":1593.8,"fibre":true},{"seg":"bhawan","along":612.5,"alt":1594.2,"fibre":true},{"seg":"bhawan","along":637.5,"alt":1594.6,"fibre":true},{"seg":"bhawan","along":662.5,"alt":1594.9,"fibre":true},{"seg":"bhawan","along":687.5,"alt":1595.3,"fibre":true},{"seg":"bhawan","along":712.5,"alt":1595.7,"fibre":true},{"seg":"bhawan","along":737.5,"alt":1596.1,"fibre":true},{"seg":"bhawan","along":762.5,"alt":1596.4,"fibre":true},{"seg":"bhawan","along":787.5,"alt":1596.8,"fibre":true},{"seg":"bhawan","along":812.5,"alt":1597.2,"fibre":true},{"seg":"bhawan","along":837.5,"alt":1597.6,"fibre":true},{"seg":"bhawan","along":862.5,"alt":1597.9,"fibre":true},{"seg":"bhawan","along":887.5,"alt":1598.3,"fibre":true},{"seg":"bhawan","along":912.5,"alt":1598.7,"fibre":true},{"seg":"bhawan","along":937.5,"alt":1599.1,"fibre":true},{"seg":"bhawan","along":962.5,"alt":1599.4,"fibre":true},{"seg":"bhawan","along":987.5,"alt":1599.8,"fibre":true},{"seg":"bhairon","along":53.6,"alt":1614.9,"fibre":false},{"seg":"bhairon","along":160.7,"alt":1644.7,"fibre":false},{"seg":"bhairon","along":267.9,"alt":1674.5,"fibre":false},{"seg":"bhairon","along":375.0,"alt":1704.2,"fibre":false},{"seg":"bhairon","along":482.1,"alt":1734.0,"fibre":false},{"seg":"bhairon","along":589.3,"alt":1763.8,"fibre":false},{"seg":"bhairon","along":696.4,"alt":1793.6,"fibre":false},{"seg":"bhairon","along":803.6,"alt":1823.4,"fibre":false},{"seg":"bhairon","along":910.7,"alt":1853.2,"fibre":false},{"seg":"bhairon","along":1017.9,"alt":1883.0,"fibre":false},{"seg":"bhairon","along":1125.0,"alt":1912.8,"fibre":false},{"seg":"bhairon","along":1232.1,"alt":1942.5,"fibre":false},{"seg":"bhairon","along":1339.3,"alt":1972.3,"fibre":false},{"seg":"bhairon","along":1446.4,"alt":2002.1,"fibre":false}]};</script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="js/scenes3d.js"></script>
+<script defer src="js/three.min.js"></script>
+<script defer src="js/scenes3d.js"></script>
 </body>
 </html>

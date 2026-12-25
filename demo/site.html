@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rakshasutra · A thread through the crowd</title>
 <meta name="description" content="Rakshasutra is an open design for finding separated children and elders on a mountain pilgrimage route without phones or cellular coverage: a signed Bluetooth wristband, poles that filter at the edge, and LoRaWAN. Design and calculation; nothing built or measured yet.">
-<meta name="theme-color" content="#F4F5F1">
+<meta name="theme-color" content="#091219">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rakshasutra">
 <meta property="og:title" content="Rakshasutra · A thread through the crowd">
@@ -16,8 +16,6 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="rs-icon.svg" type="image/svg+xml"><link rel="icon" href="rs-icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="rs-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <style>
 {{CSS}}
 /* =========================================================== a night yatra in the Trikuta hills */
@@ -624,7 +622,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
 .when,.place,.kpi span,.vcell small,.clock span,.legend span,.blegend span,.bstats span,.racebar span,.mtnbar,.dlab,.counts,.climbkey,.sosread,.vlab span,.vfoot,.filmnote,.hud .foot,.bigsos small{text-transform:none!important;letter-spacing:0!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-</head>
+<link rel="stylesheet" href="theme.css"></head>
 <body class="home">
 <div class="progress" id="progress"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -635,18 +633,12 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
   <linearGradient id="meterg" x1="0" x2="1"><stop offset="0" stop-color="#B5121B"/><stop offset=".5" stop-color="#D99A1E"/><stop offset="1" stop-color="#E3AC3B"/></linearGradient>
 </defs></svg>
 
-<nav><div class="wrap">
-  <a class="brand" href="./"><span class="deva" aria-hidden="true">र</span>Rakshasutra</a>
-  <div class="links"><a href="#problem">Problem</a><a href="#how">How it works</a><a href="#emergency">SOS</a><a href="#radio">Radio</a><a href="#numbers">Results</a><a href="#audit">Audit</a><a href="explorer.html">Explorer</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div>
-</div></nav>
+{{NAV}}
 
-<!-- ============================================================ HERO: a night yatra -->
-<header class="hero" id="top"><div class="wrap">
-  <div class="hero-text">
-    <h1>Finding a lost child on a mountain path, without a phone network.</h1>
-    <p class="lede">About 9.5 million pilgrims a year climb routes like this one. When a child lets go of a hand, phones are in a locker, the network is down in the valley and the path forks twice. Rakshasutra is an open design for finding them: a signed wristband that only announces itself, and poles along the path that listen.</p>
-    <div class="cta"><a class="btn primary" href="explorer.html">Open the explorer</a><a class="btn" href="Rakshasutra-White-Paper-WP01.pdf">Read the white paper</a><a class="btn quiet" href="https://github.com/0xr4j/rakshasutra">Code on GitHub</a></div>
-  </div>
+{{OVERVIEW}}
+<div class="hero" id="network"><div class="wrap">
+  <h2>Along the model route</h2>
+  <div class="actions"><a href="#problem">Setting</a><a href="#story">Story</a><a href="#how">Architecture</a><a href="#emergency">SOS</a><a href="#radio">Radio</a><a href="#numbers">Results</a><a href="#reviews">Reviews</a><a href="#read">Library</a></div>
   <figure class="hero-map">
     <div class="routebox">
     <div class="routecard rv">
@@ -697,18 +689,11 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
   </div>
     <figcaption>The model route from Banganga to Bhairon Ghati. Wristbands move up the path, each pole lights when it hears one, and a parent and child take different tracks at Adhkuwari. An animation of the design, not live data.</figcaption>
   </figure>
-  <dl class="keyline">
-    <div><dt>Modelled route</dt><dd>{{TrekKm}} km</dd></div>
-    <div><dt>Listening poles</dt><dd>{{PolesTotal}}</dd></div>
-    <div><dt>Signed frame</dt><dd>15 bytes</dd></div>
-    <div><dt>Audited claims settled</dt><dd>{{NowSettled}} of {{AuditTotal}}</dd></div>
-    <div><dt>Status</dt><dd class="status">Design study: nothing built or measured yet</dd></div>
-  </dl>
-</div></header>
+  </div></div>
 
 <!-- ============================================================ PROBLEM -->
 <section class="cream" id="problem"><div class="wrap">
-  <div class="section-head"><div><h2 class="rv">Four ordinary facts defeat every tracker you can buy.</h2></div>
+  <div class="section-head"><div><h2 class="rv">Why tracking on a pilgrimage is difficult</h2></div>
   <p class="rv d1">A crowded, forked mountain path under steel roofs, where phones are left behind before the sanctum. Each fact alone breaks a familiar tool.</p></div>
   <div class="plaques">
     <article class="plaque rv"><div class="ic"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#EBC77A" stroke-width="2.4" stroke-linecap="round"><path d="M8 26v-4M14 26v-9M20 26v-13M26 26v-17" opacity=".7"/><path d="M5 5l24 24" stroke="#E0584F"/></svg></div>
@@ -784,7 +769,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
         <rect x="120" y="172" width="80" height="16" fill="#25303C"/><rect x="90" y="186" width="140" height="8" rx="4" fill="#25303C"/>
       </svg>
       <span class="when">{{SepMedianThirty}} s later · control room</span><h3>The map notices</h3>
-      <p>The server measures distance along the path, not as the crow flies. When band and tag are more than 200 m apart for 30 s, it raises a separation: a median {{SepMedianThirty}} s after they part (simulated).</p>
+      <p>The server measures distance along the path, not as the crow flies. With 30 s confirmation, it flags a separation at a sustained distance of at least 200 m, a median {{SepMedianThirty}} s after they part (simulated).</p>
     </li>
     <li class="frame6 rv d1">
       <svg viewBox="0 0 320 210" role="img" aria-label="A guard with a handheld radio walks toward the pole where the girl was last heard while the grandmother's tag shows her last pole.">
@@ -910,8 +895,8 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
 
 <!-- ============================================================ EMERGENCY: press, dispatch, arrive -->
 <section class="sosnight" id="emergency"><div class="wrap">
-  <div class="section-head"><div><h2 class="rv">An alarm is not help. A person beside you is.</h2></div>
-  <p class="rv d1">Hold for help, hold twice for medical, or fall and let the band call by itself. The control room sends the nearest guard or medical team, tells the family's adult, and escalates if nobody answers. Try it: the button is real, and the timings are the model's.</p></div>
+  <div class="section-head"><div><h2 class="rv">From SOS to arrival</h2></div>
+  <p class="rv d1">Hold for help, hold twice for medical, or fall and let the band call by itself. In this illustration HELP goes to the caller. Medical and fall alerts request both a guard and a medical team. A child search starts with a separate operator report. All timings are modeled.</p></div>
 
   <div class="sosgrid">
     <div class="sospad rv">
@@ -921,7 +906,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
       </button>
       <p class="sosread" id="sosRead" aria-live="polite">Tap it: nothing happens. Hold it for two seconds.</p>
       <div class="kinds" role="group" aria-label="Or pick an emergency">
-        <button data-k="help">Help · lost</button><button data-k="medical">Medical</button><button data-k="fall">A fall</button><button data-k="lost">Confirmed child search</button>
+        <button data-k="help">Personal HELP</button><button data-k="medical">Medical</button><button data-k="fall">A fall</button><button data-k="lost">Confirmed child search</button>
       </div>
       <div class="cancelbox" id="cancelBox" hidden><b>The band is buzzing.</b> <span id="cancelLeft">20</span> s to cancel before it calls. <button id="cancelBtn">I'm fine: cancel</button></div>
     </div>
@@ -1067,15 +1052,15 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
 
 <!-- ============================================================ REVIEWS: the yatra -->
 <section class="sand" id="reviews"><div class="wrap">
-  <div class="section-head"><div><h2 class="rv">Reviewed in the open, mistakes included.</h2></div>
-  <p class="rv d1">Each round read the work as a strict referee would, reproduced what it could by running the code, and left a point-by-point response in the repository. AI-assisted pre-submission reviews, not journal peer review.</p></div>
+  <div class="section-head"><div><h2 class="rv">The review record</h2></div>
+  <p class="rv d1">Four AI-assisted reviews covered the original design. Revision 5 updated the reference code and bench checks. <a href="results.html">Explore the updated results</a>. These reviews precede journal peer review.</p></div>
   <div class="yatra">
     <div class="stops">
       <div class="stop rv"><span class="place">Banganga</span> <span class="alt">· review 1</span><h3>The protocol</h3><p>A slot counter and a "tether lost" flag were sent in clear. Protocol version 5 seals the status and keeps the counter off air.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/external-review-WP01-rev2.md">Read</a></div>
       <div class="stop rv d1"><span class="place">Adhkuwari</span> <span class="alt">· review 2</span><h3>The claims</h3><p>Contributions trimmed to what is shown to work; capture modelled; how wrong and how stale the control room is.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/second-review-WP01-rev3.md">Read</a></div>
       <div class="stop rv d2"><span class="place">Sanjichhat</span> <span class="alt">· review 3</span><h3>The code</h3><p>A forged SOS that could block a real one, wake tokens sent to the wrong slot, a control-room crash. Fixed, each with a test.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/third-review-full-audit.md">Read</a></div>
       <div class="stop rv d3"><span class="place">Bhawan</span> <span class="alt">· review 4</span><h3>The details</h3><p>The SOS wait missing from the timing, replay pulling a slot backwards, no alert for a forged-SOS flood. Fixed.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/fourth-review.md">Read</a></div>
-      <div class="stop next rv d3"><span class="place">Bhairon Ghati</span> <span class="alt">· next</span><h3>A measurement</h3><p>Roof loss and range under one real steel shed. The number that decides the rest.</p><a style="color:var(--marigold)" href="https://github.com/0xr4j/rakshasutra/issues/new?template=offer-data.yml">Offer one</a></div>
+      <div class="stop rv d3"><span class="place">Bhairon Ghati</span> <span class="alt">· review 5</span><h3>Reliability</h3><p>Personal HELP goes to the caller. Search reports are separate, and each response team has its own deadline.</p><a href="https://github.com/0xr4j/rakshasutra/blob/main/review/fifth-review.md">Read</a></div>
     </div>
   </div>
 </div></section>
@@ -1085,8 +1070,8 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
   <div class="section-head"><div><h2 class="rv">Play with it, read it, or run it.</h2></div><p class="rv d1">Everything is open: code under MIT, text and figures under CC BY 4.0.</p></div>
   <div class="cards">
     <a class="card rv" href="explorer.html"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M10 3v14M3 10h14"/></svg></span><h3>The explorer</h3><p>Build a signed frame, crowd a gateway cell, fill a Bloom filter, drain a battery. Runs in your browser.</p><span class="go">Open</span></a>
-    <a class="card rv d1" href="A-Thread-Through-the-Crowd-Rakshasutra.pdf"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M3 4h6a2 2 0 0 1 2 2v11a2 2 0 0 0-2-2H3zM17 4h-6a2 2 0 0 0-2 2"/><path d="M17 4v11h-6"/></svg></span><h3>A Thread Through the Crowd</h3><p>The book: the design, every derivation worked through, and the audit. {{BookPages}} pages.</p><span class="go">PDF</span></a>
-    <a class="card rv d2" href="Rakshasutra-White-Paper-WP01.pdf"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4M8 11h6M8 14h6"/></svg></span><h3>White Paper WP-01</h3><p>The architecture in {{WpPages}} pages, revision 4, with the model's numbers.</p><span class="go">PDF</span></a>
+    <a class="card rv d1" href="A-Thread-Through-the-Crowd-Rakshasutra.pdf"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M3 4h6a2 2 0 0 1 2 2v11a2 2 0 0 0-2-2H3zM17 4h-6a2 2 0 0 0-2 2"/><path d="M17 4v11h-6"/></svg></span><h3>A Thread Through the Crowd</h3><p>An earlier snapshot of the design, derivations and audit. {{BookPages}} pages.</p><span class="go">PDF</span></a>
+    <a class="card rv d2" href="Rakshasutra-White-Paper-WP01.pdf"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M5 2h7l4 4v12H5z"/><path d="M12 2v4h4M8 11h6M8 14h6"/></svg></span><h3>White Paper WP-01</h3><p>The architecture in {{WpPages}} pages, revision 4. For the current implementation see Revision 5 results.</p><span class="go">PDF</span></a>
     <a class="card rv" href="story.html"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M10 17s-6-3.5-6-8a3.5 3.5 0 0 1 6-2.4A3.5 3.5 0 0 1 16 9c0 4.5-6 8-6 8z"/></svg></span><h3>The story</h3><p>Mini, her Dadi and the listening lamps: the whole design told as a story a child can follow.</p><span class="go">Read the story</span></a>
     <a class="card rv d1" href="guide.html"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M4 3h12v14H4z"/><path d="M7 7h6M7 10h6M7 13h4"/></svg></span><h3>The guide</h3><p>The formal explanation: every part, every number and where it comes from, in plain language.</p><span class="go">Read the guide</span></a>
     <a class="card rv d3" href="https://github.com/0xr4j/rakshasutra"><span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EBC77A" stroke-width="2"><path d="M7 6l-4 4 4 4M13 6l4 4-4 4"/></svg></span><h3>The code</h3><p>Python package and command line, C firmware core, {{Ntests}} tests, every result and the script that wrote it.</p><span class="go">GitHub</span></a>
@@ -1334,12 +1319,13 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
         base = 0.5 + STILL + CANCEL;
         at(base, function(){ $("cancelBox").hidden = true; });
       }
-      var label = {help:"HELP", medical:"MEDICAL", fall:"FALL", lost:"HELP from a parent tag"}[kind];
+      var label = {help:"HELP", medical:"MEDICAL", fall:"FALL", lost:"Child search"}[kind];
       at(base, function(){ var q = place("dCaller", caller, true); line("dUp", q, CR, true);
+        if(kind==="lost"){log(r, base, "Operator receives a separate report from the guardian."); return;}
         log(r, base, "<b>SOS</b> on air every 200 ms. A stranger sees only \"SOS\"; the kind is sealed.", "sos"); });
       at(base + RADIO, function(){
-        log(r, base + RADIO, "Control room: <b>" + label + "</b>, signature verified.", "sos");
-        if (kind === "lost") { place("dChild", target, true); log(r, base + RADIO, "Operator confirms a <b>missing child report</b>: guards go to where the child was last heard, " + Math.round(Math.abs(target - caller)) + " m away. The child's band is told to buzz."); }
+        if(kind!=="lost") log(r, base + RADIO, "Control room: <b>" + label + "</b>, signature verified.", "sos");
+        if (kind === "lost") { place("dChild", target, true); log(r, base + RADIO, "Operator confirms a <b>missing child report</b>: guards go to where the child was last heard, " + Math.round(Math.abs(target - caller)) + " m away. A command to buzz is queued for the child’s band."); }
         var g = nearest(target), d = Math.abs(g - target); r.guard = g;
         line("dDown", CR, pt(g), true);
         log(r, base + RADIO, "Sent: <b>guard post</b> " + Math.round(d) + " m along the track.");
@@ -1347,7 +1333,10 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
         if (kind === "help") log(r, base + RADIO, "The family's <b>parent tag buzzes</b>: your child called for help.");
         r.walkFrom = base + RADIO + ACK;
         r.end = r.walkFrom + Math.max(d, r.medical ? Math.abs(MED - target) : 0)/V;
-        at(r.walkFrom, function(){ log(r, r.walkFrom, "Guard <b>acknowledged</b>. The caller's band shows <b>help is coming</b>.", "ok"); });
+        at(r.walkFrom, function(){
+          log(r,r.walkFrom,"Guard <b>acknowledged</b>.","ok");
+          if(r.medical) log(r,r.walkFrom,"Medical team <b>acknowledged</b>.","ok");
+        });
         at(r.walkFrom + d/V, function(){ log(r, r.walkFrom + d/V, "<b>A guard is beside " + (kind === "lost" ? "the child" : "the caller") + "</b>.", "ok big"); });
         if (r.medical) at(r.walkFrom + Math.abs(MED - target)/V, function(){ log(r, r.walkFrom + Math.abs(MED - target)/V, "<b>The medical team is there.</b>", "ok big"); });
       });
@@ -1419,7 +1408,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
 })();
 </script>
 <script>window.RS_ROUTE={{ROUTE_JSON}};</script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="js/scenes3d.js"></script>
+<script defer src="js/three.min.js"></script>
+<script defer src="js/scenes3d.js"></script>
 </body>
 </html>

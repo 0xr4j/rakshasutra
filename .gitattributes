@@ -1,6 +1,9 @@
 # Built files are kept out of the language bar; hand-written source is counted.
 docs/index.html linguist-generated
 docs/explorer.html linguist-generated
+docs/results.html linguist-generated
+docs/drill.html linguist-generated
+docs/js/three.min.js linguist-vendored
 docs/audit.html linguist-generated
 docs/story.html linguist-generated
 docs/guide.html linguist-generated
@@ -16,3 +19,5 @@ results/** linguist-generated
 *.gif binary
 *.mp4 binary
 *.jpg binary
+*.webp binary
+*.woff2 binary

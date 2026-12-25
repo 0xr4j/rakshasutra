@@ -152,7 +152,7 @@ The reference server is `src/rakshasutra/server.py` (identity resolution in `res
 
 **SOS.** Holding the button sets the SOS bit and speeds advertising to every 0.2 s. A pole forwards the whole signed frame ahead of all other traffic, after a random 0–{{SosJitterMs}} ms wait so that several poles' copies do not collide. The server verifies the MIC before raising the alarm. In simulation an SOS reaches the control room in a median **{{SosMedian}} s**; within 4 s in **{{SosFour}}%** of cases with one forwarding pole and **{{SosFourThree}}%** with three (simulated). In the simulated walk, {{WalkSosPoles}} poles heard one SOS.
 
-**Emergencies: what kind, and who is sent.** An alarm on a screen is not help; a person beside the caller is. Revision 4 adds what happens around the button (`src/rakshasutra/emergency.py`):
+**Emergency response in Revision 5.** The button identifies the type of call. The control room tracks each requested service separately. See the [interactive results](https://0xr4j.github.io/rakshasutra/results.html) for response times and staffing examples.
 
 - **Kind, sealed.** Bits 5–6 of the sealed status byte say *help* (lost or unsafe), *medical*, or *fall*. A listener sees only the SOS header bit. Older frames read as help.
 - **Pressing.** A {{EmHold}} s hold raises help; a second {{EmHold}} s hold starting within {{EmSecond}} s of letting go upgrades it to medical. Taps do nothing. Help is sent at once and upgraded, never delayed.
@@ -232,7 +232,7 @@ The full list is in [AUDIT.md](../AUDIT.md). The reviews are AI-assisted pre-sub
 | `whitepaper/`, `book/` | LaTeX sources of WP-01 and the book. |
 | `demo/` | Website and explorer templates. |
 | `journal/` | This guide and the story. |
-| `review/` | Four review rounds and the responses. |
+| `review/` | Five design and code reviews and their responses. |
 | `tests/` | The test suite. |
 
 ```
@@ -265,7 +265,7 @@ make site        # the website, this guide and the story
 | **Pseudonym / Rolling ID** | A changing identifier that only the key holder can link to the wearable. |
 | **SF7, SF9** | LoRa spreading factors: higher is slower but reaches further. |
 | **Slot** | A 15-minute period during which a band's identifiers stay the same. |
-| **Stale location** | A position the server no longer trusts because the pole's heartbeat stopped listing the band. |
+| **Stale location** | A position the server no longer trusts after a departure, exclusion from a heartbeat or the 180 s expiry interval. |
 
 ---
 

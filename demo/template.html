@@ -5,11 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rakshasutra Explorer</title>
 <meta name="description" content="Build a signed Rakshasutra frame, crowd a LoRaWAN gateway cell, fill a Bloom filter and drain a wristband battery, in your browser. The same formulas as the Python reference.">
-<meta name="theme-color" content="#121A23">
+<meta name="theme-color" content="#091219">
 <meta property="og:title" content="Rakshasutra Explorer"><meta property="og:image" content="https://0xr4j.github.io/rakshasutra/img/og-card.png">
 <link rel="icon" href="rs-icon.svg" type="image/svg+xml"><link rel="icon" href="rs-icon-32.png" sizes="32x32" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <style>
 {{CSS}}
 /* ---------- the explorer at night */
@@ -99,28 +97,23 @@ footer{border-top:1px solid var(--rule);color:#8D99A4}footer code{color:#C9D0D6}
 :root{--serif:"Archivo",system-ui,sans-serif;--sans:"Archivo",system-ui,sans-serif}
 h1,h2,h3{font-family:var(--sans);font-stretch:118%;font-weight:720;letter-spacing:-.022em}
 </style>
-</head>
-<body>
+<link rel="stylesheet" href="theme.css"></head>
+<body class="instruments">
 <div class="progress" id="progress"></div>
-<nav><div class="wrap">
-  <a class="brand" href="./"><span class="knot"></span>Rakshasutra</a>
-  <div class="links"><a href="./">Home</a><a href="explorer.html" aria-current="page">Explorer</a><a href="audit.html">Audit</a>
-  <a href="A-Thread-Through-the-Crowd-Rakshasutra.pdf">Book</a><a href="https://github.com/0xr4j/rakshasutra">GitHub</a></div>
-</div></nav>
+{{NAV}}
 <header>
-  <div class="s3 hero3d" data-scene="mountain" data-mode="backdrop" aria-hidden="true"></div>
-  <span class="deva" aria-hidden="true">रक्षासूत्र</span>
-  <svg class="hills" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true"><path fill="#1B2531" d="M0 110 L160 70 L300 96 L460 40 L560 78 L700 22 L760 50 L840 34 L980 84 L1120 52 L1260 90 L1440 64 L1440 140 L0 140Z"/><path fill="#1A0818" d="M0 128 L220 104 L420 124 L640 100 L900 130 L1180 108 L1440 124 L1440 140 L0 140Z"/><g fill="#EBC77A"><circle cx="700" cy="22" r="3"/><circle cx="560" cy="78" r="1.6"/><circle cx="840" cy="34" r="1.6"/><circle cx="460" cy="40" r="1.6"/><circle cx="1120" cy="52" r="1.6"/></g></svg>
   <div class="wrap">
-  <span class="eyebrow">Explorer · five live instruments</span>
-  <h1>Move a slider. <em>Watch the design bend.</em></h1>
-  <p>Five parts of Rakshasutra, computed in your browser by the same formulas as the Python reference; a test keeps the two in step. Everything here is calculated. Nothing has been measured.</p>
-  <div class="jump"><a href="#x-frame"><b>01</b>The signed frame</a><a href="#x-cell"><b>02</b>A cell in a surge</a><a href="#x-bloom"><b>03</b>The heartbeat</a><a href="#x-power"><b>04</b>Battery</a><a href="#x-range"><b>05</b>Range</a></div>
+  <div class="overline"><i></i>Interactive model · Revision 5</div>
+  <h1>System <em>explorer</em></h1>
+  <p>Compare alert timing in 100 saved walks, then adjust five engineering models. The calculations run locally in your browser.</p>
+  <div class="jump"><a href="#confirmation">Alert timing</a><a href="#x-frame"><b>01</b>The signed frame</a><a href="#x-cell"><b>02</b>A cell in a surge</a><a href="#x-bloom"><b>03</b>The heartbeat</a><a href="#x-power"><b>04</b>Battery</a><a href="#x-range"><b>05</b>Range</a></div>
 </div></header>
 <main class="wrap">
+<div class="case-intro"><div><h2>What does waiting cost?</h2><p>The model checks separation along the trail. A longer wait can filter out brief alerts, but also delays real ones.</p></div><a href="results.html">All results →</a></div>
+{{COMPARISON}}
 
 <section class="panel" id="x-frame" data-n="01 · FRAME">
-  <div><h2>The signed frame</h2><p class="why">Fifteen bytes, built with real AES-CMAC. Change the slot and every field changes: the slot number itself is never sent. Press SOS and the one clear bit a pole needs is set, while the sealed status and the signature change completely.</p>
+  <div><h2>The signed frame</h2><p class="why">Fifteen bytes, built with real AES-CMAC. Changing the slot rotates the identifier and address. The slot number stays off the air. Press SOS and the one clear bit a pole needs is set, while the sealed status and the signature change completely.</p>
     <div class="ctl">
       <label>Tag key, 16 bytes in hex (a demonstration key; never type a real one into a web page)<input type="text" id="fKey" value="000102030405060708090a0b0c0d0e0f" maxlength="32" spellcheck="false" autocomplete="off"></label>
       <label><span>Slot counter <output id="fSlotO"></output></span><input type="range" id="fSlot" min="0" max="96" value="17"></label>
@@ -149,11 +142,11 @@ h1,h2,h3{font-family:var(--sans);font-stretch:118%;font-weight:720;letter-spacin
 </section>
 
 <section class="panel" id="x-bloom" data-n="03 · HEARTBEAT">
-  <div><h2>The 64-byte heartbeat</h2><p class="why">A pole says who is present with 512 bits and three probes per wristband. It never misses someone who is there. As it fills, it starts to say yes for people who are not.</p>
-    <div class="ctl"><label><span>Wristbands at the pole <output id="bTagsO"></output></span><input type="range" id="bTags" min="0" max="400" step="5" value="50"></label></div></div>
+  <div><h2>The 64-byte heartbeat</h2><p class="why">A receiver summarizes the identifiers in its table using 512 bits and three probes per tag. As the filter fills, an absent identifier is more likely to match.</p>
+    <div class="ctl"><label><span>Tags in the filter <output id="bTagsO"></output></span><input type="range" id="bTags" min="0" max="400" step="5" value="50"></label></div></div>
   <div class="out"><div class="pair"><div><div class="big" id="bFpr"></div><p>false positives</p></div><div><div class="big" id="bFill"></div><p>of the 512 bits set</p></div></div>
     <div class="grid512" id="bGrid" aria-hidden="true"></div>
-    <p class="note">The server only asks a heartbeat about wristbands it already places at that pole, so false positives stay rare in use. Hub poles are on fibre and can send a larger filter.</p></div>
+    <p class="note">The server checks tags already assigned to this pole. A match can refresh a location. An empty table sends no heartbeat.</p></div>
 </section>
 
 <section class="panel" id="x-power" data-n="04 · POWER">
@@ -264,7 +257,8 @@ h1,h2,h3{font-family:var(--sans);font-stretch:118%;font-weight:720;letter-spacin
     $('lTxO').textContent=(tx>0?'+':'')+tx+' dBm';$('lBodyO').textContent=body+' dB';
     $('lRange').innerHTML=(d<10?d.toFixed(1):Math.round(d))+'<small>m</small>';var px=d/0.6,poles='';$('lCov').setAttribute('r',Math.max(4,Math.min(900,px)));
     for(var q=1;q<=3;q++){var x=60+q*108/0.6;poles+='<rect class="pl'+(d>=q*108?' ok':'')+'" x="'+(x-7)+'" y="'+(q%2?52:114)+'" width="14" height="14" rx="3"/><text x="'+x+'" y="'+(q%2?44:146)+'" text-anchor="middle">'+(q*108)+' m</text>'}$('lPoles').innerHTML=poles;
-    window.dispatchEvent(new CustomEvent('rs:range',{detail:{d:d,roof:roof}}));
+    window.RS_RANGE={d:d,roof:roof};
+    window.dispatchEvent(new CustomEvent('rs:range',{detail:window.RS_RANGE}));
     $('lNote').textContent=d>=108?'Covers poles 108 m apart.':d>=25?'Covers the 25 m spacing of the hubs, not the 108 m of the tracks.':'Too short even for the hubs.'}
   seg('[data-sens]',function(b){sens=+b.dataset.sens;link()});seg('[data-roof]',function(b){roof=+b.dataset.roof;link()});
   $('lTx').addEventListener('input',link);$('lBody').addEventListener('input',link);
@@ -275,7 +269,7 @@ h1,h2,h3{font-family:var(--sans);font-stretch:118%;font-weight:720;letter-spacin
 })();
 </script>
 <script>window.RS_ROUTE={{ROUTE_JSON}};</script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="js/scenes3d.js"></script>
+<script defer src="js/three.min.js"></script>
+<script defer src="js/scenes3d.js"></script>
 </body>
 </html>
