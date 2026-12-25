@@ -135,3 +135,116 @@ body.home .hero .wrap,.home section>.wrap{max-width:1280px}
 }
 @media(max-width:370px){a.action{padding:0 10px}.mounts button span{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Ascent · screen-printed route plate */
+:root:root{--stock:#f9f3e3;--press:#102735;--thread:#bd351b;--sun:#ff9950;--page:min(89vw,1420px)}
+body #mast{background:var(--stock);border-bottom:1px solid #13283238;color:var(--press)}
+#mast .mast-row{height:72px}
+#mast .wordmark svg,#mast a:hover,#mast a[aria-current]{color:var(--thread)}
+#mast .wordmark,#mast a,#mast .gh,#mast .toggle{color:var(--press)}
+#mast .gh,#mast .toggle{border:1px solid;border-radius:0}
+#mast .gh:hover,#mast .toggle:hover{background:var(--press);color:var(--stock)}
+#destinations [aria-current]::after{background:var(--thread);height:3px}
+.home .summit{background:var(--stock);color:var(--press)}
+.home .summit-inner{min-height:clamp(660px,50vw,820px)}
+.home .summit-copy{padding:52px 0 58px}
+.summit .overline{color:var(--thread);letter-spacing:.1em;font-size:12px}
+.home .summit-copy h1{margin:30px 0 26px -.052em;font:800 clamp(84px,7.65vw,126px)/.9 var(--sans);letter-spacing:-.067em;word-spacing:.04em}
+.home .summit-copy em{font:italic 570 1.115em/1.05 var(--serif);letter-spacing:-.072em;color:var(--thread)}
+.home .summit-copy p{max-width:min(32vw,455px);color:#223b43;line-height:1.55;font-weight:550;margin:0}
+.home .summit .actions{gap:24px;margin-top:30px}
+.home .summit a.action{color:var(--press);padding:0;background:none;border:0;border-bottom:1px solid;border-radius:0;height:40px;font-size:15px}
+.home .summit a.action:hover{color:var(--thread);background:none}
+.home .summit a.filled{background:var(--press);color:var(--stock);border:0;padding:0 22px;height:54px}
+.home .summit a.filled:hover{background:var(--thread);color:white}
+.home .mounts{width:min(72vw,1170px);height:100%;right:calc((100% - 100vw)/2);background:url(img/ascent.webp) center/100% 100%}
+.home .mounts:before{inset:0;background:linear-gradient(90deg,var(--stock),transparent 36%),linear-gradient(180deg,var(--stock),transparent 10%)}
+.home .mounts button:before{background:#ff5428;box-shadow:0 0 0 4px #112633;border:3px solid #ffefc2;inset:10px}
+.home .mounts button:after{border-color:#ffd280}
+.home .mounts button span{font:700 clamp(13px,1.1vw,17px)/1.2 var(--sans);color:#fff8e3;text-shadow:0 1px 4px #091b26,0 0 10px #091b26}
+.home .mounts button small{color:#ffca84}
+.home .mounts button:hover span,.home .mounts button[aria-pressed=true] span{color:#ffb868}
+.home .mounts button:first-of-type span{left:45px;top:31px;transform:none;text-align:left}
+.home .mounts button:nth-of-type(2) span{top:48px}
+.home .mounts button:last-of-type span{top:24px}
+.home .terrain-key{right:7%;bottom:5%;color:#fcebc8}
+.home .place-note{right:7%;bottom:13%;border-radius:0;background:#f9f3e3;color:#102735;border-left:5px solid #e1532b;z-index:4}
+.home .readings{background:#091b26;border-top:0}
+.readings dl{padding:27px 0}
+.readings svg{stroke:#ff9353}
+.readings dd{font-weight:700}
+body.home,.home .cream,.home .hero,.lab,.audit-page{background-color:var(--stock)}
+.home .preview{border-radius:0;box-shadow:none;background:linear-gradient(90deg,#091b26ec,#091b2688),url(img/ascent.webp) right 68%/cover}
+.home .study-feature h2,.lab h2{font:800 clamp(32px,3.8vw,65px)/1 var(--sans);letter-spacing:-.06em}
+.instruments header,.research-head,.audit-page header,.jhero{background:linear-gradient(90deg,#f9f3e3 41%,transparent 84%),url(img/ascent.webp) right 22%/max(68%,760px) auto no-repeat,var(--stock);color:var(--press);padding:46px 0}
+.instruments header h1,.lab header h1,.audit-page header h1,.jhero h1{color:var(--press);text-shadow:none;font:800 clamp(58px,6vw,96px)/1 var(--sans);letter-spacing:-.06em;word-spacing:.05em}
+.instruments header h1 em,.lab header h1 em,.jhero h1 em{color:var(--thread);font:italic 530 1.07em/1 var(--serif)}
+.instruments header .overline,.lab header .overline,.audit-page header .eyebrow,.jhero .overline{color:var(--thread)}
+.instruments header p,.lab header p,.audit-page header p,.jhero p{color:var(--press);font-weight:550;max-width:min(50vw,555px)}
+.instruments .jump,.lab .jump{gap:1px}
+.jump a,.jhero .sw a{border-radius:0;background:var(--press);color:white;border:0}
+.jump a:hover,.jhero .sw a:hover{background:#a72e17}
+.instruments main{padding-top:50px}
+.instruments .panel,.deadlines,.training article{border-radius:0;box-shadow:none;border-color:#47606b}
+.instruments .panel:before{border-radius:0}
+.barrow i,.barrow b{border-radius:0}
+.barrow b{background:repeating-linear-gradient(110deg,#ff9353 0 7px,#ffb072 7px 9px)}
+.training{background:linear-gradient(#09121988,#091219 510px),linear-gradient(90deg,#091219 22%,transparent 80%),url(img/ascent.webp) right top/auto 550px no-repeat,#091219}
+@media(max-width:1100px){
+ .home .summit-inner{min-height:590px}
+ .home .summit-copy h1{font-size:8.1vw}
+ .home .summit-copy p{font-size:16px;max-width:36vw}
+ .home .summit .actions{gap:16px}
+ .home .summit a.action{font-size:13px}
+ .home .summit a.filled{padding:0 12px;height:46px}
+ .home .mounts{width:69vw}
+}
+@media(max-width:940px){
+ #mast .mast-row{height:62px}
+ #destinations{background:var(--stock);box-shadow:0 10px 20px #1c18151c}
+ .home .summit-copy p{font-size:15px;max-width:39vw}
+ .home .summit-copy{padding:36px 0}
+ .home .summit-inner{min-height:520px}
+ .home .mounts button span{font-size:12px}
+ .home .summit .actions{gap:12px}
+ .home .summit a.action svg{display:none}
+}
+@media(max-width:760px){
+ .home .summit-inner{min-height:0}
+ .home .summit-copy{padding:34px 0 0}
+ .home .summit-copy h1{font-size:clamp(54px,13.75vw,86px);margin:22px 0 18px}
+ .home .summit-copy p{max-width:460px;font-size:16px}
+ .home .summit .actions{margin-top:20px;gap:20px}
+ .home .summit .overline{font-size:10px}
+ .home .mounts{width:112vw;margin:-5px 0 0 -16vw;right:auto;height:auto;aspect-ratio:1.31}
+ .home .mounts:before{background:linear-gradient(180deg,var(--stock),transparent 16%)}
+ .home .mounts button:before{inset:13px;border-width:2px}
+ .home .mounts button:after{inset:8px}
+ .home .mounts button span{left:36px;font-size:11px}
+ .home .mounts button small{font-size:9px;margin-top:1px}
+ .home .mounts button:first-of-type span{left:36px;top:28px}
+ .home .mounts button:nth-of-type(2) span{top:40px}
+ .home .mounts button:nth-of-type(3) span{left:33px}
+ .home .mounts button:last-of-type span{right:36px;left:auto;top:21px}
+ .home .terrain-key{right:4%;bottom:4%;font-size:9px}
+ .home .place-note{bottom:auto;top:4%;right:5%;width:78%;pointer-events:auto}
+ .instruments header,.research-head,.audit-page header,.jhero{background:linear-gradient(var(--stock) calc(100% - 179px),#f9f3e300 calc(100% - 92px)),url(img/ascent.webp) center 64%/100% auto no-repeat var(--stock);background-position:0 0,right bottom;padding:32px 0 160px}
+ .instruments header h1,.lab header h1,.audit-page header h1,.jhero h1{font-size:clamp(42px,10vw,65px)}
+ .instruments header p,.lab header p,.audit-page header p,.jhero p{max-width:100%;font-size:15px}
+ .jump a{font-size:12px;padding:10px}
+ .instruments main{padding-top:32px}
+}
+@media(max-width:390px){
+ .home .summit-copy h1{font-size:15vw}
+ .home .summit .actions{gap:12px}
+ .home .summit a.action{font-size:12px}
+ .home .mounts button span{font-size:10px}
+}
+.jhero .eyebrow,.audit-page header .tally{color:var(--thread)}
+.audit-page header .tally{max-width:min(49vw,600px)}
+@media(max-width:1000px){.audit-page header{background:var(--stock);padding-bottom:38px}.audit-page header p,.audit-page header .tally{max-width:100%}}
+.home .mounts button:focus-visible{outline:2px solid #fff;border-radius:50%}
+@keyframes travel{to{stroke-dashoffset:-1004}}
+@media(max-width:760px){
+ .instruments .jump{display:grid;grid-template-columns:1fr 1fr}
+ .instruments .jump a{display:flex;align-items:center;padding:12px 8px}
+}
