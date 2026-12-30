@@ -7,7 +7,7 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let renderer;
   try {
-    renderer = new T.WebGLRenderer({canvas, alpha:true, antialias:true, powerPreference:'low-power'});
+    renderer = new T.WebGLRenderer({canvas, alpha:true, antialias:true, powerPreference:'high-performance'});
   } catch { return; }
 
   const scene = new T.Scene();
@@ -38,7 +38,10 @@
   const pos=[], rgb=[];
   function tri(p,q,r,c) {
     pos.push(p.x,p.y,p.z, q.x,q.y,q.z, r.x,r.y,r.z);
-    for(let j=0;j<3;j++) rgb.push(c.r,c.g,c.b);
+    // Each triangle is a single flat colour. Encode it once, rather than
+    // performing the same linear-to-sRGB conversion for every covered pixel.
+    const display=c.clone().convertLinearToSRGB();
+    for(let j=0;j<3;j++) rgb.push(display.r,display.g,display.b);
   }
   function rock(a,b,c) {
     const normal = b.clone().sub(a).cross(c.clone().sub(a)).normalize();
@@ -93,7 +96,11 @@
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));
   geo.setAttribute('color',new T.BufferAttribute(new Float32Array(rgb),3));
-  mesh(geo,basic({vertexColors:true,side:T.DoubleSide}));
+  const terrain=basic({vertexColors:true,side:T.DoubleSide});
+  terrain.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>','');
+  };
+  mesh(geo,terrain);
 
   const stone = color=>new T.MeshStandardMaterial({color,roughness:.87,flatShading:true});
   const wall=stone(0xd59959), roof=stone(0x653129), ledge=stone(0x283947);
@@ -102,13 +109,24 @@
   const key=new T.DirectionalLight(0xffdda1,2.3);
   key.position.set(-510,730,80);
   scene.add(key);
+  // Bake translations only. Keep every original triangle, winding and normal.
+  const buildings=new Map();
+  const block=(geometry,material,x,y,z)=>{
+    if(!buildings.has(material)) buildings.set(material,{positions:[],normals:[],indices:[]});
+    const {positions,normals,indices}=buildings.get(material);
+    const offset=positions.length/3;
+    geometry.translate(x,y,z);
+    positions.push(...geometry.attributes.position.array);
+    normals.push(...geometry.attributes.normal.array);
+    for(const i of geometry.index.array) indices.push(offset+i);
+  };
   const at = (geo,mat,x,y,z) => {
     const m=mesh(geo,mat);
     m.position.set(x,y,z);
     return m;
   };
-  const box=(w,h,d,...args)=>at(new T.BoxGeometry(w,h,d),...args);
-  const cone=(a,b,h,...args)=>at(new T.CylinderGeometry(a,b,h,8),...args);
+  const box=(w,h,d,...args)=>block(new T.BoxGeometry(w,h,d),...args);
+  const cone=(a,b,h,...args)=>block(new T.CylinderGeometry(a,b,h,8),...args);
   const base=ground(824,210);
   const Z=base.z+25;
   box(124,28,64,ledge,824,515,Z);
@@ -167,6 +185,14 @@
     cone(0,r*.55,r*.85,gold,x,y+r*1.8,terrace);
   }
   box(1.6,22,1.6,trim,841,470,terrace);
+  for(const [mat,{positions,normals,indices}] of buildings){
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.BufferAttribute(new Float32Array(positions),3));
+    g.setAttribute('normal',new T.BufferAttribute(new Float32Array(normals),3));
+    g.setIndex(indices);
+    mesh(g,mat);
+  }
+  buildings.clear();
   const pennant=at(cloth,basic({color:0xe74913,side:T.DoubleSide}),825.4,475,terrace);
   pennant.scale.setScalar(.6);
   const lightAtBhawan=new T.PointLight(0xffaf48,850,85,1.5);
@@ -186,7 +212,7 @@
   const points=new T.BufferGeometry().setFromPoints([...marks,...branch.filter((_,i)=>i%2===0)]);
   scene.add(new T.Points(points,new T.PointsMaterial({color:0xffedb0,size:2.25,sizeAttenuation:false})));
 
-  let time=0, last=0, frame=0, visible=true, lost=false;
+  let time=0, last=0, frame=0, visible=false, lost=false;
   let paused=motion.matches, target=0, pan=0, zoom=1, cx=500, cy=370;
   let width=0, height=0;
   const screenPoint=V(0,0,0);
@@ -221,7 +247,7 @@
       flag.setZ(i,d*wave*7);
     }
     flag.needsUpdate=true;
-    light.position.copy(trail.getPointAt((time/12+.21)%1));
+    trail.getPointAt((time/12+.21)%1,light.position);
     halo.position.copy(light.position);
     halo.scale.setScalar(.86+.21*sin(time*5));
     renderer.render(scene,camera);
@@ -251,7 +277,7 @@
   motion.addEventListener('change',e=>{paused=e.matches;label();request()});
   new MutationObserver(request).observe(root,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
   new ResizeObserver(size).observe(root);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;request()}).observe(root);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;request()}).observe(canvas);
   document.addEventListener('visibilitychange',request);
   canvas.addEventListener('webglcontextlost',()=>{
     lost=true;

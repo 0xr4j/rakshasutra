@@ -6,7 +6,7 @@
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   let renderer;
   try {
-    renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+    renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
   } catch { return; }
   const canvas=renderer.domElement;
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(36,1,.1,50);
@@ -19,6 +19,13 @@
   }
   const curve=new T.CatmullRomCurve3(points,true);
   const tube=new T.TubeGeometry(curve,360,.245,28,true);
+  // Bound every possible rotation by a sphere around the rotation origin.
+  // Crop transparent pixels only, keeping the original projection and texel scale.
+  const vertex=new T.Vector3(), positions=tube.attributes.position;
+  let radius=0;
+  for(let i=0;i<positions.count;i++)
+    radius=Math.max(radius,vertex.fromBufferAttribute(positions,i).length());
+  const coverage=radius/Math.sqrt(camera.position.z**2-radius**2)/Math.tan(camera.fov*Math.PI/360);
   const cloth=document.createElement('canvas');
   cloth.width=1536;
   cloth.height=384;
@@ -51,9 +58,10 @@
   scene.add(rim);
   box.append(canvas);
   let raf=0, visible=false, paused=reduce.matches, last=0, time=0, tx=0, ty=0, x=0, y=0;
+  let lost=false;
   function draw(now){
     raf=0;
-    if(!visible || document.hidden || renderer.getContext().isContextLost())return;
+    if(!visible || document.hidden || lost)return;
     const dt=Math.min(.05,Math.max(0,(now-last)/1000));
     last=now;
     if(!paused){
@@ -63,7 +71,7 @@
     }
     knot.rotation.set(-.29+y+.13*Math.sin(time*.51),.24+x+.28*Math.sin(time*.34),.45+.17*Math.sin(time*.39));
     renderer.render(scene,camera);
-    box.classList.add('woven');
+    if(!box.classList.contains('woven'))box.classList.add('woven');
     if(!paused)request();
   }
   function request(){if(!raf && visible && !document.hidden)raf=requestAnimationFrame(draw)}
@@ -80,15 +88,37 @@
     ty=(e.clientY/innerHeight-.5)*.46;
   });
   cover.addEventListener('pointerleave',()=>{tx=ty=0});
-  new ResizeObserver(()=>{
-    const size=box.clientWidth;
-    renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,1500/Math.max(1,size)));
-    renderer.setSize(size,size,false);
+  const mast=document.querySelector('#mast .mast-row');
+  let observer;
+  const resize=new ResizeObserver(()=>{
+    const size=box.getBoundingClientRect().width;
+    if(!size)return;
+    const ratio=Math.min(devicePixelRatio,1.65,1500/size);
+    const full=Math.max(1,Math.floor(Math.round(size)*ratio));
+    let inset=Math.max(0,Math.floor(full*(1-coverage)/2)-2);
+    // Prefer a whole physical pixel at each edge on fractional-DPR screens.
+    const scale=size*devicePixelRatio/full;
+    const error=i=>Math.abs(i*scale-Math.round(i*scale));
+    for(let i=inset-1, limit=Math.max(0,inset-10);i>=limit;i--)
+      if(error(i)<error(inset))inset=i;
+    const side=full-2*inset, margin=100*inset/full;
+    camera.setViewOffset(full,full,inset,inset,side,side);
+    renderer.setSize(side,side,false);
+    canvas.style.inset=margin+'%';
+    canvas.style.width=canvas.style.height=(100-2*margin)+'%';
+    // The fixed navigation can cover the last strip of canvas above the map.
+    if(observer)observer.disconnect();
+    observer=new IntersectionObserver(entries=>{
+      visible=entries[entries.length-1].isIntersecting;
+      request();
+    },{rootMargin:'-'+(mast?.offsetHeight || 0)+'px 0px 0px'});
+    observer.observe(canvas);
     request();
-  }).observe(box);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;request()}).observe(cover);
+  });
+  resize.observe(box);
+  if(mast)resize.observe(mast);
   document.addEventListener('visibilitychange',request);
-  canvas.addEventListener('webglcontextlost',()=>{box.classList.remove('woven');control.hidden=true});
-  canvas.addEventListener('webglcontextrestored',update);
+  canvas.addEventListener('webglcontextlost',()=>{lost=true;box.classList.remove('woven');control.hidden=true});
+  canvas.addEventListener('webglcontextrestored',()=>{lost=false;update()});
   update();
 })();

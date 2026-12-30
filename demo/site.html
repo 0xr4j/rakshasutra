@@ -1205,6 +1205,16 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
   var lampsShown = false;
 
 
+  // Offscreen diagrams should never compete with the WebGL scenes.
+  function animateInView(element, paint){
+    var frame = 0;
+    function next(t){ paint(t); frame = requestAnimationFrame(next); }
+    new IntersectionObserver(function(entries){
+      cancelAnimationFrame(frame);
+      if (entries[entries.length-1].isIntersecting) frame = requestAnimationFrame(next);
+    }).observe(element);
+  }
+
   /* ---------- the climb: a band walks the main line, poles light as it passes */
   (function(){
     var svg = document.getElementById("climbSvg"); if (!svg) return;
@@ -1221,8 +1231,8 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
         read.textContent = NAMES[p.z] + " · " + p.km.toFixed(1) + " km · " + Math.round(p.h).toLocaleString("en-IN") + " m"; } }
     if (still){ place(main.length*0.55); return; }
     function step(t){ var dt = lastT ? Math.max(0, Math.min(64, t - lastT)) : 16; lastT = t; u += dt*0.012; if (u > main.length - 1) u = 0;
-      place(u); ring.setAttribute("r", 6 + 10*((t/900) % 1)); ring.setAttribute("opacity", 1 - ((t/900) % 1)); requestAnimationFrame(step); }
-    requestAnimationFrame(step);
+      place(u); ring.setAttribute("r", 6 + 10*((t/900) % 1)); ring.setAttribute("opacity", 1 - ((t/900) % 1)); }
+    animateInView(svg, step);
   })();
 
   /* ---------- two views of one band */
@@ -1280,7 +1290,12 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
     document.querySelectorAll(".racebar span").forEach(function(s){ s.style.left = (100*parseFloat(s.dataset.s)/4) + "%"; });
     function show(t){ dot.style.left = (100*Math.min(t, 4)/4) + "%"; items.forEach(function(li, i){ li.classList.toggle("on", t >= at[i] && (i === items.length - 1 || t < at[i+1] || i === 4 && t < 3)); }); }
     if (still){ show(MED); return; }
-    var t0 = null; (function loop(t){ if (t0 === null) t0 = t; var s = ((t - t0)/1000) % 9; show(s < 1.5 ? s*MED/1.5 : s < 4 ? MED : s < 8 ? MED + (s - 4)*(4 - MED)/4 : 4); requestAnimationFrame(loop); })(performance.now());
+    var t0 = null;
+    animateInView(race, function(t){
+      if (t0 === null) t0 = t;
+      var s = ((t - t0)/1000) % 9;
+      show(s < 1.5 ? s*MED/1.5 : s < 4 ? MED : s < 8 ? MED + (s - 4)*(4 - MED)/4 : 4);
+    });
   })();
 
 

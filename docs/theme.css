@@ -348,7 +348,8 @@ body #mast{background:#f9f5edf5}
  .home .summit-copy h2{font-size:14vw}
 }
 @media(max-width:360px){.cover-base{font-size:8px}.cover-inner>.folio,.edition{letter-spacing:.025em}}
-.home .mounts.relief button[data-detail]{left:0;top:0;transition:none}
+.home .mounts.relief button[data-detail]{left:0;top:0;transition:none;will-change:transform}
+.home .mounts.relief .topo{display:none}
 .thread-cover h1{word-spacing:.05em}
 @media(min-width:761px){
  .thread-art{left:74%;width:min(60vw,88svh,930px)}
