@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rakshasutra · A thread through the crowd</title>
-<meta name="description" content="Rakshasutra is an open design for finding separated children and elders on a mountain pilgrimage route without phones or cellular coverage: a signed Bluetooth wristband, poles that filter at the edge, and LoRaWAN. Design and calculation; nothing built or measured yet.">
+<meta name="description" content="Explore Rakshasutra, an independent research project on wristbands and trailside receivers for families separated on the Vaishno Devi Yatra. Revision 5 includes firmware and simulated results. Field validation is pending.">
 <meta name="theme-color" content="#091219">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rakshasutra">
@@ -1127,7 +1127,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
   if (still){ var pp = at(parentPath,.62), cc = at(childPath,.62); pe.setAttribute("cx",pp[0]); pe.setAttribute("cy",pp[1]); ce.setAttribute("cx",cc[0]); ce.setAttribute("cy",cc[1]); }
   addLog("ARRIVED", "band → pole 131");
   function frame(t){
-    var dt = Math.min(64, t - lastT || 16); lastT = t;
+    var dt = lastT ? Math.max(0, Math.min(64, t - lastT)) : 16; lastT = t;
     bands.forEach(function(b){ b.u += b.v*dt; if (b.u >= 1){ b.u = 0; b.path = pathOf(Math.random()<.5?"A":"B", Math.random()<.5?"C":"D"); }
       var q = at(b.path, b.u); b.el.setAttribute("cx",q[0]); b.el.setAttribute("cy",q[1]);
       for (var j = 0; j < poles.length; j++){ var p = poles[j]; if (Math.abs(p.x-q[0]) < 6 && Math.abs(p.y-q[1]) < 6){ ping(p,t); break; } } });
@@ -1141,9 +1141,15 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
       if (u > 0.82){ phase = "reunited"; sep.setAttribute("opacity",0); addLog("REUNITED", "family 0421 · together again"); } }
     if (phase === "reunited" && Math.random() < 0.0008*dt && alerts < 99){ alerts++; addLog("SOS", "signed frame verified"); }
     kB.textContent = N + 2; kU.textContent = uplinks.toLocaleString(); kA.textContent = alerts;
-    requestAnimationFrame(frame);
+    if (routeVisible) routeFrame=requestAnimationFrame(frame);
   }
-  if (!still) requestAnimationFrame(frame); else kB.textContent = "—";
+  var routeVisible=false, routeFrame=0;
+  if (!still) new IntersectionObserver(function(entries){
+    routeVisible=entries[0].isIntersecting;
+    cancelAnimationFrame(routeFrame);
+    if(routeVisible){lastT=0;routeFrame=requestAnimationFrame(frame);}
+  }).observe(document.getElementById("network"));
+  else kB.textContent = "—";
 
   /* ---------- the live frame */
   var key = RS.unhex("000102030405060708090a0b0c0d0e0f"), slot = 17, el = document.getElementById("frame"), cap = document.getElementById("slot"), prev = null;
@@ -1214,7 +1220,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
       if (n !== last){ last = n; var p = main[n]; p.el.classList.add("on"); setTimeout(function(){ p.el.classList.remove("on"); }, 900);
         read.textContent = NAMES[p.z] + " · " + p.km.toFixed(1) + " km · " + Math.round(p.h).toLocaleString("en-IN") + " m"; } }
     if (still){ place(main.length*0.55); return; }
-    function step(t){ var dt = Math.min(64, t - lastT || 16); lastT = t; u += dt*0.012; if (u > main.length - 1) u = 0;
+    function step(t){ var dt = lastT ? Math.max(0, Math.min(64, t - lastT)) : 16; lastT = t; u += dt*0.012; if (u > main.length - 1) u = 0;
       place(u); ring.setAttribute("r", 6 + 10*((t/900) % 1)); ring.setAttribute("opacity", 1 - ((t/900) % 1)); requestAnimationFrame(step); }
     requestAnimationFrame(step);
   })();
@@ -1409,6 +1415,7 @@ footer .deva{font-size:clamp(40px,7vw,96px);-webkit-text-stroke:1px #2C3A47;padd
 </script>
 <script>window.RS_ROUTE={{ROUTE_JSON}};</script>
 <script defer src="js/three.min.js"></script>
+<script defer src="js/thread.js"></script>
 <script defer src="js/ascent.js"></script>
 <script defer src="js/scenes3d.js"></script>
 </body>

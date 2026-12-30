@@ -8,7 +8,7 @@
 <a href="https://github.com/0xr4j/rakshasutra/actions"><img src="https://github.com/0xr4j/rakshasutra/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
 <img src="https://img.shields.io/badge/python-3.10%2B-3776ab" alt="python">
 <img src="https://img.shields.io/badge/firmware-C99%20%C2%B7%20ESP32--S3-555" alt="firmware">
-<img src="https://img.shields.io/badge/tests-185%20passing-2ea44f" alt="185 tests">
+<img src="https://img.shields.io/badge/tests-192%20passing-2ea44f" alt="192 tests">
 <img src="https://img.shields.io/badge/status-design%20%C2%B7%20nothing%20measured-C0271D" alt="status: design, nothing measured">
 <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
 </p>
@@ -204,7 +204,7 @@ Nothing can be checked in the field yet, so every formula is checked against som
 | Browser explorer | its JavaScript kernel against Python, under Node | `tests/test_demo_parity.py` |
 | The whole chain | a simulated family walk through 48 poles | `simulate.family_walk` |
 
-**185 automated tests** also pin the headline numbers, keep `data/params.csv` in step with the package, and fail if a saved result no longer matches the code. All seeds are fixed, so a rerun reproduces every saved result exactly.
+**192 automated tests** also pin the headline numbers, keep `data/params.csv` in step with the package, and fail if a saved result no longer matches the code. All seeds are fixed, so a rerun reproduces every saved result exactly.
 
 ## Results
 
@@ -381,7 +381,7 @@ rakshasutra/
 │   └── cli.py                  the `rakshasutra` command
 ├── firmware/              C core, host test, ESP32-S3 pole sketch
 ├── experiments/           one script per study, figures, README assets
-├── tests/                 185 automated tests
+├── tests/                 192 automated tests
 ├── data/                  parameters, zones and poles
 ├── results/               saved output of every study
 ├── generated/             numbers, tables and figures written from the results
@@ -397,7 +397,7 @@ rakshasutra/
 
 ```bash
 pip install -r requirements.txt && pip install --no-deps -e .
-make test         # 185 tests, about two minutes; compiles the firmware core and runs the browser kernel
+make test         # 192 tests, about two minutes; compiles the firmware core and runs the browser kernel
 make results      # every study, a few seconds, all seeds fixed
 make examples generated assets
 make book whitepaper site

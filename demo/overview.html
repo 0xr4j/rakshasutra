@@ -1,14 +1,34 @@
-<header id="top" class="summit">
+<header id="top" class="thread-cover">
+  <div class="thread-art" aria-hidden="true">
+    <svg viewBox="0 0 500 500"><path d="M135 311C-70 110 374 70 377 299S74 242 210 69S490 393 220 407S111 101 294 164S273 440 135 311Z" fill="none" stroke="#c2361d" stroke-width="24"/></svg>
+  </div>
+  <div class="cover-inner">
+    <div class="folio">01 &nbsp; / &nbsp; Vaishno Devi Yatra</div>
+    <a class="edition" href="results.html#release">Revision 5 <span>↗</span></a>
+    <h1><span>A thread</span> <em>through</em> <span>the crowd.</span></h1>
+    <div class="cover-intro">
+      <p>When families take different paths on the Yatra, wristbands and trailside receivers could help staff find where they parted.</p>
+      <a href="drill.html#separation" class="watch" aria-describedby="example-note"><b aria-hidden="true">▶</b> Watch a sample response</a>
+      <small id="example-note">Simulated scenario</small>
+    </div>
+    <div class="cover-base">
+      <a href="#route"><span aria-hidden="true">↓</span> Explore the route</a>
+      <button class="thread-motion" hidden>Pause motion</button>
+      <a href="results.html">Research results ↗</a>
+    </div>
+  </div>
+</header>
+<div id="route" class="summit">
 <div class="summit-inner">
   <div class="summit-copy">
-    <div class="overline"><i></i>Vaishno Devi &nbsp; / &nbsp; Research project</div>
-    <h1>A thread<br>through the<br><em>crowd.</em></h1>
-    <p>When a family takes different paths on the Yatra, could a wristband and trailside receivers help staff find where they parted?</p>
+    <div class="overline"><i></i>02 &nbsp; / &nbsp; The model route</div>
+    <h2>Follow the<br><em>climb.</em></h2>
+    <p>From Banganga to Bhairon Ghati, two junctions give families a choice of paths. Select a stop to follow the route in this illustrated model.</p>
     <div class="actions">
-      <a class="action filled" href="drill.html#separation" aria-describedby="replay-note"><span aria-hidden="true">▷</span> Watch a sample response</a>
+      <a class="action filled" href="explorer.html">Explore the system →</a>
       <a class="action" href="Rakshasutra-White-Paper-WP01.pdf"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 2h9l5 5v15H5z M14 2v6h5M8 12h8M8 16h6"/></svg>White paper</a>
     </div>
-    <div id="replay-note">Simulated scenario · <a href="results.html">Research results ↗</a></div>
+    <div id="replay-note">White paper · Revision 4</div>
   </div>
   <div class="mounts" role="group" aria-label="Illustrated route. Choose a landmark to view its details.">
     <canvas aria-hidden="true"></canvas>
@@ -44,7 +64,7 @@
     <a class="terrain-key" href="#climb"><svg width="22" height="15" viewBox="0 0 22 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 13 7 5l3 4 5-7 6 11H1Z"/></svg>Route profile <span>↓</span></a>
   </div>
 </div>
-</header>
+</div>
 <div class="readings">
  <dl>
   <div><dt><svg viewBox="0 0 32 32"><path d="M2 25 12 9l5 8 5-10 9 18H2ZM8 16l4 2 3-3M17 17l4 8"/></svg>Modeled network</dt><dd>{{TrekKm}} <small>km</small></dd></div>
@@ -54,15 +74,24 @@
  </dl>
 </div>
 <div class="study-feature">
-  <div><div class="overline">Revision 5 &nbsp; / &nbsp; Simulated results</div>
-  <h2>One fork, two paths.</h2>
+  <div><div class="overline">03 &nbsp; / &nbsp; Simulated results</div>
+  <h2>One fork. <em>Two paths.</em></h2>
   <p>In {{SepWalks}} synthetic walks, the system flagged every separation. Waiting 30 seconds for confirmation reduced early alerts from five to zero in this sample. The median delay rose to {{SepMedianThirty}} seconds.</p>
   <a href="results.html">Explore the results <span>→</span></a></div>
-  <a class="preview" href="drill.html" aria-label="Open control room replay">
+  <a class="preview" href="drill.html#separation" aria-label="Open control room replay">
     <div class="preview-title">Adhkuwari <span>Replay walk ↗</span></div>
     <div class="preview-line"><span>Guardian</span><b></b><span>Child</span></div>
     <div class="preview-title">Recorded uplinks <strong>{{WalkUplinks}}</strong></div>
   </a>
+</div>
+<div class="family-note" id="family-update">
+  <div class="folio">04 &nbsp; / &nbsp; Revision 5 · Family alerts</div>
+  <h2>What if a wristband <em>goes quiet?</em></h2>
+  <p>One child is beside a parent. A sibling’s last sighting has expired. Can the control room clear the family alert?</p>
+  <details open><summary>While the sibling is missing</summary><p>The alert stays open. A nearby sibling can’t establish that everyone is back together.</p></details>
+  <details><summary>When the sibling is seen again</summary><p>The alert clears only when every dependent has a recorded guardian less than 100 metres away by the walking route. Staff still need to verify the handover.</p></details>
+  <details><summary>When a guardian’s location is unknown</summary><p>The system holds off on declaring a new split. To open an alert, one dependent must be at least 200 metres from every registered guardian, with a usable location for each guardian. Returning a band restarts pending confirmation for the remaining family.</p></details>
+  <a href="results.html#release">Read the release notes ↗</a>
 </div>
 <script>
 (()=>{

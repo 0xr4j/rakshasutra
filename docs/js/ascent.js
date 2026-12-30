@@ -188,6 +188,8 @@
 
   let time=0, last=0, frame=0, visible=true, lost=false;
   let paused=motion.matches, target=0, pan=0, zoom=1, cx=500, cy=370;
+  let width=0, height=0;
+  const screenPoint=V(0,0,0);
   const toggle=controls.querySelector('button');
   function label() {
     toggle.textContent=paused?'▶  Play':'Ⅱ  Pause';
@@ -203,12 +205,12 @@
     const active=stops.findIndex(b=>b.getAttribute('aria-pressed')==='true');
     const focus=markers[active];
     const smooth=paused?1:1-Math.exp(-dt*5);
-    pan+=((paused?0:target+sin(time*.48)*.063)-pan)*smooth;
+    if(!paused)pan+=(target+sin(time*.48)*.063-pan)*smooth;
     const level=focus?1.125:1;
     zoom+=(level-zoom)*smooth;
     cx+=((focus?500+(focus.x-500)*.28:500)-cx)*smooth;
     cy+=((focus?370+(focus.y-370)*.34:370)-cy)*smooth;
-    camera.position.set(cx+2050*sin(pan),cy+(paused?0:sin(time*.72)*46),2050*cos(pan));
+    camera.position.set(cx+2050*sin(pan),cy+sin(time*.72)*46,2050*cos(pan));
     camera.lookAt(cx,cy,0);
     camera.zoom=zoom;
     camera.updateProjectionMatrix();
@@ -224,9 +226,8 @@
     halo.scale.setScalar(.86+.21*sin(time*5));
     renderer.render(scene,camera);
     markers.forEach((m,i)=>{
-      const p=m.clone().project(camera);
-      stops[i].style.left=(p.x+1)*50+'%';
-      stops[i].style.top=(1-p.y)*50+'%';
+      const p=screenPoint.copy(m).project(camera);
+      stops[i].style.transform='translate3d('+((p.x+1)*width/2)+'px,'+((1-p.y)*height/2)+'px,0) translate(-50%,-50%)';
     });
     if(!paused)request();
   }
@@ -234,8 +235,10 @@
     if(!frame && visible && !document.hidden && !lost)frame=requestAnimationFrame(draw);
   }
   const size=()=>{
+    width=root.clientWidth;
+    height=root.clientHeight;
     renderer.setPixelRatio(min(devicePixelRatio,1.6));
-    renderer.setSize(root.clientWidth,root.clientHeight,false);
+    renderer.setSize(width,height,false);
     request();
   };
   root.addEventListener('pointermove',e=>{
@@ -253,7 +256,7 @@
   canvas.addEventListener('webglcontextlost',()=>{
     lost=true;
     root.classList.remove('relief');
-    stops.forEach(el=>{el.style.left='';el.style.top=''});
+    stops.forEach(el=>{el.style.transform=''});
   });
   canvas.addEventListener('webglcontextrestored',()=>{lost=false;root.classList.add('relief');size()});
   label();

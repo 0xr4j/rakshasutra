@@ -218,7 +218,7 @@ The white paper's first draft made 42 checkable numerical claims. Each was recom
 | Fix specified but not built | 2 |
 | Still open | 6 |
 
-The full list is in [AUDIT.md](../AUDIT.md). The reviews are AI-assisted pre-submission reviews, not journal peer review. 185 automated tests check the Python model, the C firmware core and the browser code against each other.
+The full list is in [AUDIT.md](../AUDIT.md). The reviews are AI-assisted pre-submission reviews, not journal peer review. 192 automated tests check the Python model, the C firmware core and the browser code against each other.
 
 ## 14. The repository and how to reproduce it
 
